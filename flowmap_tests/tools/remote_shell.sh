@@ -5,6 +5,8 @@
 # changes on disk) and puts Hari's own uv Python 3.14 first on PATH, so .venv links, git hooks
 # and flowmap's absolute paths all work.
 # Needs these folders connected: ai_eng_workspace, ai_eng_canonical, and ~/.local/share/uv/python.
+# GIT_HTTP_PROXY_AUTHMETHOD: the sandbox proxy needs basic auth, and pre-commit drops GIT_CONFIG_PARAMETERS
+# (where the sandbox sets it), so it is passed the way pre-commit keeps.
 # Usage: sh tools/remote_shell.sh <dir under /home/sudhan> <command...>
 #   sh tools/remote_shell.sh /home/sudhan/ai_eng_workspace/flowmap_tests python3 src/flowmap_tests/flowmap.py update
 MNT="${MNT:-$HOME/mnt}"
@@ -16,5 +18,5 @@ for d in ai_eng_workspace ai_eng_canonical leetcode_claude concept_shorts; do
 done
 mkdir -p /home/sudhan/.local/share/uv/python && mount --bind "$MNT/python" /home/sudhan/.local/share/uv/python
 export HOME=/home/sudhan PATH=/home/sudhan/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu/bin:$PATH
-export TMPDIR=/tmp TAR_OPTIONS="--no-same-owner --no-same-permissions" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="*"
+export GIT_HTTP_PROXY_AUTHMETHOD=basic TMPDIR=/tmp TAR_OPTIONS="--no-same-owner --no-same-permissions" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="*"
 cd "$1"; shift; exec "$@"' sh "$@"
