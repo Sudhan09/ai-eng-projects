@@ -1,0 +1,3332 @@
+{
+"run": "tests/integration/test_w06_part3_recorded.py::test_a_changed_request_is_refused_not_answered_with_an_old_recording",
+"status": "passed",
+"events": [
+{
+"k": "call",
+"id": "c1",
+"fn": "test_w06_part3_recorded.test_a_changed_request_is_refused_not_answered_with_an_old_recording",
+"parent": null,
+"via": null,
+"args": [],
+"site": null,
+"def": {
+"file": "tests/integration/test_w06_part3_recorded.py",
+"line": 53
+},
+"async": true,
+"task": "main",
+"i": 0,
+"t": 0.56
+},
+{
+"k": "call",
+"id": "c2",
+"fn": "test_w06_part3_recorded.scrub_response",
+"parent": "c1",
+"via": "vcr",
+"args": [
+[
+"response",
+{
+"t": "dict",
+"n": 3,
+"items": [
+[
+"body",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"string",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b'{\\n  \"args\": {\\n    \"q\": \"1\"\\n  },\\n  \"headers\": {\\n    \"Accept\": \"*/*\",\\n   \u2026"
+}
+]
+]
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 7,
+"items": [
+[
+"access-control-allow-credentials",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"access-control-allow-origin",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"access-control-expose-headers",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"content-length",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"content-type",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"date",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"x-content-type-options",
+{
+"t": "list",
+"n": 1
+}
+]
+]
+}
+],
+[
+"status",
+{
+"t": "dict",
+"n": 2,
+"items": [
+[
+"code",
+{
+"t": "int",
+"v": 200
+}
+],
+[
+"message",
+{
+"t": "str",
+"v": "OK"
+}
+]
+]
+}
+]
+]
+}
+]
+],
+"site": {
+"file": "tests/integration/test_w06_part3_recorded.py",
+"line": 55,
+"text": "with recorder.use_cassette(\"anything.yaml\", record_mode=\"none\"):"
+},
+"def": {
+"file": "tests/integration/test_w06_part3_recorded.py",
+"line": 18
+},
+"task": "main",
+"i": 1,
+"t": 4.037
+},
+{
+"k": "return",
+"id": "c2",
+"fn": "test_w06_part3_recorded.scrub_response",
+"value": {
+"t": "dict",
+"n": 3,
+"items": [
+[
+"body",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"string",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b'{\\n  \"args\": {\\n    \"q\": \"1\"\\n  },\\n  \"headers\": {\\n    \"Accept\": \"*/*\",\\n   \u2026"
+}
+]
+]
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 7,
+"items": [
+[
+"access-control-allow-credentials",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"access-control-allow-origin",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"access-control-expose-headers",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"content-length",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"content-type",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"date",
+{
+"t": "list",
+"n": 1
+}
+],
+[
+"x-content-type-options",
+{
+"t": "list",
+"n": 1
+}
+]
+]
+}
+],
+[
+"status",
+{
+"t": "dict",
+"n": 2,
+"items": [
+[
+"code",
+{
+"t": "int",
+"v": 200
+}
+],
+[
+"message",
+{
+"t": "str",
+"v": "OK"
+}
+]
+]
+}
+]
+]
+},
+"locals": [
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b'{\\n  \"args\": {\\n    \"q\": \"1\"\\n  },\\n  \"headers\": {\\n    \"Accept\": \"*/*\",\\n   \u2026"
+}
+]
+],
+"task": "main",
+"i": 2,
+"t": 4.256
+},
+{
+"k": "call",
+"id": "c3",
+"fn": "test_w06_part3_recorded.httpbin",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"options",
+{
+"t": "dict",
+"n": 0,
+"items": []
+}
+]
+],
+"site": {
+"file": "tests/integration/test_w06_part3_recorded.py",
+"line": 56,
+"text": "async with httpbin() as client:"
+},
+"def": {
+"file": "tests/integration/test_w06_part3_recorded.py",
+"line": 34
+},
+"task": "main",
+"i": 3,
+"t": 18.661
+},
+{
+"k": "new",
+"id": "c4",
+"fn": "client.AiofetchClient",
+"parent": "c3",
+"via": null,
+"args": [
+[
+"base_url",
+{
+"t": "str",
+"v": "https://httpbin.org"
+}
+],
+[
+"max_concurrency",
+{
+"t": "int",
+"v": 20
+}
+],
+[
+"attempts",
+{
+"t": "int",
+"v": 4
+}
+],
+[
+"requests_per_minute",
+{
+"t": "None"
+}
+],
+[
+"tokens_per_minute",
+{
+"t": "None"
+}
+],
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"timeout",
+{
+"t": "float",
+"v": 10.0
+}
+],
+[
+"backoff_base",
+{
+"t": "float",
+"v": 0.5
+}
+],
+[
+"backoff_cap",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"transport",
+{
+"t": "None"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"authorization",
+{
+"t": "str",
+"v": "Bearer test-key-0000"
+}
+]
+]
+}
+],
+[
+"clock",
+{
+"t": "function",
+"v": "monotonic"
+}
+],
+[
+"sleep",
+{
+"t": "AsyncMock",
+"lib": "unittest",
+"v": "<AsyncMock id='134869835247168'>"
+}
+],
+[
+"logger",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "tests/integration/test_w06_part3_recorded.py",
+"line": 36,
+"text": "return AiofetchClient(\"https://httpbin.org\", headers=headers, sleep=AsyncMock(), **options)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 50
+},
+"self": "o1",
+"task": "main",
+"i": 4,
+"t": 19.538
+},
+{
+"k": "new",
+"id": "c5",
+"fn": "client.Stats",
+"parent": "c4",
+"via": null,
+"args": [
+[
+"attempts",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"retries",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"breaker_state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"seconds",
+{
+"t": "_HAS_DEFAULT_FACTORY_CLASS",
+"lib": "dataclasses",
+"v": "<factory>"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 79,
+"text": "self.stats = Stats()"
+},
+"def": {
+"file": null,
+"line": 2
+},
+"self": "o2",
+"task": "main",
+"i": 5,
+"t": 20.493
+},
+{
+"k": "born",
+"id": "c5",
+"fn": "client.Stats",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "Stats",
+"obj": "o2",
+"name": "Stats#1",
+"fields": [
+[
+"attempts",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"retries",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"breaker_state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"seconds",
+{
+"t": "list",
+"n": 0,
+"items": []
+}
+]
+]
+},
+"task": "main",
+"i": 6,
+"t": 20.654
+},
+{
+"k": "new",
+"id": "c6",
+"fn": "breaker.CircuitBreaker",
+"parent": "c4",
+"via": null,
+"args": [
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"clock",
+{
+"t": "function",
+"v": "monotonic"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 88,
+"text": "self.breaker = CircuitBreaker(failure_threshold, reset_timeout, clock=clock)"
+},
+"def": {
+"file": "src/aiofetch/breaker.py",
+"line": 12
+},
+"self": "o3",
+"task": "main",
+"i": 7,
+"t": 20.856
+},
+{
+"k": "born",
+"id": "c6",
+"fn": "breaker.CircuitBreaker",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "CircuitBreaker",
+"obj": "o3",
+"name": "CircuitBreaker#1",
+"fields": [
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"failures",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"opened_at",
+{
+"t": "float",
+"v": 0.0
+}
+],
+[
+"short_circuits",
+{
+"t": "int",
+"v": 0
+}
+]
+]
+},
+"task": "main",
+"i": 8,
+"t": 22.012
+},
+{
+"k": "born",
+"id": "c4",
+"fn": "client.AiofetchClient",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "AiofetchClient",
+"obj": "o1",
+"name": "AiofetchClient#1",
+"fields": [
+[
+"base_url",
+{
+"t": "str",
+"v": "https://httpbin.org"
+}
+],
+[
+"max_concurrency",
+{
+"t": "int",
+"v": 20
+}
+],
+[
+"attempts",
+{
+"t": "int",
+"v": 4
+}
+],
+[
+"timeout",
+{
+"t": "float",
+"v": 10.0
+}
+],
+[
+"backoff_base",
+{
+"t": "float",
+"v": 0.5
+}
+],
+[
+"backoff_cap",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"transport",
+{
+"t": "None"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"authorization",
+{
+"t": "str",
+"v": "Bearer test-key-0000"
+}
+]
+]
+}
+],
+[
+"logger",
+{
+"t": "None"
+}
+],
+[
+"stats",
+{
+"t": "Stats",
+"obj": "o2",
+"name": "Stats#1",
+"fields": [
+[
+"attempts",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"retries",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"breaker_state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"seconds",
+{
+"t": "list",
+"n": 0
+}
+]
+]
+}
+],
+[
+"limiter",
+{
+"t": "None"
+}
+],
+[
+"breaker",
+{
+"t": "CircuitBreaker",
+"obj": "o3",
+"name": "CircuitBreaker#1",
+"fields": [
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"failures",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"opened_at",
+{
+"t": "float",
+"v": 0.0
+}
+],
+[
+"short_circuits",
+{
+"t": "int",
+"v": 0
+}
+]
+]
+}
+],
+[
+"sem",
+{
+"t": "BoundedSemaphore",
+"lib": "asyncio",
+"v": "20 permits free"
+}
+]
+]
+},
+"task": "main",
+"i": 9,
+"t": 22.323
+},
+{
+"k": "return",
+"id": "c3",
+"fn": "test_w06_part3_recorded.httpbin",
+"value": {
+"t": "AiofetchClient",
+"obj": "o1",
+"name": "AiofetchClient#1",
+"fields": [
+[
+"base_url",
+{
+"t": "str",
+"v": "https://httpbin.org"
+}
+],
+[
+"max_concurrency",
+{
+"t": "int",
+"v": 20
+}
+],
+[
+"attempts",
+{
+"t": "int",
+"v": 4
+}
+],
+[
+"timeout",
+{
+"t": "float",
+"v": 10.0
+}
+],
+[
+"backoff_base",
+{
+"t": "float",
+"v": 0.5
+}
+],
+[
+"backoff_cap",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"transport",
+{
+"t": "None"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"authorization",
+{
+"t": "str",
+"v": "Bearer test-key-0000"
+}
+]
+]
+}
+],
+[
+"logger",
+{
+"t": "None"
+}
+],
+[
+"stats",
+{
+"t": "Stats",
+"obj": "o2",
+"name": "Stats#1",
+"fields": [
+[
+"attempts",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"retries",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"breaker_state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"seconds",
+{
+"t": "list",
+"n": 0
+}
+]
+]
+}
+],
+[
+"limiter",
+{
+"t": "None"
+}
+],
+[
+"breaker",
+{
+"t": "CircuitBreaker",
+"obj": "o3",
+"name": "CircuitBreaker#1",
+"fields": [
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"failures",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"opened_at",
+{
+"t": "float",
+"v": 0.0
+}
+],
+[
+"short_circuits",
+{
+"t": "int",
+"v": 0
+}
+]
+]
+}
+],
+[
+"sem",
+{
+"t": "BoundedSemaphore",
+"lib": "asyncio",
+"v": "20 permits free"
+}
+]
+]
+},
+"locals": [
+[
+"headers",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"authorization",
+{
+"t": "str",
+"v": "Bearer test-key-0000"
+}
+]
+]
+}
+]
+],
+"task": "main",
+"i": 10,
+"t": 22.552
+},
+{
+"k": "call",
+"id": "c7",
+"fn": "client.AiofetchClient.__aenter__",
+"parent": "c1",
+"via": null,
+"args": [],
+"site": {
+"file": "tests/integration/test_w06_part3_recorded.py",
+"line": 56,
+"text": "async with httpbin() as client:"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 117
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 11,
+"t": 22.748
+},
+{
+"k": "call",
+"id": "c8",
+"fn": "transport.make_client",
+"parent": "c7",
+"via": null,
+"args": [
+[
+"base_url",
+{
+"t": "str",
+"v": "https://httpbin.org"
+}
+],
+[
+"max_connections",
+{
+"t": "int",
+"v": 20
+}
+],
+[
+"timeout",
+{
+"t": "float",
+"v": 10.0
+}
+],
+[
+"transport",
+{
+"t": "None"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"authorization",
+{
+"t": "str",
+"v": "Bearer test-key-0000"
+}
+]
+]
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 119,
+"text": "client = make_client("
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 31
+},
+"task": "main",
+"i": 12,
+"t": 22.945
+},
+{
+"k": "return",
+"id": "c8",
+"fn": "transport.make_client",
+"value": {
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://httpbin.org')"
+},
+"locals": [],
+"task": "main",
+"i": 13,
+"t": 107.004
+},
+{
+"k": "new",
+"id": "c9",
+"fn": "transport.HttpxTransport",
+"parent": "c7",
+"via": null,
+"args": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://httpbin.org')"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 125,
+"text": "self.transport = HttpxTransport(client)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 73
+},
+"self": "o4",
+"task": "main",
+"i": 14,
+"t": 107.274
+},
+{
+"k": "born",
+"id": "c9",
+"fn": "transport.HttpxTransport",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://httpbin.org')"
+}
+]
+]
+},
+"task": "main",
+"i": 15,
+"t": 107.396
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "transport",
+"old": "None",
+"new": "HttpxTransport#1",
+"by": "c7",
+"task": "main",
+"i": 16,
+"t": 107.472
+},
+{
+"k": "return",
+"id": "c7",
+"fn": "client.AiofetchClient.__aenter__",
+"value": {
+"t": "AiofetchClient",
+"obj": "o1",
+"name": "AiofetchClient#1",
+"fields": [
+[
+"base_url",
+{
+"t": "str",
+"v": "https://httpbin.org"
+}
+],
+[
+"max_concurrency",
+{
+"t": "int",
+"v": 20
+}
+],
+[
+"attempts",
+{
+"t": "int",
+"v": 4
+}
+],
+[
+"timeout",
+{
+"t": "float",
+"v": 10.0
+}
+],
+[
+"backoff_base",
+{
+"t": "float",
+"v": 0.5
+}
+],
+[
+"backoff_cap",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"transport",
+{
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://httpbin.org')"
+}
+]
+]
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"authorization",
+{
+"t": "str",
+"v": "Bearer test-key-0000"
+}
+]
+]
+}
+],
+[
+"logger",
+{
+"t": "None"
+}
+],
+[
+"stats",
+{
+"t": "Stats",
+"obj": "o2",
+"name": "Stats#1",
+"fields": [
+[
+"attempts",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"retries",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"breaker_state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"seconds",
+{
+"t": "list",
+"n": 0
+}
+]
+]
+}
+],
+[
+"limiter",
+{
+"t": "None"
+}
+],
+[
+"breaker",
+{
+"t": "CircuitBreaker",
+"obj": "o3",
+"name": "CircuitBreaker#1",
+"fields": [
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"failures",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"opened_at",
+{
+"t": "float",
+"v": 0.0
+}
+],
+[
+"short_circuits",
+{
+"t": "int",
+"v": 0
+}
+]
+]
+}
+],
+[
+"sem",
+{
+"t": "BoundedSemaphore",
+"lib": "asyncio",
+"v": "20 permits free"
+}
+]
+]
+},
+"locals": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://httpbin.org')"
+}
+]
+],
+"task": "main",
+"i": 17,
+"t": 107.574
+},
+{
+"k": "call",
+"id": "c10",
+"fn": "client.timed.<wrapper>",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"args",
+{
+"t": "tuple",
+"n": 2,
+"items": [
+{
+"t": "str",
+"v": "/anything"
+},
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"q",
+{
+"t": "str",
+"v": "2"
+}
+]
+]
+}
+]
+}
+],
+[
+"kwargs",
+{
+"t": "dict",
+"n": 0,
+"items": []
+}
+]
+],
+"site": {
+"file": "tests/integration/test_w06_part3_recorded.py",
+"line": 58,
+"text": "await client.get_json(\"/anything\", {\"q\": \"2\"})"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 39
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 18,
+"t": 107.967
+},
+{
+"k": "call",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json",
+"parent": "c10",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/anything"
+}
+],
+[
+"params",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"q",
+{
+"t": "str",
+"v": "2"
+}
+]
+]
+}
+],
+[
+"tokens",
+{
+"t": "int",
+"v": 1
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 42,
+"text": "return await fn(self, *args, **kwargs)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 139
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 19,
+"t": 108.1
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "sem",
+"old": "20 permits free",
+"new": "19 permits free",
+"by": "c11",
+"task": "main",
+"i": 20,
+"t": 108.308
+},
+{
+"k": "call",
+"id": "c12",
+"fn": "breaker.CircuitBreaker.call",
+"parent": "c11",
+"via": null,
+"args": [
+[
+"fn",
+{
+"t": "function",
+"v": "AiofetchClient.get_json.<locals>.retried_call"
+}
+],
+[
+"url",
+{
+"t": "str",
+"v": "/anything"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 153,
+"text": "return await self.breaker.call(retried_call, path)"
+},
+"def": {
+"file": "src/aiofetch/breaker.py",
+"line": 27
+},
+"self": "o3",
+"async": true,
+"task": "main",
+"i": 21,
+"t": 108.379
+},
+{
+"k": "call",
+"id": "c13",
+"fn": "client.AiofetchClient.get_json.<retried_call>",
+"parent": "c12",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/breaker.py",
+"line": 35,
+"text": "result = await fn()"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 149
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 22,
+"t": 110.68
+},
+{
+"k": "call",
+"id": "c14",
+"fn": "client.AiofetchClient._with_retries",
+"parent": "c13",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/anything"
+}
+],
+[
+"params",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"q",
+{
+"t": "str",
+"v": "2"
+}
+]
+]
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 150,
+"text": "return await self._with_retries(path, params)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 170
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 23,
+"t": 110.919
+},
+{
+"k": "call",
+"id": "c15",
+"fn": "retry.retrying",
+"parent": "c14",
+"via": null,
+"args": [
+[
+"attempts",
+{
+"t": "int",
+"v": 4
+}
+],
+[
+"base",
+{
+"t": "float",
+"v": 0.5
+}
+],
+[
+"cap",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"sleep",
+{
+"t": "AsyncMock",
+"lib": "unittest",
+"v": "<AsyncMock id='134869835247168'>"
+}
+],
+[
+"logger",
+{
+"t": "None"
+}
+],
+[
+"on_retry",
+{
+"t": "function",
+"v": "AiofetchClient._count_retry"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 171,
+"text": "policy = retrying("
+},
+"def": {
+"file": "src/aiofetch/retry.py",
+"line": 80
+},
+"task": "main",
+"i": 24,
+"t": 111.129
+},
+{
+"k": "call",
+"id": "c16",
+"fn": "retry.wait_with_retry_after",
+"parent": "c15",
+"via": null,
+"args": [
+[
+"fallback",
+{
+"t": "wait_random_exponential",
+"lib": "tenacity",
+"v": "<tenacity.wait.wait_random_exponential object at 0x7aa9d48e8ec0>"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/retry.py",
+"line": 100,
+"text": "wait=wait_with_retry_after(wait_random_exponential(multiplier=base, max=cap)),"
+},
+"def": {
+"file": "src/aiofetch/retry.py",
+"line": 66
+},
+"task": "main",
+"i": 25,
+"t": 113.813
+},
+{
+"k": "return",
+"id": "c16",
+"fn": "retry.wait_with_retry_after",
+"value": {
+"t": "function",
+"v": "wait_with_retry_after.<locals>.wait"
+},
+"locals": [
+[
+"wait",
+{
+"t": "function",
+"v": "wait_with_retry_after.<locals>.wait"
+}
+]
+],
+"task": "main",
+"i": 26,
+"t": 114.112
+},
+{
+"k": "return",
+"id": "c15",
+"fn": "retry.retrying",
+"value": {
+"t": "AsyncRetrying",
+"lib": "tenacity",
+"v": "<AsyncRetrying object at 0x7aa9d48e9160 (stop=<tenacity.stop.stop_after_attempt\u2026"
+},
+"locals": [
+[
+"before_sleep",
+{
+"t": "function",
+"v": "retrying.<locals>.before_sleep"
+}
+],
+[
+"log_warning",
+{
+"t": "function",
+"v": "before_sleep_log.<locals>.log_it"
+}
+]
+],
+"task": "main",
+"i": 27,
+"t": 114.942
+},
+{
+"k": "call",
+"id": "c17",
+"fn": "client.AiofetchClient._attempt",
+"parent": "c14",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/anything"
+}
+],
+[
+"params",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"q",
+{
+"t": "str",
+"v": "2"
+}
+]
+]
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 181,
+"text": "return await self._attempt(path, params)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 131
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 28,
+"t": 115.477
+},
+{
+"k": "set",
+"obj": "o2",
+"field": "attempts",
+"old": "0",
+"new": "1",
+"by": "c17",
+"task": "main",
+"i": 29,
+"t": 115.646
+},
+{
+"k": "call",
+"id": "c18",
+"fn": "client.AiofetchClient._transport",
+"parent": "c17",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 112
+},
+"self": "o1",
+"task": "main",
+"i": 30,
+"t": 115.831
+},
+{
+"k": "return",
+"id": "c18",
+"fn": "client.AiofetchClient._transport",
+"value": {
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://httpbin.org')"
+}
+]
+]
+},
+"locals": [],
+"task": "main",
+"i": 31,
+"t": 116.014
+},
+{
+"k": "call",
+"id": "c19",
+"fn": "transport.get_json",
+"parent": "c17",
+"via": null,
+"args": [
+[
+"transport",
+{
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://httpbin.org')"
+}
+]
+]
+}
+],
+[
+"path",
+{
+"t": "str",
+"v": "/anything"
+}
+],
+[
+"params",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"q",
+{
+"t": "str",
+"v": "2"
+}
+]
+]
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 89
+},
+"async": true,
+"task": "main",
+"i": 32,
+"t": 116.349
+},
+{
+"k": "call",
+"id": "c20",
+"fn": "transport.HttpxTransport.get",
+"parent": "c19",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/anything"
+}
+],
+[
+"params",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"q",
+{
+"t": "str",
+"v": "2"
+}
+]
+]
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 92,
+"text": "response = await transport.get(path, params)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 76
+},
+"self": "o4",
+"async": true,
+"task": "main",
+"i": 33,
+"t": 117.031
+},
+{
+"k": "call",
+"id": "c21",
+"fn": "telemetry.correlate",
+"parent": "c20",
+"via": "httpx",
+"args": [
+[
+"request",
+{
+"t": "Request",
+"lib": "httpx",
+"v": "GET https://httpbin.org/anything?q=2"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 78,
+"text": "response = await self.client.get(path, params=params)"
+},
+"def": {
+"file": "src/aiofetch/telemetry.py",
+"line": 11
+},
+"async": true,
+"task": "main",
+"i": 34,
+"t": 119.193
+},
+{
+"k": "return",
+"id": "c21",
+"fn": "telemetry.correlate",
+"value": {
+"t": "None"
+},
+"locals": [
+[
+"rid",
+{
+"t": "str",
+"v": "b48f6a71-6934-4037-a992-86157f04a1ac"
+}
+]
+],
+"task": "main",
+"i": 35,
+"t": 119.594
+},
+{
+"k": "throw",
+"id": "c20",
+"fn": "transport.HttpxTransport.get",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/transport.py",
+"line": 78,
+"text": "response = await self.client.get(path, params=params)"
+},
+"task": "main",
+"i": 36,
+"t": 121.153
+},
+{
+"k": "catch",
+"id": "c20",
+"fn": "transport.HttpxTransport.get",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/transport.py",
+"line": 78,
+"text": "response = await self.client.get(path, params=params)"
+},
+"task": "main",
+"i": 37,
+"t": 121.371
+},
+{
+"k": "catch",
+"id": "c20",
+"fn": "transport.HttpxTransport.get",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/transport.py",
+"line": 81,
+"text": "except httpx.TransportError as exc:"
+},
+"task": "main",
+"i": 38,
+"t": 121.562
+},
+{
+"k": "catch",
+"id": "c20",
+"fn": "transport.HttpxTransport.get",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/transport.py",
+"line": 81,
+"text": "except httpx.TransportError as exc:"
+},
+"task": "main",
+"i": 39,
+"t": 121.74
+},
+{
+"k": "raise",
+"id": "c20",
+"fn": "transport.HttpxTransport.get",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"locals": [],
+"task": "main",
+"i": 40,
+"t": 122.022
+},
+{
+"k": "throw",
+"id": "c19",
+"fn": "transport.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/transport.py",
+"line": 92,
+"text": "response = await transport.get(path, params)"
+},
+"task": "main",
+"i": 41,
+"t": 122.228
+},
+{
+"k": "catch",
+"id": "c19",
+"fn": "transport.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/transport.py",
+"line": 92,
+"text": "response = await transport.get(path, params)"
+},
+"task": "main",
+"i": 42,
+"t": 122.412
+},
+{
+"k": "raise",
+"id": "c19",
+"fn": "transport.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"locals": [],
+"task": "main",
+"i": 43,
+"t": 122.652
+},
+{
+"k": "throw",
+"id": "c17",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 44,
+"t": 122.84
+},
+{
+"k": "catch",
+"id": "c17",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 45,
+"t": 123.016
+},
+{
+"k": "catch",
+"id": "c17",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 46,
+"t": 123.266
+},
+{
+"k": "catch",
+"id": "c17",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 47,
+"t": 123.455
+},
+{
+"k": "catch",
+"id": "c17",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 136,
+"text": "except TimeoutError:"
+},
+"task": "main",
+"i": 48,
+"t": 123.631
+},
+{
+"k": "catch",
+"id": "c17",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 136,
+"text": "except TimeoutError:"
+},
+"task": "main",
+"i": 49,
+"t": 123.805
+},
+{
+"k": "raise",
+"id": "c17",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"locals": [],
+"task": "main",
+"i": 50,
+"t": 124.049
+},
+{
+"k": "throw",
+"id": "c14",
+"fn": "client.AiofetchClient._with_retries",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 181,
+"text": "return await self._attempt(path, params)"
+},
+"task": "main",
+"i": 51,
+"t": 124.256
+},
+{
+"k": "catch",
+"id": "c14",
+"fn": "client.AiofetchClient._with_retries",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 181,
+"text": "return await self._attempt(path, params)"
+},
+"task": "main",
+"i": 52,
+"t": 124.454
+},
+{
+"k": "call",
+"id": "c22",
+"fn": "retry.is_transient",
+"parent": "c14",
+"via": "tenacity",
+"args": [
+[
+"exc",
+{
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 179,
+"text": "async for attempt in policy:"
+},
+"def": {
+"file": "src/aiofetch/retry.py",
+"line": 21
+},
+"task": "main",
+"i": 53,
+"t": 124.913
+},
+{
+"k": "return",
+"id": "c22",
+"fn": "retry.is_transient",
+"value": {
+"t": "bool",
+"v": false
+},
+"locals": [],
+"task": "main",
+"i": 54,
+"t": 124.988
+},
+{
+"k": "throw",
+"id": "c14",
+"fn": "client.AiofetchClient._with_retries",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 179,
+"text": "async for attempt in policy:"
+},
+"task": "main",
+"i": 55,
+"t": 125.251
+},
+{
+"k": "catch",
+"id": "c14",
+"fn": "client.AiofetchClient._with_retries",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 179,
+"text": "async for attempt in policy:"
+},
+"task": "main",
+"i": 56,
+"t": 125.431
+},
+{
+"k": "catch",
+"id": "c14",
+"fn": "client.AiofetchClient._with_retries",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 179,
+"text": "async for attempt in policy:"
+},
+"task": "main",
+"i": 57,
+"t": 125.604
+},
+{
+"k": "raise",
+"id": "c14",
+"fn": "client.AiofetchClient._with_retries",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"locals": [
+[
+"policy",
+{
+"t": "AsyncRetrying",
+"lib": "tenacity",
+"v": "<AsyncRetrying object at 0x7aa9d48e9160 (stop=<tenacity.stop.stop_after_attempt\u2026"
+}
+],
+[
+"attempt",
+{
+"t": "AttemptManager",
+"lib": "tenacity",
+"v": "<tenacity.AttemptManager object at 0x7aa9d48e96a0>"
+}
+]
+],
+"task": "main",
+"i": 58,
+"t": 125.984
+},
+{
+"k": "throw",
+"id": "c13",
+"fn": "client.AiofetchClient.get_json.<retried_call>",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 150,
+"text": "return await self._with_retries(path, params)"
+},
+"task": "main",
+"i": 59,
+"t": 126.189
+},
+{
+"k": "catch",
+"id": "c13",
+"fn": "client.AiofetchClient.get_json.<retried_call>",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 150,
+"text": "return await self._with_retries(path, params)"
+},
+"task": "main",
+"i": 60,
+"t": 126.398
+},
+{
+"k": "raise",
+"id": "c13",
+"fn": "client.AiofetchClient.get_json.<retried_call>",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"locals": [
+[
+"params",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"q",
+{
+"t": "str",
+"v": "2"
+}
+]
+]
+}
+],
+[
+"path",
+{
+"t": "str",
+"v": "/anything"
+}
+]
+],
+"task": "main",
+"i": 61,
+"t": 126.684
+},
+{
+"k": "throw",
+"id": "c12",
+"fn": "breaker.CircuitBreaker.call",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/breaker.py",
+"line": 35,
+"text": "result = await fn()"
+},
+"task": "main",
+"i": 62,
+"t": 126.873
+},
+{
+"k": "catch",
+"id": "c12",
+"fn": "breaker.CircuitBreaker.call",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/breaker.py",
+"line": 35,
+"text": "result = await fn()"
+},
+"task": "main",
+"i": 63,
+"t": 127.061
+},
+{
+"k": "catch",
+"id": "c12",
+"fn": "breaker.CircuitBreaker.call",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/breaker.py",
+"line": 45,
+"text": "raise"
+},
+"task": "main",
+"i": 64,
+"t": 127.292
+},
+{
+"k": "catch",
+"id": "c12",
+"fn": "breaker.CircuitBreaker.call",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/breaker.py",
+"line": 45,
+"text": "raise"
+},
+"task": "main",
+"i": 65,
+"t": 127.48
+},
+{
+"k": "raise",
+"id": "c12",
+"fn": "breaker.CircuitBreaker.call",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"locals": [],
+"task": "main",
+"i": 66,
+"t": 127.73
+},
+{
+"k": "throw",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 153,
+"text": "return await self.breaker.call(retried_call, path)"
+},
+"task": "main",
+"i": 67,
+"t": 127.916
+},
+{
+"k": "catch",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 153,
+"text": "return await self.breaker.call(retried_call, path)"
+},
+"task": "main",
+"i": 68,
+"t": 128.099
+},
+{
+"k": "catch",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 155,
+"text": "self.stats.breaker_state = self.breaker.state"
+},
+"task": "main",
+"i": 69,
+"t": 128.306
+},
+{
+"k": "catch",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 155,
+"text": "self.stats.breaker_state = self.breaker.state"
+},
+"task": "main",
+"i": 70,
+"t": 128.496
+},
+{
+"k": "catch",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 155,
+"text": "self.stats.breaker_state = self.breaker.state"
+},
+"task": "main",
+"i": 71,
+"t": 128.703
+},
+{
+"k": "catch",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 155,
+"text": "self.stats.breaker_state = self.breaker.state"
+},
+"task": "main",
+"i": 72,
+"t": 128.895
+},
+{
+"k": "catch",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 157,
+"text": "request_id.reset(token)"
+},
+"task": "main",
+"i": 73,
+"t": 129.085
+},
+{
+"k": "catch",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 157,
+"text": "request_id.reset(token)"
+},
+"task": "main",
+"i": 74,
+"t": 129.292
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "sem",
+"old": "19 permits free",
+"new": "20 permits free",
+"by": "c11",
+"task": "main",
+"i": 75,
+"t": 129.363
+},
+{
+"k": "raise",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"locals": [
+[
+"token",
+{
+"t": "Token",
+"lib": "_contextvars",
+"v": "<Token used var=<ContextVar name='aiofetch_request_id' default=None at 0x7aa9dd\u2026"
+}
+],
+[
+"retried_call",
+{
+"t": "function",
+"v": "AiofetchClient.get_json.<locals>.retried_call"
+}
+]
+],
+"task": "main",
+"i": 76,
+"t": 129.595
+},
+{
+"k": "throw",
+"id": "c10",
+"fn": "client.timed.<wrapper>",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 42,
+"text": "return await fn(self, *args, **kwargs)"
+},
+"task": "main",
+"i": 77,
+"t": 129.791
+},
+{
+"k": "catch",
+"id": "c10",
+"fn": "client.timed.<wrapper>",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 42,
+"text": "return await fn(self, *args, **kwargs)"
+},
+"task": "main",
+"i": 78,
+"t": 129.979
+},
+{
+"k": "catch",
+"id": "c10",
+"fn": "client.timed.<wrapper>",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 44,
+"text": "self.stats.seconds.append(time.perf_counter() - start)"
+},
+"task": "main",
+"i": 79,
+"t": 130.173
+},
+{
+"k": "catch",
+"id": "c10",
+"fn": "client.timed.<wrapper>",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 44,
+"text": "self.stats.seconds.append(time.perf_counter() - start)"
+},
+"task": "main",
+"i": 80,
+"t": 130.38
+},
+{
+"k": "set",
+"obj": "o2",
+"field": "seconds",
+"old": "[]",
+"new": "[0.02201035799953388]",
+"by": "c10",
+"task": "main",
+"i": 81,
+"t": 130.406
+},
+{
+"k": "raise",
+"id": "c10",
+"fn": "client.timed.<wrapper>",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"locals": [
+[
+"start",
+{
+"t": "float",
+"v": 19902.909758
+}
+],
+[
+"fn",
+{
+"t": "function",
+"v": "AiofetchClient.get_json"
+}
+]
+],
+"task": "main",
+"i": 82,
+"t": 130.644
+},
+{
+"k": "throw",
+"id": "c1",
+"fn": "test_w06_part3_recorded.test_a_changed_request_is_refused_not_answered_with_an_old_recording",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "tests/integration/test_w06_part3_recorded.py",
+"line": 58,
+"text": "await client.get_json(\"/anything\", {\"q\": \"2\"})"
+},
+"task": "main",
+"i": 83,
+"t": 130.836
+},
+{
+"k": "catch",
+"id": "c1",
+"fn": "test_w06_part3_recorded.test_a_changed_request_is_refused_not_answered_with_an_old_recording",
+"exc": {
+"t": "CannotOverwriteExistingCassetteException",
+"msg": "Can't play back this request: no recorded interaction matches it (the closest differ in q\u2026",
+"lib": "vcr"
+},
+"at": {
+"file": "tests/integration/test_w06_part3_recorded.py",
+"line": 58,
+"text": "await client.get_json(\"/anything\", {\"q\": \"2\"})"
+},
+"task": "main",
+"i": 84,
+"t": 131.024
+},
+{
+"k": "call",
+"id": "c23",
+"fn": "client.AiofetchClient.__aexit__",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"exc",
+{
+"t": "tuple",
+"n": 3,
+"items": [
+{
+"t": "None"
+},
+{
+"t": "None"
+},
+{
+"t": "None"
+}
+]
+}
+]
+],
+"site": {
+"file": "tests/integration/test_w06_part3_recorded.py",
+"line": 56,
+"text": "async with httpbin() as client:"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 128
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 85,
+"t": 131.173
+},
+{
+"k": "call",
+"id": "c24",
+"fn": "client.AiofetchClient._transport",
+"parent": "c23",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 129,
+"text": "await self._transport().aclose()"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 112
+},
+"self": "o1",
+"task": "main",
+"i": 86,
+"t": 131.298
+},
+{
+"k": "return",
+"id": "c24",
+"fn": "client.AiofetchClient._transport",
+"value": {
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://httpbin.org')"
+}
+]
+]
+},
+"locals": [],
+"task": "main",
+"i": 87,
+"t": 131.385
+},
+{
+"k": "call",
+"id": "c25",
+"fn": "transport.HttpxTransport.aclose",
+"parent": "c23",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 129,
+"text": "await self._transport().aclose()"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 85
+},
+"self": "o4",
+"async": true,
+"task": "main",
+"i": 88,
+"t": 131.492
+},
+{
+"k": "return",
+"id": "c25",
+"fn": "transport.HttpxTransport.aclose",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "main",
+"i": 89,
+"t": 131.787
+},
+{
+"k": "return",
+"id": "c23",
+"fn": "client.AiofetchClient.__aexit__",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "main",
+"i": 90,
+"t": 131.853
+},
+{
+"k": "return",
+"id": "c1",
+"fn": "test_w06_part3_recorded.test_a_changed_request_is_refused_not_answered_with_an_old_recording",
+"value": {
+"t": "None"
+},
+"locals": [
+[
+"client",
+{
+"t": "AiofetchClient",
+"obj": "o1",
+"name": "AiofetchClient#1",
+"fields": [
+[
+"base_url",
+{
+"t": "str",
+"v": "https://httpbin.org"
+}
+],
+[
+"max_concurrency",
+{
+"t": "int",
+"v": 20
+}
+],
+[
+"attempts",
+{
+"t": "int",
+"v": 4
+}
+],
+[
+"timeout",
+{
+"t": "float",
+"v": 10.0
+}
+],
+[
+"backoff_base",
+{
+"t": "float",
+"v": 0.5
+}
+],
+[
+"backoff_cap",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"transport",
+{
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://httpbin.org')"
+}
+]
+]
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"authorization",
+{
+"t": "str",
+"v": "Bearer test-key-0000"
+}
+]
+]
+}
+],
+[
+"logger",
+{
+"t": "None"
+}
+],
+[
+"stats",
+{
+"t": "Stats",
+"obj": "o2",
+"name": "Stats#1",
+"fields": [
+[
+"attempts",
+{
+"t": "int",
+"v": 1
+}
+],
+[
+"retries",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"breaker_state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"seconds",
+{
+"t": "list",
+"n": 1,
+"items": [
+{
+"t": "float",
+"v": 0.02201
+}
+]
+}
+]
+]
+}
+],
+[
+"limiter",
+{
+"t": "None"
+}
+],
+[
+"breaker",
+{
+"t": "CircuitBreaker",
+"obj": "o3",
+"name": "CircuitBreaker#1",
+"fields": [
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"failures",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"opened_at",
+{
+"t": "float",
+"v": 0.0
+}
+],
+[
+"short_circuits",
+{
+"t": "int",
+"v": 0
+}
+]
+]
+}
+],
+[
+"sem",
+{
+"t": "BoundedSemaphore",
+"lib": "asyncio",
+"v": "20 permits free"
+}
+]
+]
+}
+]
+],
+"task": "main",
+"i": 91,
+"t": 132.227
+}
+],
+"objects": {
+"o1": {
+"cls": "client.AiofetchClient",
+"name": "AiofetchClient#1",
+"born": "c3"
+},
+"o2": {
+"cls": "client.Stats",
+"name": "Stats#1",
+"born": "c4"
+},
+"o3": {
+"cls": "breaker.CircuitBreaker",
+"name": "CircuitBreaker#1",
+"born": "c4"
+},
+"o4": {
+"cls": "transport.HttpxTransport",
+"name": "HttpxTransport#1",
+"born": "c7"
+}
+},
+"tasks": [
+"main"
+]
+}

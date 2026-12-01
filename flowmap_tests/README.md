@@ -61,14 +61,17 @@ Pick the week in the project menu (top left), then a Part in the top bar.
   - an object shows with the name your code gives it (`client.get_json`, `breaker.call`, `limiter.acquire`), or its class in snake_case if the code names it nowhere (`flaky_api`);
   - "you" appears only where you act: the START card ("you call"), the caption before the run starts, and FROM / BACK TO in the box of a call you made.
 - **Details box (right):** for the running call it shows FROM → IN → function → OUT → BACK TO, plus the caller's line with the value filled in. **A− / A+** change its text size. **Follow** keeps it on the running call.
-  - **Resize it:** drag its left edge (width), bottom edge (height) or the corner between them. The ⤢ button next to × (or a double-click on an edge) puts it back to the original size. The size is remembered in this browser; the text size keeps its own buttons.
+  - **Resize it:** drag its left edge (width), bottom edge (height) or the corner between them. A ⤢ button then shows next to ×; it (or a double-click on an edge) puts the box back to the original size. The size is remembered in this browser; the text size keeps its own buttons.
 - **Who's waiting (left rail):** the call stack, one tab per parallel task.
-- **Colours ("Ice" palette on black):**
-  - your code's calls and waiting lines: ice blue;
-  - answers: mint;
+- **Colours ("Mono": black and white, with one colour per meaning):**
+  - your code's calls and waiting lines: blue;
+  - answers: green;
   - errors: red;
   - parallel tasks (T1, T2, …) and threads (TH1, …): white, orange, lime and pale yellow, in turn;
   - everything at rest: grey.
+- **Motion is calm:** a beam rides a line with its call, a card flashes when something lands, and panels settle like a spring. Nothing moves while the run is paused.
+- **Sizes follow the screen:** the bands and panels grow with the screen, up to twice their size on a 4K screen.
+- **Controls:** the buttons, drop-downs, slider, Parts row, project menu and hints are built with Vercel's UI SDK (ui-sdk.dev), bundled into the page.
 - **Zoom controls:** **Close-up** (the magnifier) shows bigger cards and makes the camera follow the run. Fit (the corners) shows the whole map.
 
 ## Using it

@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en" data-design="grove">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Flowmap Playground · Grove</title>
+<meta name="description" content="Design 04, Grove: your run grows as a call tree, top down, one call at a time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* --u is the size step: 1px at 1440x900, growing with the screen up to 2px, so n*--u is clamp(n, min(n/14.4vw, n/9vh), 2n). */
+:root { --u: clamp(1px, min(calc(100vw / 1440), calc(100vh / 900)), 2px); --ease: cubic-bezier(.2, .8, .2, 1); --ease-io: cubic-bezier(.65, 0, .35, 1); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: calc(16 * var(--u)); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: calc(2 * var(--u)) solid var(--accent); outline-offset: calc(2 * var(--u)); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mono { font-family: var(--font-mono); }
+[data-empty] { display: none; }
+/* the play button shows a pause glyph while the run plays */
+[data-fm="play"] .i-play, [data-fm="play"][aria-pressed="true"] .i-pause { display: block; }
+[data-fm="play"] .i-pause, [data-fm="play"][aria-pressed="true"] .i-play { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+:root {
+  --bg: #0f0f0f; --surface: #1a1a1a; --ink: #ffffff; --muted: #9a9a9a; --accent: #dafa9c; --accent-ink: #0f0f0f;
+  --ok: #dafa9c; --err: #ff6b5e; --line: rgb(255 255 255 / .13); --line-2: rgb(255 255 255 / .3);
+  --font-text: "IBM Plex Sans", system-ui, sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --r: calc(8 * var(--u)); --pad: calc(24 * var(--u));
+}
+.app { display: grid; height: 100dvh; grid-template-columns: minmax(0, 1fr) calc(356 * var(--u)); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top top" "stage dock" "bar dock"; }
+
+.top { grid-area: top; display: flex; align-items: center; gap: calc(24 * var(--u)); padding: calc(10 * var(--u)) var(--pad); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: calc(12 * var(--u)); white-space: nowrap; }
+.brand strong { font-weight: 600; font-size: calc(17 * var(--u)); letter-spacing: -.01em; }
+.brand span, .partline { color: var(--muted); font-size: calc(14 * var(--u)); }
+.parts { display: flex; align-items: center; gap: calc(12 * var(--u)); flex: 1; min-width: 0; }
+.partline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg { display: inline-flex; background: var(--surface); border-radius: var(--r); padding: calc(3 * var(--u)); gap: calc(2 * var(--u)); }
+.seg button { min-width: calc(38 * var(--u)); height: calc(30 * var(--u)); padding: 0 calc(8 * var(--u)); border-radius: calc(6 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 500; color: var(--muted); transition: color .14s var(--ease), background-color .14s var(--ease); }
+.seg button:hover { color: var(--ink); } .seg button[aria-pressed="true"] { background: #333; color: var(--ink); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: calc(8 * var(--u)); height: calc(44 * var(--u)); padding: 0 calc(20 * var(--u)); border-radius: var(--r); font-weight: 500; white-space: nowrap; flex: none; transition: transform .14s var(--ease), background-color .14s var(--ease); }
+.btn--primary { background: var(--accent); color: var(--accent-ink); }
+.btn--secondary { background: #242424; }
+.btn--secondary[aria-pressed="true"]:not([data-fm="play"]) { background: #3a3a3a; box-shadow: inset 0 0 0 1px var(--accent); }
+.btn--icon { width: calc(44 * var(--u)); padding: 0; } .btn svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+@media (hover: hover) { .btn:hover { transform: translateY(-1px); } .btn--primary:hover { background: color-mix(in oklab, var(--accent) 86%, var(--ink)); } .btn--secondary:hover { background: #303030; } }
+.btn:active { transform: translateY(1px) scale(.985); transition-duration: .09s; }
+
+/* the tree */
+.stage { grid-area: stage; position: relative; min-height: 0; overflow: hidden; }
+.tree { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; view-transition-name: tree; }
+.tree svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.e { fill: none; stroke: var(--line-2); stroke-width: 1.5; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke .25s var(--ease); }
+.e.is-live { stroke: var(--ink); }
+.e.is-err { stroke: var(--err); }
+.e--raise, .e--loop { stroke: var(--err); stroke-dasharray: 4 5; stroke-dashoffset: 0; opacity: 0; transition: opacity .25s var(--ease); }
+.e--raise.is-in, .e--loop.is-in { opacity: .9; }
+.sap { fill: var(--accent); }
+.nd { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) scale(.94); display: flex; flex-direction: column; justify-content: center; text-align: left;
+  padding: 0 calc(10 * var(--u)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); font-family: var(--font-mono); font-size: calc(13 * var(--u)); line-height: 1.25; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .22s var(--ease), transform .22s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease); }
+.nd b { font-weight: 500; } .nd span { color: var(--muted); }
+.nd.is-in { opacity: 1; pointer-events: auto; transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)); }
+.nd.is-wait-on { border-color: var(--line-2); }
+.nd.is-now { border-color: var(--ink); background: #242424; }
+.nd.is-ok span { color: var(--ok); } .nd.is-err span { color: var(--err); } .nd.is-err { border-color: rgb(255 107 94 / .55); }
+.nd[data-k="wait"] { border-style: dashed; border-color: var(--err); } .nd[data-k="end"].is-in { border-color: var(--ok); }
+.nd.is-ghost { opacity: .38; border-style: dashed; }
+::view-transition-old(tree), ::view-transition-new(tree) { animation-duration: .32s; }
+
+/* dock: the hand-off, then who is waiting */
+.dock { grid-area: dock; border-left: 1px solid var(--line); padding: var(--pad); display: flex; flex-direction: column; gap: calc(20 * var(--u)); min-height: 0; overflow: hidden; }
+.dock h2 { margin: 0 0 calc(10 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 500; color: var(--muted); display: flex; justify-content: space-between; }
+.rail { list-style: none; margin: 0; padding: 0 0 0 calc(22 * var(--u)); position: relative; display: grid; gap: calc(12 * var(--u)); }
+.rail::before { content: ""; position: absolute; left: calc(5 * var(--u)); top: calc(6 * var(--u)); bottom: calc(6 * var(--u)); width: 1px; background: var(--line-2); }
+.rail::after { content: ""; position: absolute; left: calc(1.5 * var(--u)); top: calc(6 * var(--u) + (100% - 20 * var(--u)) * var(--f, 0)); width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: var(--accent); }
+.rail li { display: grid; gap: calc(2 * var(--u)); min-width: 0; }
+.rail li > span { color: var(--muted); font-size: calc(13 * var(--u)); }
+.rail b { font-weight: 400; font-size: calc(14 * var(--u)); overflow-wrap: anywhere; }
+.rail .v { font-family: var(--font-mono); font-size: calc(13 * var(--u)); line-height: 1.45; }
+.rail code { font-family: var(--font-mono); font-size: calc(13 * var(--u)); line-height: 1.45; overflow-wrap: anywhere; }
+.rail em { font-style: normal; color: var(--muted); font-size: calc(13 * var(--u)); }
+.rail strong { font-family: var(--font-mono); font-weight: 500; font-size: calc(22 * var(--u)); line-height: 1.2; color: var(--accent); overflow-wrap: anywhere; }
+html[data-kind="err"] .out, html[data-kind="wait"] .out { color: var(--err); } html[data-kind="ok"] .out, html[data-kind="end"] .out { color: var(--ok); }
+.wait { min-height: 0; }
+#stack { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(3 * var(--u)); position: relative; }
+#stack li { display: flex; justify-content: space-between; gap: calc(8 * var(--u)); height: calc(24 * var(--u)); align-items: center; padding: 0 calc(8 * var(--u)); background: var(--surface); border-radius: calc(5 * var(--u)); font-family: var(--font-mono); font-size: calc(13 * var(--u)); white-space: nowrap; }
+#stack li span { color: var(--muted); }
+#stack li:last-child { background: #2a2a2a; box-shadow: inset 2px 0 0 var(--accent); }
+
+/* bottom bar */
+.bar { grid-area: bar; border-top: 1px solid var(--line); padding: calc(12 * var(--u)) var(--pad); display: grid; gap: calc(10 * var(--u)); }
+.bar-row { display: flex; align-items: center; gap: calc(10 * var(--u)); min-width: 0; }
+.tries { display: flex; align-items: center; gap: calc(8 * var(--u)); color: var(--muted); font-size: calc(14 * var(--u)); flex: none; }
+.tries button { font-family: var(--font-mono); font-size: calc(13 * var(--u)); height: calc(28 * var(--u)); padding: 0 calc(10 * var(--u)); background: #242424; border-radius: calc(6 * var(--u)); color: var(--ink); transition: background-color .14s var(--ease); }
+.tries button:hover { background: #303030; } .tries button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.note { color: var(--err); font-size: calc(13 * var(--u)); }
+.endline { margin-left: auto; min-width: 0; font-family: var(--font-mono); font-size: calc(13 * var(--u)); line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; text-align: right; opacity: .5; transition: opacity .3s var(--ease), color .3s var(--ease); }
+html[data-kind="end"] .endline { opacity: 1; color: var(--ok); }
+input[type="range"] { flex: 1; min-width: calc(60 * var(--u)); accent-color: var(--accent); height: calc(44 * var(--u)); }
+.count { font-family: var(--font-mono); font-size: calc(14 * var(--u)); color: var(--muted); min-width: calc(62 * var(--u)); text-align: right; flex: none; }
+.field { flex: 0 1 calc(420 * var(--u)); min-width: calc(300 * var(--u)); display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(44 * var(--u)); padding: 0 calc(14 * var(--u)); background: var(--surface); border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .14s var(--ease); }
+.field:focus-within { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px rgb(218 250 156 / .16); }
+.field label { color: var(--muted); font-family: var(--font-mono); font-size: calc(13 * var(--u)); white-space: nowrap; }
+.field input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-family: var(--font-mono); font-size: calc(16 * var(--u)); }
+
+@media (max-width: 1180px) and (min-width: 761px) { .partline { display: none; } .field label { display: none; } }
+@media (max-width: 760px) {
+  :root { --pad: 16px; }
+  .app { display: flex; flex-direction: column; height: auto; }
+  .top { flex-wrap: wrap; gap: 10px; justify-content: space-between; } .partline { display: none; } .parts { order: 3; flex-basis: 100%; } .seg { width: 100%; } .seg button { flex: 1; min-width: 0; }
+  .stage { height: 760px; flex: none; order: 3; border-top: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; } .tree { width: 760px; right: auto; }
+  .dock { border-left: 0; order: 2; overflow: visible; } .wait { display: none; }
+  .bar { order: 1; border-top: 0; } .bar-row { flex-wrap: wrap; } .endline { text-align: left; margin-left: 0; flex-basis: 100%; } .field { flex-basis: 100%; } .bar .btn--primary { flex: 1; }
+  .bar-row:last-child { position: static; }
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><strong>Flowmap Playground</strong><span>W4 · aiofetch</span></div>
+    <nav class="parts" aria-label="Part"><div class="seg" data-fm="parts"></div>
+      <span class="partline"><span data-bind="part"></span> · <span data-bind="partTitle"></span> · <span class="mono" data-bind="commit"></span> · <span data-bind="pieces"></span></span></nav>
+    <button class="btn btn--secondary" id="close" aria-pressed="false">Close-up</button>
+    <button class="btn btn--secondary" data-fm="speed" aria-label="Speed">1×</button>
+  </header>
+
+  <main class="stage" id="stage"><div class="tree" id="tree"><svg id="edges" aria-hidden="true"></svg></div></main>
+
+  <aside class="dock" aria-label="Hand-off and call stack">
+    <section>
+      <h2><span>Hand-off</span><span data-bind="try"></span></h2>
+      <ol class="rail" id="rail">
+        <li><span>From</span><b data-bind="from"></b><code data-bind="site"></code><em class="mono" data-bind="at"></em></li>
+        <li><span>In</span><b class="v" data-bind="in"></b></li>
+        <li><span>Runs</span><strong data-bind="fn"></strong><em><span data-bind="desc"></span> <span class="mono" data-bind="where"></span></em></li>
+        <li><span>Out</span><b class="v out" data-bind="out"></b></li>
+      </ol>
+    </section>
+    <section class="wait"><h2><span>Who's waiting</span><span id="depth"></span></h2><ol id="stack"></ol></section>
+  </aside>
+
+  <footer class="bar">
+    <div class="bar-row">
+      <div class="tries"><span>Try</span><span data-fm="try" style="display:contents"></span></div><span class="note" data-fm="note" role="status"></span>
+      <span class="endline">END · <span data-bind="exit"></span> · <span data-bind="events"></span> · <span data-bind="printed"></span></span>
+    </div>
+    <div class="bar-row">
+      <button class="btn btn--secondary btn--icon" data-fm="prev" aria-label="Step back"><svg viewBox="0 0 16 16"><path d="M11 2.5v11L3.5 8z" fill="currentColor"/></svg></button>
+      <button class="btn btn--secondary btn--icon" data-fm="play"><svg class="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor"/></svg></button>
+      <button class="btn btn--secondary btn--icon" data-fm="next" aria-label="Step forward"><svg viewBox="0 0 16 16"><path d="M5 2.5v11L12.5 8z" fill="currentColor"/></svg></button>
+      <input type="range" min="0" value="0" data-fm="scrub" aria-label="Step">
+      <span class="count" data-bind="count"></span>
+      <div class="field"><label for="in4">python -m aiofetch</label><input id="in4" type="text" data-fm="input" spellcheck="false" autocomplete="off"></div>
+      <button class="btn btn--primary" data-fm="run">Run input</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* Real content from flowmap_playground/build/proj_W4.json: Week 4, aiofetch, Part 5 (d4b35cf). */
+const P1 = "'/items/1'";
+const BODY = '{"id": "1", "name": "item 1"}';
+
+const PROJECT = { week: 'W4', repo: 'aiofetch', entry: 'python -m aiofetch' };
+
+const PARTS = [
+  { id: 'W3', title: 'where Week 3 ended', commit: '61f3ccc', pieces: 49, has: ['fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'fake'] },
+  { id: '1', title: 'Strict types, zero errors', commit: 'e677f35', pieces: 50, has: ['fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'fake'] },
+  { id: '2', title: 'A seam for the transport', commit: 'fb3240d', pieces: 67, has: ['fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+  { id: '3', title: 'Models at the edge', commit: 'a95665b', pieces: 81, has: ['models', 'fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+  { id: '4', title: 'Results on disk, vectors loaded safely', commit: '8cd9ce0', pieces: 89, has: ['models', 'storage', 'fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+  { id: '5', title: 'Settings, a masked key and a clean start', commit: 'd4b35cf', pieces: 93, has: ['main', 'settings', 'models', 'storage', 'fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+];
+
+/* The map's components, in the order this run meets them. */
+const COLS = [
+  { id: 'start', name: 'START', q: 'your code calls in', file: '' },
+  { id: 'main', name: 'main', q: '', file: '__main__.py' },
+  { id: 'settings', name: 'settings', q: '', file: 'settings.py' },
+  { id: 'fan', name: 'fan-out', q: 'how many at once?', file: 'client.py' },
+  { id: 'limiter', name: 'rate limiter', q: 'may I spend budget?', file: 'limiter.py' },
+  { id: 'breaker', name: 'circuit breaker', q: 'is the provider up?', file: 'breaker.py' },
+  { id: 'retry', name: 'retry + jitter', q: 'was that a blip?', file: 'retry.py' },
+  { id: 'timeout', name: 'timeout', q: 'how long per try?', file: 'client.py' },
+  { id: 'transport', name: 'transport', q: 'does the I/O, types the errors', file: 'transport.py' },
+  { id: 'seam', name: 'seam', q: 'which transport?', file: 'transport.py' },
+  { id: 'fake', name: 'fake API', q: 'fake v2, for tests only', file: 'flaky.py' },
+  { id: 'end', name: 'END', q: 'items + report', file: '' },
+];
+
+/* One recorded try: _attempt down to the fake API, and the error path back when it fails. */
+function tryBlock(n, status, wait, shown) {
+  const bad = status !== 200;
+  const s = [
+    { c: 'timeout', fn: '_attempt', own: 'AiofetchClient', file: 'client.py', line: 129, d: 9, desc: 'One timed try', in: `path = ${P1}`, from: '_with_retries', site: 'return await self._attempt(path, params)', at: 'client.py:175', st: { tries: n } },
+    { c: 'transport', fn: 'get_json', own: 'transport', file: 'transport.py', line: 86, d: 10, desc: 'One GET: JSON or error', in: `transport = HttpxTransport#1, path = ${P1}`, ish: `path = ${P1}`, from: '_attempt', site: 'return await get_json(self._transport(), path, params)', at: 'client.py:133' },
+    { c: 'seam', fn: 'get', own: 'HttpxTransport', file: 'transport.py', line: 73, d: 11, desc: 'One real GET request', in: `path = ${P1}`, from: 'get_json', site: 'response = await transport.get(path, params)', at: 'transport.py:89' },
+    { c: 'fake', fn: 'get', own: 'FlakyAPI', file: 'flaky.py', line: 117, d: 13, desc: 'Answers one GET request', in: 'GET http://api.test/items/1', out: bad ? `Response(503, b'{"error": "busy"}')` : `Response(200, b'${BODY}')`, sh: `Response#${n * 2 - 1} · ${status}`, k: bad ? 'err' : 'ok', code: status, from: 'HttpxTransport.get', site: 'response = await self.client.get(path, params=params)', at: 'transport.py:75', st: { sent: n } },
+  ];
+  if (bad) s.push(
+    { c: 'transport', fn: 'error_for', own: 'transport', file: 'transport.py', line: 61, d: 11, desc: 'Bad response into error', in: `url = ${P1}, response = Response#${n * 2}`, ish: `response = Response#${n * 2}`, out: "TransientError('/items/1: 503 Service Unavailable')", sh: `TransientError#${n}`, k: 'err', from: 'get_json', site: 'raise error_for(path, response)', at: 'transport.py:91' },
+    { c: 'retry', fn: 'is_transient', own: 'retry', file: 'retry.py', line: 21, d: 9, desc: 'Should this error retry?', in: `exc = TransientError#${n}`, out: 'True', from: '_with_retries', site: 'async for attempt in policy:', at: 'client.py:173' },
+    { c: 'retry', fn: 'wait', own: 'wait_with_retry_after', file: 'retry.py', line: 69, d: 9, desc: 'Server hint, else jitter', in: 'state = RetryCallState', out: String(wait), k: 'wait', wait, from: '_with_retries', site: 'async for attempt in policy:', at: 'client.py:173', st: { retries: n }, log: `Retrying in ${shown} seconds as it raised TransientError: /items/1: 503 Service Unavailable.` },
+  );
+  else s.push(
+    { c: 'transport', fn: 'json', own: 'Response', file: 'transport.py', line: 18, d: 11, desc: 'Body bytes into data', in: `self = Response#${n * 2}`, out: BODY, sh: '{id, name}', k: 'ok', from: 'get_json', site: 'return response.json()', at: 'transport.py:92' },
+  );
+  return s.map(x => ({ ...x, try: n }));
+}
+
+/* A whole run of `python -m aiofetch <input>`: setup, the tries the fake's script gives, and the way out. */
+function buildRun(input, statuses, waits, seconds, events) {
+  const row = `{"url": "/items/1", "seconds": ${seconds}, "value": ${BODY}}`;
+  const script = statuses.length > 1 ? `{'/items/1': [${statuses.join(', ')}]}` : '{}';
+  const steps = [
+    { c: 'start', fn: 'you run', own: '', file: '', d: 0, k: 'start', desc: 'your input', in: `python -m aiofetch ${input}`, ish: input, out: `FlakyAPI(script=${script})`, sh: 'FlakyAPI#1', from: '', site: '', at: '' },
+    { c: 'main', fn: 'main', own: '__main__', file: '__main__.py', line: 11, d: 1, desc: '', in: "paths = ['/items/1']", from: 'you', site: `python -m aiofetch ${input.split('=')[0]}`, at: 'your input' },
+    { c: 'settings', fn: 'get_settings', own: 'settings', file: 'settings.py', line: 21, d: 2, desc: '', in: '()', out: "Settings(base_url='http://api.test/', api_key='**********', attempts=4, timeout=10.0)", sh: 'Settings#1', k: 'ok', from: 'main', site: 'settings = get_settings()', at: '__main__.py:13' },
+    { c: 'fan', fn: 'from_settings', own: 'AiofetchClient', file: 'client.py', line: 90, d: 2, desc: '', in: 'settings = Settings#1', out: 'AiofetchClient#1', k: 'ok', from: 'main', site: 'async with AiofetchClient.from_settings(settings) as client:', at: '__main__.py:18', st: { breaker: 'CLOSED', fails: 0, sem: 20 } },
+    { c: 'fan', fn: 'fetch_many', own: 'AiofetchClient', file: 'client.py', line: 181, d: 2, desc: 'Fetches many paths at once', in: "paths = ['/items/1']", from: 'main', site: 'results = await client.fetch_many(paths)', at: '__main__.py:19' },
+    { c: 'fan', fn: '_one', own: 'AiofetchClient', file: 'client.py', line: 191, d: 3, desc: 'One fetch, wrapped in Result', in: `path = ${P1}`, from: 'fetch_many', site: 'tasks.append(tg.create_task(self._one(path)))', at: 'client.py:185' },
+    { c: 'fan', fn: 'get_json', own: 'AiofetchClient', file: 'client.py', line: 138, d: 5, desc: 'Permit, limit, breaker, retries', in: `path = ${P1}, tokens = 1`, ish: `path = ${P1}`, from: '_one', site: 'value = await self.get_json(path)', at: 'client.py:194', st: { sem: 19 } },
+    { c: 'breaker', fn: 'call', own: 'CircuitBreaker', file: 'breaker.py', line: 27, d: 6, desc: 'Runs fn unless circuit open', in: `fn = retried_call, url = ${P1}`, ish: `url = ${P1}`, from: 'get_json', site: 'return await self.breaker.call(retried_call, path)', at: 'client.py:149' },
+    { c: 'retry', fn: '_with_retries', own: 'AiofetchClient', file: 'client.py', line: 164, d: 8, desc: 'Retries transient failures', in: `path = ${P1}`, from: 'retried_call', site: 'return await self._with_retries(path, params)', at: 'client.py:146' },
+    { c: 'retry', fn: 'retrying', own: 'retry', file: 'retry.py', line: 80, d: 9, desc: 'Builds tenacity retry policy', in: 'attempts = 4, base = 0.5, cap = 30.0', out: 'AsyncRetrying(stop=4 tries, wait=…, retry=is_transient)', sh: 'AsyncRetrying · 4 tries', k: 'ok', from: '_with_retries', site: 'policy = retrying(', at: 'client.py:165' },
+  ];
+  statuses.forEach((code, i) => steps.push(...tryBlock(i + 1, code, waits[i], waits[i] === 0.260548 ? '0.261' : '0.33')));
+  const last = statuses.length;
+  steps.push(
+    { c: 'breaker', fn: '_succeeded', own: 'CircuitBreaker', file: 'breaker.py', line: 54, d: 7, desc: 'Back to CLOSED', in: '()', out: 'None', k: 'ok', from: 'call', site: 'self._succeeded()', at: 'breaker.py:46', try: last },
+    { c: 'fan', fn: 'get_json', own: 'AiofetchClient', file: 'client.py', line: 138, d: 5, desc: 'Permit, limit, breaker, retries', in: `path = ${P1}, tokens = 1`, out: BODY, sh: '{id, name}', k: 'ok', from: '_one', site: 'value = await self.get_json(path)', at: 'client.py:194', st: { sem: 20 }, back: true },
+    { c: 'fan', fn: 'Result', own: 'results', file: 'results.py', line: 14, d: 4, desc: 'One URL: value or error', in: `url = ${P1}, value = {…}, error = None, seconds = ${seconds}`, ish: `url = ${P1}, seconds = ${seconds}`, out: 'Result#1', k: 'ok', from: '_one', site: 'return Result(path, value=value, seconds=time.perf_counter() - start)', at: 'client.py:197' },
+    { c: 'fan', fn: 'fetch_many', own: 'AiofetchClient', file: 'client.py', line: 181, d: 2, desc: 'Fetches many paths at once', in: "paths = ['/items/1']", out: '[Result#1]', k: 'ok', from: 'main', site: 'results = await client.fetch_many(paths)', at: '__main__.py:19', back: true },
+    { c: 'main', fn: 'to_row', own: 'Result', file: 'results.py', line: 28, d: 2, desc: '', in: 'self = Result#1', out: row, sh: '{url, seconds, value}', k: 'ok', from: 'main', site: 'print(json.dumps(result.to_row()))', at: '__main__.py:22' },
+    { c: 'end', fn: 'END', own: '', file: '', d: 0, k: 'end', desc: 'exit code and printed line', in: 'main ↩ 0', out: row, sh: 'exit 0', from: 'main', site: '', at: '' },
+  );
+  steps.forEach((s, i) => { s.i = i; s.try = s.try || 0; s.k = s.k || 'call'; s.sh = s.sh ?? s.out; s.ish = s.ish ?? s.in; });
+  // what every counter reads at each step, so stepping back is exact
+  let cur = { tries: 0, retries: 0, sem: 20, breaker: '', fails: 0, sent: 0 };
+  const acc = steps.map(s => (cur = { ...cur, ...(s.st || {}) }));
+  return { input, events, exit: 0, printed: row, seconds, statuses, steps, acc };
+}
+
+const RUNS = [
+  buildRun('/items/1=503,503,200', [503, 503, 200], [0.260548, 0.329697], '0.61051', 195),
+  buildRun('/items/1', [200], [], '0.004329', 94),
+];
+
+/* The Part 5 "Try:" suggestions this page can play, with the words the playground shows. */
+const TRIES = [
+  { run: 0, input: '/items/1=503,503,200', about: 'The fake answers 503, 503, then 200: three tries' },
+  { run: 1, input: '/items/1', about: 'Main exits 0 when all work and 1 when…: exit 0' },
+];
+/* The run player every design shares: one clock (step i, progress f) that all motion is drawn from. */
+const FM = (() => {
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const st = { run: 0, i: 0, f: 0, playing: !mq.matches, stepping: false, speed: 1, part: '5', clock: 0, reduced: mq.matches };
+  const subs = [], ticks = [];
+  let last = performance.now();
+  const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+  const run = () => RUNS[st.run], steps = () => run().steps, step = () => steps()[st.i], acc = () => run().acc[st.i];
+  const dwell = s => (s.k === 'wait' ? 1500 + s.wait * 4000 : s.k === 'end' ? 4200 : s.k === 'start' ? 1700 : 1050);
+  const out = s => s.out != null ? s.out : `not back yet · busy in ${(steps()[s.i + 1] || s).fn}`;
+  const partOf = id => PARTS.find(p => p.id === id);
+  const built = col => col === 'start' || col === 'end' || partOf(st.part).has.includes(col);
+
+  function emit(why) { bind(); for (const f of subs) f(st, why); if (st.reduced) for (const f of ticks) f(st, 0); }
+  function go(i, why = 'jump', f = 1) { st.i = Math.max(0, Math.min(steps().length - 1, i)); st.f = st.reduced ? 1 : f; emit(why); }
+  function play(on) { st.playing = on && !st.reduced; st.stepping = false; if (st.playing && st.part !== '5') st.part = '5'; emit('play'); }
+  function next() { st.playing = false; if (st.i < steps().length - 1) { st.stepping = !st.reduced; go(st.i + 1, 'step', 0); } else emit('play'); }
+  function prev() { st.playing = false; st.stepping = false; go(st.i - 1, 'back'); }
+  function seek(i, f = 1) { st.playing = false; st.stepping = false; go(i, 'jump', f); }
+  function setRun(r) { st.run = r; st.part = '5'; st.playing = !st.reduced; st.stepping = false; go(st.reduced ? steps().length - 1 : 0, 'run', 0); }
+  function setPart(id) { st.part = id; st.playing = id === '5' && !st.reduced; st.stepping = false; emit('part'); }
+
+  /* One animation frame: move the clock, then let each design draw from it. */
+  function frame(now) {
+    const dt = Math.min(64, now - last); last = now;
+    if ((st.playing || st.stepping) && !document.hidden) {
+      st.clock += dt / 1000;
+      st.f += dt * st.speed / dwell(step());
+      if (st.f >= 1) {
+        if (st.stepping) { st.f = 1; st.stepping = false; emit('settle'); }
+        else { st.f = 0; st.i = (st.i + 1) % steps().length; emit(st.i === 0 ? 'loop' : 'step'); }
+      }
+    }
+    for (const f of ticks) f(st, dt);
+    requestAnimationFrame(frame);
+  }
+
+  /* Writes the current step into every [data-bind] element and control. */
+  function bind() {
+    const s = step(), a = acc(), p = partOf(st.part), n = steps().length;
+    const vals = {
+      fn: s.fn, own: s.own, desc: s.desc, file: s.file, where: [s.own && s.own !== s.file.replace('.py', '') ? s.own : '', s.file].filter(Boolean).join(' · '),
+      in: s.in, out: out(s), from: s.from || '—', site: s.site, at: s.at, log: s.log || '',
+      try: s.try ? `try ${s.try} of 4` : '', tries: a.tries, retries: a.retries, sem: `${a.sem} permits free`,
+      breaker: a.breaker ? `${a.breaker} · fails ${a.fails}` : '—', sent: a.sent, count: `${st.i + 1} / ${n}`,
+      input: run().input, events: `${run().events} events`, printed: run().printed, exit: `exit ${run().exit}`, seconds: `${run().seconds} s`,
+      part: p.id === 'W3' ? 'W3' : `Part ${p.id}`, partTitle: p.title, commit: p.commit, pieces: `${p.pieces} pieces`,
+      runLine: `${run().input} · ${run().events} events · ↩ ${run().exit}`,
+    };
+    for (const el of $$('[data-bind]')) { const v = String(vals[el.dataset.bind] ?? ''); if (el.textContent !== v) el.textContent = v; el.toggleAttribute('data-empty', !v); }
+    document.documentElement.dataset.kind = s.k; document.documentElement.dataset.playing = st.playing;
+    for (const el of $$('[data-fm="play"]')) { el.setAttribute('aria-pressed', st.playing); el.setAttribute('aria-label', st.playing ? 'Pause the run' : 'Play the run'); }
+    for (const el of $$('[data-fm="scrub"]')) { el.max = n - 1; el.value = st.i; }
+    for (const el of $$('[data-fm="speed"]')) el.textContent = `${st.speed}×`;
+    for (const el of $$('[data-fm="parts"] button')) el.setAttribute('aria-pressed', el.dataset.part === st.part);
+    for (const el of $$('[data-fm="try"] button')) el.setAttribute('aria-pressed', +el.dataset.run === st.run);
+  }
+
+  /* Wires the shared controls by their data-fm names, so each design only writes markup. */
+  function wire() {
+    for (const el of $$('[data-fm="parts"]')) el.innerHTML = PARTS.map(p => `<button type="button" data-part="${p.id}" title="${p.title}">${p.id}</button>`).join('');
+    for (const el of $$('[data-fm="try"]')) el.innerHTML = TRIES.map(t => `<button type="button" data-run="${t.run}" title="${t.about}">${t.input}</button>`).join('');
+    document.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-fm], [data-part], [data-run], [data-go]'); if (!b) return;
+      const k = b.dataset.fm;
+      if (b.dataset.part) setPart(b.dataset.part);
+      else if (b.dataset.run != null) { for (const t of $$('[data-fm="input"]')) t.value = RUNS[+b.dataset.run].input; setRun(+b.dataset.run); }
+      else if (b.dataset.go != null) seek(+b.dataset.go);
+      else if (k === 'play') play(!st.playing);
+      else if (k === 'next') next();
+      else if (k === 'prev') prev();
+      else if (k === 'restart') { st.playing = !st.reduced; go(0, 'run', 0); }
+      else if (k === 'speed') { st.speed = st.speed === 1 ? 2 : st.speed === 2 ? 0.5 : 1; emit('play'); }
+      else if (k === 'run') submit();
+    });
+    for (const el of $$('[data-fm="scrub"]')) el.addEventListener('input', () => seek(+el.value));
+    for (const el of $$('[data-fm="input"]')) { el.value = run().input; el.addEventListener('keydown', ev => { if (ev.key === 'Enter') submit(); }); }
+    document.addEventListener('keydown', ev => {
+      if (ev.target.matches('input[type="text"], textarea')) return;
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); next(); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); prev(); }
+      else if (ev.key === ' ') { ev.preventDefault(); play(!st.playing); }
+      else if (ev.key === 'Home') seek(0); else if (ev.key === 'End') seek(steps().length - 1);
+    });
+    mq.addEventListener('change', () => { st.reduced = mq.matches; if (st.reduced) { st.playing = false; go(steps().length - 1); } });
+  }
+  /* Run pressed: plays the recorded run that matches what was typed. */
+  function submit() {
+    const text = ($('[data-fm="input"]')?.value || '').trim(), r = RUNS.findIndex(x => x.input === text);
+    for (const el of $$('[data-fm="note"]')) el.textContent = r < 0 ? 'This concept plays two recorded runs: /items/1 and /items/1=503,503,200' : '';
+    if (r >= 0) setRun(r);
+  }
+  function start() {
+    wire();
+    if (st.reduced) st.i = steps().length - 1, st.f = 1;
+    emit('init');
+    if (!st.reduced) requestAnimationFrame(t => { last = t; frame(t); });
+  }
+  /* The page's size step: 1 at 1440x900, growing with the screen up to 2. */
+  const u = () => Math.max(1, Math.min(2, innerWidth / 1440, innerHeight / 900));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t));
+  return { st, run, steps, step, acc, out, dwell, built, partOf, on: f => subs.push(f), tick: f => ticks.push(f), go, play, next, prev, seek, setRun, setPart, start, u, ease, easeOut, clamp, $, $$ };
+})();
+
+(() => {
+  const stage = FM.$('#stage'), tree = FM.$('#tree'), svg = FM.$('#edges'), stack = FM.$('#stack'), rail = FM.$('#rail'), closeBtn = FM.$('#close');
+  const NS = 'http://www.w3.org/2000/svg';
+  if (window.gsap && window.Flip) gsap.registerPlugin(Flip);
+  let nodes = [], edges = [], byStep = [], W = 0, H = 0, nw = 0, nh = 0, shown = -2, cam = { x: 0, y: 0, z: 1 }, closeUp = false, lastChain = '';
+
+  /* Plans the tree for a run: every call gets one node at a fixed place, so the outline never changes shape. */
+  function plan() {
+    const run = FM.run(), n = run.statuses.length, col = t => n === 1 ? 2 : t;
+    nodes = []; edges = []; byStep = [];
+    const find = id => nodes.find(x => x.id === id);
+    const add = (id, c, r, s, parent, kind = 'tree') => {
+      const nd = { id, c, r, born: s.i, ret: s.out != null ? s.i : -1, parent, fn: s.fn, comp: s.c, k: s.k, text: [[s.i, s]] };
+      nodes.push(nd); if (parent) edges.push({ from: parent, to: id, kind, born: s.i }); return nd;
+    };
+    const PLACE = { 'main|__main__': [2, 1, 'start'], 'get_settings|settings': [0, 2, 'main'], 'from_settings|AiofetchClient': [1, 2, 'main'], 'fetch_many|AiofetchClient': [2, 2, 'main'], 'to_row|Result': [4, 2, 'main'],
+      '_one|AiofetchClient': [2, 3, 'fetch_many'], 'get_json|AiofetchClient': [2, 4, '_one'], 'Result|results': [4, 4, '_one'], 'call|CircuitBreaker': [2, 5, 'get_json'], '_succeeded|CircuitBreaker': [4, 6, 'call'],
+      '_with_retries|AiofetchClient': [2, 6, 'call'], 'retrying|retry': [0, 7, '_with_retries'] };
+    run.steps.forEach(s => {
+      const key = `${s.fn}|${s.own}`, t = s.try;
+      let nd = null;
+      if (s.k === 'start') nd = add('start', 2, 0, s, null);
+      else if (s.k === 'end') nd = add('end', 4, 1, s, 'main', 'side');
+      else if (s.back) { nd = find(s.fn); nd.ret = s.i; nd.text.push([s.i, s]); }
+      else if (PLACE[key]) nd = add(s.fn, PLACE[key][0], PLACE[key][1], s, PLACE[key][2]);
+      else if (s.fn === '_attempt') { nd = add(`try${t}`, col(t), 7, s, '_with_retries'); if (t > 1) edges.push({ from: `wait${t - 1}`, to: `try${t}`, kind: 'loop', born: s.i }); }
+      else if (s.own === 'transport' && s.fn === 'get_json') nd = add(`tget${t}`, col(t), 8, s, `try${t}`);
+      else if (s.own === 'HttpxTransport') nd = add(`hget${t}`, col(t), 9, s, `tget${t}`);
+      else if (s.own === 'FlakyAPI') nd = add(`fake${t}`, col(t), 10, s, `hget${t}`);
+      else if (s.fn === 'error_for' || s.fn === 'json') nd = add(`back${t}`, col(t), 11, s, `tget${t}`, 'bracket');
+      else if (s.fn === 'is_transient') { nd = add(`wait${t}`, col(t), 12, s, '_with_retries', 'none'); edges.push({ from: `back${t}`, to: `wait${t}`, kind: 'raise', born: s.i }); }
+      else if (s.k === 'wait') { nd = find(`wait${t}`); nd.text.push([s.i, s]); nd.ret = s.i; }
+      byStep[s.i] = nd;
+    });
+    tree.querySelectorAll('.nd').forEach(el => el.remove()); svg.innerHTML = '';
+    nodes.forEach(nd => {
+      const el = document.createElement('button'); el.type = 'button'; el.className = 'nd'; el.dataset.go = nd.born; el.dataset.k = nd.k; el.innerHTML = '<b></b><span></span>';
+      tree.append(el); nd.el = el;
+    });
+    edges = edges.filter(e => e.kind !== 'none');
+    edges.forEach(e => {
+      e.el = document.createElementNS(NS, 'path'); e.el.setAttribute('class', `e e--${e.kind}`);
+      if (e.kind !== 'raise' && e.kind !== 'loop') e.el.setAttribute('pathLength', 1);
+      svg.append(e.el);
+      if (e.kind === 'tree' || e.kind === 'bracket') { e.sap = document.createElementNS(NS, 'circle'); e.sap.setAttribute('class', 'sap'); e.sap.setAttribute('r', 0); svg.append(e.sap); }
+    });
+    place(); shown = -2; lastChain = '';
+  }
+  /* Turns each node's column and row into pixels for the stage's size, and redraws the links between them. */
+  function place() {
+    const u = FM.u(); W = tree.offsetWidth; H = tree.offsetHeight;
+    const px = W / 5, py = H / 13.2; nw = Math.min(px - 14 * u, 230 * u); nh = Math.min(py - 6, 42 * u);
+    tree.style.setProperty('--w', nw + 'px'); tree.style.setProperty('--h', nh + 'px');
+    nodes.forEach(nd => { nd.x = (nd.c + .5) * px; nd.y = (nd.r + .6) * py; nd.el.style.setProperty('--x', nd.x + 'px'); nd.el.style.setProperty('--y', nd.y + 'px'); });
+    const g = 5 * u;
+    edges.forEach(e => {
+      const a = nodes.find(x => x.id === e.from), b = nodes.find(x => x.id === e.to), mid = (a.y + b.y) / 2;
+      const d = e.kind === 'side' ? `M${a.x + nw / 2},${a.y}H${b.x - nw / 2}`
+        : e.kind === 'bracket' ? `M${a.x - nw / 2},${a.y}H${a.x - nw / 2 - g}V${b.y}H${b.x - nw / 2}`
+        : e.kind === 'loop' ? `M${a.x + nw / 2},${a.y}H${a.x + nw / 2 + g}V${b.y}H${b.x - nw / 2}`
+        : a.x === b.x ? `M${a.x},${a.y + nh / 2}V${b.y - nh / 2}` : `M${a.x},${a.y + nh / 2}V${mid}H${b.x}V${b.y - nh / 2}`;
+      e.el.setAttribute('d', d); e.len = e.el.getTotalLength();
+    });
+  }
+
+  /* The calls still waiting on the current one, outermost first. */
+  function chainOf(nd) { const out = []; for (let x = nd; x; x = nodes.find(y => y.id === x.parent)) out.unshift(x); return out; }
+
+  /* Shows the tree as it stands at step n: which nodes exist, what each says, and which one is running. */
+  function paint(n, all) {
+    const steps = FM.steps(), cur = all ? null : byStep[Math.max(0, n)], live = cur ? chainOf(cur) : [], sts = FM.run().statuses;
+    nodes.forEach(nd => {
+      const inn = all || nd.born <= n, el = nd.el;
+      let s = nd.text[0][1]; for (const [i, x] of nd.text) if (i <= n || all) s = x;
+      const back = s.out != null && (all || s.i <= n);
+      el.classList.toggle('is-in', inn); el.classList.toggle('is-now', nd === cur); el.classList.toggle('is-wait-on', live.includes(nd));
+      el.classList.toggle('is-ok', back && s.k !== 'err' && s.k !== 'wait'); el.classList.toggle('is-err', back && (s.k === 'err' || s.k === 'wait'));
+      el.classList.toggle('is-ghost', inn && !FM.built(nd.comp));
+      el.dataset.k = s.k;
+      el.firstChild.textContent = nd.id === 'start' ? 'you run' : s.fn; el.lastChild.textContent = !FM.built(nd.comp) ? 'not built yet' : back ? '↩ ' + s.sh : '→ ' + s.ish;
+    });
+    edges.forEach(e => {
+      const b = nodes.find(x => x.id === e.to), on = live.includes(b) && live.includes(nodes.find(x => x.id === e.from));
+      e.live = on; e.el.classList.toggle('is-live', on); e.el.classList.toggle('is-in', all || e.born <= n);
+      e.el.classList.toggle('is-err', e.kind === 'bracket' && b.k === 'err' && (all || b.born <= n));
+    });
+    // the stack list, with rows gliding to their new places
+    const key = live.map(x => x.id).join('>');
+    if (key !== lastChain) {
+      lastChain = key;
+      const flip = window.Flip && !FM.st.reduced ? Flip.getState([...stack.children]) : null, have = new Map([...stack.children].map(li => [li.dataset.id, li]));
+      const fresh = [];
+      live.forEach(nd => {
+        let li = have.get(nd.id); have.delete(nd.id);
+        if (!li) { li = document.createElement('li'); li.dataset.id = nd.id; li.dataset.flipId = nd.id; li.innerHTML = `<b></b><span></span>`; fresh.push(li); }
+        li.firstChild.textContent = nd.id === 'start' ? 'you run' : nd.fn; li.lastChild.textContent = steps[nd.born].file || 'your input';
+        stack.append(li);
+      });
+      have.forEach(li => li.remove());
+      if (flip) { Flip.from(flip, { duration: .28, ease: 'power2.out' }); if (fresh.length) gsap.fromTo(fresh, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .26, ease: 'power2.out', overwrite: true }); }
+      FM.$('#depth').textContent = live.length ? `${live.length} deep` : '';
+    }
+  }
+
+  /* One frame: draw the newest link, move the dots down the waiting chain, and keep the camera on the run. */
+  function draw(st, dt) {
+    if (!nodes.length) return;
+    const all = st.part !== '5', n = st.f >= .42 || st.i === 0 ? st.i : st.i - 1, u = FM.u();
+    if (n !== shown || draw.dirty) { shown = n; draw.dirty = false; paint(n, all); }
+    edges.forEach(e => {
+      if (e.kind === 'raise' || e.kind === 'loop') { if (e.el.classList.contains('is-in')) e.el.style.strokeDashoffset = -st.clock * 14; return; }
+      const p = all || e.born < st.i ? 1 : e.born === st.i ? FM.easeOut(FM.clamp(st.f / .42)) : 0;
+      if (e.p !== p) { e.p = p; e.el.style.strokeDashoffset = 1 - p; }
+      if (e.sap) {
+        const on = e.live && p === 1 && !st.reduced;
+        if (on) { const q = e.el.getPointAtLength(((st.clock * .9 + e.born * .37) % 1) * e.len); e.sap.setAttribute('cx', q.x); e.sap.setAttribute('cy', q.y); }
+        if (e.sapOn !== on) { e.sapOn = on; e.sap.setAttribute('r', on ? 2.6 * u : 0); }
+      }
+    });
+    rail.style.setProperty('--f', st.reduced ? 1 : FM.ease(FM.clamp(st.f)));
+    const cur = byStep[st.i];
+    if (cur && FM.step().k === 'wait' && !all) cur.el.lastChild.textContent = `${(FM.step().wait * (1 - FM.clamp(st.f))).toFixed(3)} s left`;
+    // close-up: the camera eases toward the running call
+    const z = closeUp && !all ? 1.55 : 1, tx = closeUp && cur && !all ? FM.clamp(W / 2 - cur.x * z, W - W * z, 0) : 0, ty = closeUp && cur && !all ? FM.clamp(H / 2 - cur.y * z, H - H * z, 0) : 0;
+    const k = st.reduced ? 1 : 1 - Math.exp(-dt / 170);
+    cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; cam.z += (z - cam.z) * k;
+    tree.style.transform = `translate3d(${cam.x}px,${cam.y}px,0) scale(${cam.z})`;
+  }
+
+  closeBtn.addEventListener('click', () => { closeUp = !closeUp; closeBtn.setAttribute('aria-pressed', closeUp); if (FM.st.reduced) draw(FM.st, 0); });
+  FM.on((st, why) => {
+    if (why === 'run' || why === 'init') plan();
+    if (why === 'part' && document.startViewTransition && !st.reduced) document.startViewTransition(() => paint(shown, st.part !== '5'));
+    else draw.dirty = true;
+  });
+  FM.tick(draw);
+  new ResizeObserver(() => { if (nodes.length) { place(); draw.dirty = true; if (FM.st.reduced) draw(FM.st, 0); } }).observe(stage);
+  FM.start();
+})();
+</script>
+</body>
+</html>

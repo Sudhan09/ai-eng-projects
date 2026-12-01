@@ -1,0 +1,23 @@
+{
+ "commit": "0b5d21e",
+ "recorder": 7,
+ "picked": [
+  {
+   "file": "auto/W6/2/unit__test_w06_part2_request_id__test_a_429_with_retry_after_7_waits_exactly_7_seconds.json",
+   "test": "tests/unit/test_w06_part2_request_id.py",
+   "name": "test_a_429_with_retry_after_7_waits_exactly_7_seconds",
+   "fn": "test_a_429_with_retry_after_7_waits_exactly_7_seconds",
+   "title": "A 429 with retry after 7 waits exactly 7\u2026",
+   "score": 31
+  },
+  {
+   "file": "auto/W6/2/unit__test_w06_part2_mocks__test_a_503_then_a_200_is_retried_through_the_real_httpx_client.json",
+   "test": "tests/unit/test_w06_part2_mocks.py",
+   "name": "test_a_503_then_a_200_is_retried_through_the_real_httpx_client",
+   "fn": "test_a_503_then_a_200_is_retried_through_the_real_httpx_client",
+   "title": "A 503 then a 200 is retried through the\u2026",
+   "score": 31
+  }
+ ],
+ "skipped": []
+}

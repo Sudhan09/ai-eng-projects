@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Flowmap Playground · five moving designs</title>
+<meta name="description" content="Five motion-heavy design concepts for the Flowmap Playground, each playing the same recorded run.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* --u is the size step: 1px at 1440x900, growing with the screen up to 2px, so n*--u is clamp(n, min(n/14.4vw, n/9vh), 2n). */
+:root { --u: clamp(1px, min(calc(100vw / 1440), calc(100vh / 900)), 2px); --ease: cubic-bezier(.2, .8, .2, 1); --ease-io: cubic-bezier(.65, 0, .35, 1); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: calc(16 * var(--u)); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: calc(2 * var(--u)) solid var(--accent); outline-offset: calc(2 * var(--u)); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mono { font-family: var(--font-mono); }
+[data-empty] { display: none; }
+/* the play button shows a pause glyph while the run plays */
+[data-fm="play"] .i-play, [data-fm="play"][aria-pressed="true"] .i-pause { display: block; }
+[data-fm="play"] .i-pause, [data-fm="play"][aria-pressed="true"] .i-play { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+:root { --bg: #0b0b0b; --surface: #151515; --ink: #ffffff; --muted: #a0a0a0; --accent: #ffffff; --line: rgb(255 255 255 / .14); --line-2: rgb(255 255 255 / .34);
+  --font-text: "Geist", system-ui, sans-serif; --font-mono: "Geist Mono", ui-monospace, monospace; --pad: calc(32 * var(--u)); }
+header { padding: calc(28 * var(--u)) var(--pad) calc(20 * var(--u)); display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: calc(12 * var(--u)) calc(48 * var(--u)); }
+h1 { margin: 0; font-weight: 500; font-size: calc(34 * var(--u)); letter-spacing: -.035em; line-height: 1.1; }
+header p { margin: 0; color: var(--muted); font-size: calc(16 * var(--u)); }
+header code { font-family: var(--font-mono); color: var(--ink); font-size: calc(15 * var(--u)); }
+main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(20 * var(--u)); padding: 0 var(--pad) var(--pad); }
+.card { display: grid; grid-template-rows: auto 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: calc(12 * var(--u)); overflow: hidden; color: inherit; text-decoration: none; transition: transform .18s var(--ease), border-color .14s var(--ease); }
+@media (hover: hover) { a.card:hover { transform: translateY(-2px); border-color: var(--line-2); } }
+.thumb { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; background: #000; border-bottom: 1px solid var(--line); }
+.thumb iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .3)); pointer-events: none; }
+.txt { padding: calc(16 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u)); display: grid; gap: calc(6 * var(--u)); align-content: start; }
+.txt h2 { margin: 0; font-weight: 500; font-size: calc(20 * var(--u)); letter-spacing: -.02em; display: flex; justify-content: space-between; align-items: baseline; gap: calc(12 * var(--u)); }
+.txt h2 small { font-family: var(--font-mono); font-weight: 400; font-size: calc(13 * var(--u)); color: var(--muted); letter-spacing: 0; }
+.txt p { margin: 0; font-size: calc(16 * var(--u)); line-height: 1.45; }
+.txt ul { list-style: none; margin: calc(4 * var(--u)) 0 0; padding: 0; display: grid; gap: calc(2 * var(--u)); color: var(--muted); font-size: calc(14 * var(--u)); line-height: 1.45; }
+.txt li b { font-weight: 500; color: var(--ink); }
+.same .txt { padding: calc(24 * var(--u)); gap: calc(12 * var(--u)); }
+.same kbd { font-family: var(--font-mono); font-size: calc(13 * var(--u)); border: 1px solid var(--line-2); border-radius: calc(5 * var(--u)); padding: 0 calc(6 * var(--u)); color: var(--ink); }
+@media (min-aspect-ratio: 21/9) and (min-width: 1700px) { main { grid-template-columns: repeat(5, minmax(0, 1fr)); } .same { grid-column: 1 / -1; } .same .txt { grid-template-columns: repeat(3, minmax(0, 1fr)); } .same .txt h2 { grid-column: 1 / -1; } }
+@media (max-width: 1100px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { :root { --pad: 16px; } main { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 28px; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Flowmap Playground: five moving designs</h1></div>
+  <p>Every design plays the same recorded run: <code>python -m aiofetch /items/1=503,503,200</code> · W4 aiofetch · Part 5 · 195 events</p>
+</header>
+<main>
+  <a class="card" href="design-01-current.html">
+    <div class="thumb"><iframe src="design-01-current.html" title="Design 01, Current" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="txt"><h2>01 · Current <small>open design</small></h2>
+      <p>Your run is a signal riding a live stream that flows through every component.</p>
+      <ul><li><b>Look</b> ice on black · Geist</li><li><b>Layout</b> full map, hand-off dock on the right</li><li><b>Motion</b> a particle stream that parts round your pointer</li></ul></div>
+  </a>
+  <a class="card" href="design-02-strata.html">
+    <div class="thumb"><iframe src="design-02-strata.html" title="Design 02, Strata" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="txt"><h2>02 · Strata <small>open design</small></h2>
+      <p>The layers of aiofetch as a turning 3D stack; the request drops through them, one lane per try.</p>
+      <ul><li><b>Look</b> gold on warm black · Epilogue</li><li><b>Layout</b> big readout left, 3D stage right</li><li><b>Motion</b> a slow orbit you can drag, layers lighting as they are hit</li></ul></div>
+  </a>
+  <a class="card" href="design-03-tape.html">
+    <div class="thumb"><iframe src="design-03-tape.html" title="Design 03, Tape" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="txt"><h2>03 · Tape <small>open design</small></h2>
+      <p>The run is written onto a moving tape, one lane per component, with the waits at their real length.</p>
+      <ul><li><b>Look</b> teal on paper · Bricolage Grotesque</li><li><b>Layout</b> the input as the headline, lanes below</li><li><b>Motion</b> a tape that never stops; drag it to scrub</li></ul></div>
+  </a>
+  <a class="card" href="design-04-grove.html">
+    <div class="thumb"><iframe src="design-04-grove.html" title="Design 04, Grove" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="txt"><h2>04 · Grove <small>open design</small></h2>
+      <p>The run grows as a call tree, top down: each call draws its branch and shows its value in place.</p>
+      <ul><li><b>Look</b> lime on soot · IBM Plex</li><li><b>Layout</b> tree in the middle, hand-off and call stack beside it</li><li><b>Motion</b> branches drawing themselves, dots running down the waiting chain</li></ul></div>
+  </a>
+  <a class="card" href="design-05-flap.html">
+    <div class="thumb"><iframe src="design-05-flap.html" title="Design 05, Flap" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="txt"><h2>05 · Flap <small>open design</small></h2>
+      <p>The running function is one giant breathing word, with its real values on a split-flap board.</p>
+      <ul><li><b>Look</b> safety orange on graphite · Anybody</li><li><b>Layout</b> a poster: word, board, skyline of the run</li><li><b>Motion</b> letters that widen and breathe, a dot field that ripples each step</li></ul></div>
+  </a>
+  <div class="card same">
+    <div class="txt"><h2>The same in all five</h2>
+      <p>Real values from your Week 4 run: three tries, waits of 0.260548 s and 0.329697 s, then <code class="mono">exit 0</code>.</p>
+      <p>Type <code class="mono">/items/1</code> and press Run for the one-try run. The Part buttons show what was built by then.</p>
+      <p><kbd>←</kbd> <kbd>→</kbd> step, <kbd>Space</kbd> plays or pauses. Everything stands still when your system asks for less motion.</p></div>
+  </div>
+</main>
+<script>
+// each preview is the real page at 1440x900, scaled down to its frame
+const fit = new ResizeObserver(list => { for (const e of list) e.target.style.setProperty('--s', e.contentRect.width / 1440); });
+document.querySelectorAll('.thumb').forEach(el => fit.observe(el));
+</script>
+</body>
+</html>

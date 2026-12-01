@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Flowmap Playground · five physics designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* The playground's own look (black, ice blue, IBM Plex Sans, JetBrains Mono): the five designs keep it and differ in how things move */
+:root { color-scheme: dark; --u: clamp(1px, min(calc(100vw / 1440), calc(100vh / 900)), 2px); --line: #222; --text: #ececec; --muted: #9a9a9a; --accent: #6fd3ff; }
+* { box-sizing: border-box; margin: 0; }
+html, body { min-height: 100%; }
+body { background: #000; color: var(--text); font: 400 calc(15 * var(--u))/1.5 "IBM Plex Sans", system-ui, sans-serif; padding: calc(22 * var(--u)) calc(24 * var(--u)) calc(26 * var(--u)); display: flex; flex-direction: column; gap: calc(18 * var(--u)); min-height: 100vh; }
+header { display: flex; align-items: baseline; gap: calc(16 * var(--u)); flex-wrap: wrap; }
+h1 { font-size: calc(22 * var(--u)); font-weight: 600; letter-spacing: -.01em; }
+header p { color: var(--muted); font-size: calc(15 * var(--u)); }
+.grid { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(16 * var(--u)); align-content: start; }
+.tile { border: 1px solid var(--line); border-radius: calc(14 * var(--u)); background: #050505; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: border-color .16s ease, transform .16s ease; }
+.tile:hover, .tile:focus-visible { border-color: #3d5560; transform: translateY(-2px); }
+.tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.shot { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; background: #000; border-bottom: 1px solid var(--line); }
+.shot iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .3)); pointer-events: none; }
+.meta { padding: calc(13 * var(--u)) calc(16 * var(--u)) calc(15 * var(--u)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(4 * var(--u)) calc(12 * var(--u)); align-items: baseline; }
+.n { font: 500 calc(13 * var(--u)) "JetBrains Mono", monospace; color: var(--accent); }
+.name { font-size: calc(18 * var(--u)); font-weight: 600; }
+.open { font: 500 calc(13 * var(--u)) "JetBrains Mono", monospace; color: var(--muted); }
+.tile:hover .open { color: var(--accent); }
+.idea { grid-column: 1 / -1; color: #c8c8c8; font-size: calc(14.5 * var(--u)); }
+.law { grid-column: 1 / -1; font: 400 calc(13 * var(--u)) "JetBrains Mono", monospace; color: var(--muted); }
+.same { border: 1px dashed #2b2b2b; border-radius: calc(14 * var(--u)); padding: calc(18 * var(--u)) calc(20 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); justify-content: center; }
+.same h2 { font-size: calc(15 * var(--u)); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.same ul { list-style: none; padding: 0; display: grid; gap: calc(7 * var(--u)); font-size: calc(14.5 * var(--u)); color: #d6d6d6; }
+.same li { padding-left: calc(16 * var(--u)); position: relative; }
+.same li::before { content: ""; position: absolute; left: 0; top: .62em; width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 50%; background: var(--accent); }
+@media (min-aspect-ratio: 21/9) and (min-width: 1700px) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { body { padding: 16px; } .grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Flowmap Playground · five physics designs</h1>
+  <p>Your real playground page, with a different law of physics moving it in each one. Click one to open it full screen.</p>
+</header>
+<main class="grid">
+  <a class="tile" href="design-01-strings.html"><div class="shot"><iframe src="design-01-strings.html" title="Strings, live" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="meta"><span class="n">01</span><span class="name">Strings</span><span class="open">open →</span>
+      <span class="idea">Every line is a string and every card hangs on a spring.</span><span class="law">waves on a string · springs · pull a card, strum a line</span></div></a>
+  <a class="tile" href="design-02-ink.html"><div class="shot"><iframe src="design-02-ink.html" title="Ink, live" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="meta"><span class="n">02</span><span class="name">Ink</span><span class="open">open →</span>
+      <span class="idea">Calls push real ink through the gaps between your cards.</span><span class="law">a real fluid · cards are walls · stir it with the pointer</span></div></a>
+  <a class="tile" href="design-03-swarm.html"><div class="shot"><iframe src="design-03-swarm.html" title="Swarm, live" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="meta"><span class="n">03</span><span class="name">Swarm</span><span class="open">open →</span>
+      <span class="idea">Sparks run along every line and circle a card that waits.</span><span class="law">particles · gravity · the pointer pulls, errors fall</span></div></a>
+  <a class="tile" href="design-04-lattice.html"><div class="shot"><iframe src="design-04-lattice.html" title="Lattice, live" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="meta"><span class="n">04</span><span class="name">Lattice</span><span class="open">open →</span>
+      <span class="idea">A waiting call has weight and bends a grid of dots.</span><span class="law">a spring lattice · weight · press and let go for a wave</span></div></a>
+  <a class="tile" href="design-05-lumen.html"><div class="shot"><iframe src="design-05-lumen.html" title="Lumen, live" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="meta"><span class="n">05</span><span class="name">Lumen</span><span class="open">open →</span>
+      <span class="idea">Each call is a moving lamp and every card casts a shadow.</span><span class="law">light and shadow · dust in the beam · your pointer is a lamp</span></div></a>
+  <section class="same">
+    <h2>The same in all five</h2>
+    <ul>
+      <li>Your real page: same layout, colours, fonts, cards and data</li>
+      <li>Throw the map and it glides; the wheel zooms softly</li>
+      <li>Buttons press in and spring back</li>
+      <li>One switch beside the zoom buttons turns the physics off</li>
+      <li>Run replays your saved inputs (no server behind these files)</li>
+    </ul>
+  </section>
+</main>
+<script>
+// each live preview is the real page at 1440 by 900, scaled down to fit its tile
+const fit = () => document.querySelectorAll('.shot').forEach(s => s.style.setProperty('--s', s.clientWidth / 1440));
+new ResizeObserver(fit).observe(document.body);
+fit();
+</script>
+</body>
+</html>

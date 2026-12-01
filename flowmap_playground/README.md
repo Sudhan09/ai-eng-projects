@@ -186,5 +186,5 @@ Then `tests/test_scenarios.py` must pass: every suggestion runs, each Part's sug
 | "Nothing to run at W3" | No row for that Part, nor for any Part before it | Add one, with its suggestions, and run `tests/test_scenarios.py` |
 | "there's no function record.x in your code" (the call entry) | Only your package's functions can be called, and not a name starting with `_` | Type the map's name (`module.function`). A function hidden by a module of the same name (W5's `main()` in `__init__.py`, next to `main.py`) can't be reached |
 | A `test_z_…_untouched` test fails, naming a file of your project | You (or another session) changed that file while the tests ran: the check sees every change, not only the playground's | Run it again when you're not editing |
-| The link doesn't open | The server isn't running, or another program has the port | `python3 flowmap_playground/src/flowmap_playground/server.py --port 8766` |
+| The link doesn't open | The server isn't running, or another program has the port | `python3 flowmap_playground/src/flowmap_playground/server.py --port 8767` (8766 is the LeetCode playground's) |
 | The claude.ai map has no input box | That copy can't run Python | Use the local page |

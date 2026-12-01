@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en" data-design="flap">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Flowmap Playground · Flap</title>
+<meta name="description" content="Design 05, Flap: the running function as one giant moving word, with its values on a split-flap board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Onest:wght@400..600&family=Martian+Mono:wdth,wght@75..112.5,400..500&display=swap" rel="stylesheet">
+<style>
+/* --u is the size step: 1px at 1440x900, growing with the screen up to 2px, so n*--u is clamp(n, min(n/14.4vw, n/9vh), 2n). */
+:root { --u: clamp(1px, min(calc(100vw / 1440), calc(100vh / 900)), 2px); --ease: cubic-bezier(.2, .8, .2, 1); --ease-io: cubic-bezier(.65, 0, .35, 1); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: calc(16 * var(--u)); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: calc(2 * var(--u)) solid var(--accent); outline-offset: calc(2 * var(--u)); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mono { font-family: var(--font-mono); }
+[data-empty] { display: none; }
+/* the play button shows a pause glyph while the run plays */
+[data-fm="play"] .i-play, [data-fm="play"][aria-pressed="true"] .i-pause { display: block; }
+[data-fm="play"] .i-pause, [data-fm="play"][aria-pressed="true"] .i-play { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+:root {
+  --bg: #18191b; --surface: #222427; --ink: #eff0f1; --muted: #9c9ea3; --accent: #ff4a1f; --accent-ink: #18191b;
+  --ok: #eff0f1; --err: #ff4a1f; --line: rgb(239 240 241 / .14); --line-2: rgb(239 240 241 / .32);
+  --font-text: "Onest", system-ui, sans-serif; --font-display: "Anybody", system-ui, sans-serif; --font-mono: "Martian Mono", ui-monospace, monospace;
+  --pad: calc(32 * var(--u));
+}
+.mono, .cell, .field input { font-stretch: 75%; }
+#grid { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.app { position: relative; z-index: 1; display: grid; height: 100dvh; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+
+.top { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); background: var(--bg); }
+.brand { display: flex; align-items: baseline; gap: calc(12 * var(--u)); white-space: nowrap; padding: calc(14 * var(--u)) var(--pad); border-right: 1px solid var(--line); }
+.brand strong { font-family: var(--font-display); font-stretch: 110%; font-weight: 700; font-size: calc(17 * var(--u)); }
+.brand span, .partline { color: var(--muted); font-size: calc(14 * var(--u)); }
+.seg { display: flex; } .seg button { min-width: calc(48 * var(--u)); padding: 0 calc(10 * var(--u)); border-right: 1px solid var(--line); font-size: calc(14 * var(--u)); font-weight: 500; color: var(--muted); transition: color .14s var(--ease), background-color .14s var(--ease); }
+.seg button:hover { color: var(--ink); background: var(--surface); } .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.partline { flex: 1; min-width: 0; align-self: center; padding: 0 calc(20 * var(--u)); white-space: nowrap; overflow: hidden; }
+.top .btn { height: auto; border: 0; border-left: 1px solid var(--line); }
+
+/* buttons: square blocks */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: calc(8 * var(--u)); height: calc(48 * var(--u)); padding: 0 calc(22 * var(--u)); font-weight: 600; white-space: nowrap; flex: none; transition: transform .14s var(--ease), background-color .14s var(--ease), border-color .14s var(--ease); }
+.btn--primary { background: var(--accent); color: var(--accent-ink); }
+.btn--secondary { border: 1px solid var(--line-2); }
+.btn--icon { width: calc(48 * var(--u)); padding: 0; } .btn svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+@media (hover: hover) { .btn--primary:hover { transform: translateY(-1px); background: color-mix(in oklab, var(--accent) 86%, var(--ink)); } .btn--secondary:hover { background: var(--surface); border-color: var(--ink); } }
+.btn:active { transform: translateY(1px) scale(.985); transition-duration: .09s; }
+
+/* the run as one sliding line of calls */
+.ticker { position: relative; overflow: hidden; height: calc(46 * var(--u)); border-bottom: 1px solid var(--line); background: var(--bg); }
+.ticker::after { content: ""; position: absolute; left: 50%; bottom: 0; width: calc(2 * var(--u)); height: calc(10 * var(--u)); margin-left: calc(-1 * var(--u)); background: var(--accent); }
+#tick { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: center; gap: calc(22 * var(--u)); white-space: nowrap; will-change: transform; }
+#tick button { font-family: var(--font-mono); font-stretch: 75%; font-size: calc(14 * var(--u)); color: var(--muted); opacity: .55; transition: color .2s var(--ease), opacity .2s var(--ease); display: flex; gap: calc(10 * var(--u)); align-items: baseline; }
+#tick button i { font-style: normal; font-family: var(--font-text); font-stretch: 100%; font-size: calc(13 * var(--u)); font-weight: 600; color: var(--ink); }
+#tick button.is-past { opacity: 1; } #tick button.is-past[data-k="err"], #tick button.is-past[data-k="wait"] { color: var(--err); }
+#tick button.is-now { opacity: 1; color: var(--ink); font-weight: 500; }
+#tick button.is-ghost { text-decoration: line-through; opacity: .4; }
+#bars button.is-ghost::after { background: none; outline: 1px dashed var(--line-2); outline-offset: -1px; }
+#unbuilt { color: var(--err); margin-left: calc(10 * var(--u)); }
+
+/* the word */
+.stage { position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10 * var(--u)); padding: calc(12 * var(--u)) var(--pad); overflow: hidden; }
+.meta { font-family: var(--font-mono); font-stretch: 75%; font-size: calc(14 * var(--u)); color: var(--muted); display: flex; gap: calc(14 * var(--u)); flex-wrap: wrap; justify-content: center; min-height: 1.5em; text-align: center; }
+.meta b { font-weight: 500; color: var(--ink); }
+#word { margin: 0; font-family: var(--font-display); font-weight: 650; line-height: .92; letter-spacing: -.01em; white-space: nowrap; color: var(--ink); transition: color .2s var(--ease); display: flex; }
+#word span { display: inline-block; will-change: font-variation-settings, opacity; }
+html[data-kind="err"] #word, html[data-kind="wait"] #word { color: var(--err); }
+.res { font-family: var(--font-mono); font-stretch: 75%; font-size: calc(24 * var(--u)); line-height: 1.3; min-height: 1.3em; text-align: center; overflow-wrap: anywhere; position: relative; }
+html[data-kind="err"] .res, html[data-kind="wait"] .res { color: var(--err); }
+.tally { position: absolute; right: var(--pad); top: calc(18 * var(--u)); display: flex; align-items: center; gap: calc(6 * var(--u)); font-size: calc(13 * var(--u)); color: var(--muted); }
+.tally i { width: calc(30 * var(--u)); height: calc(30 * var(--u)); display: grid; place-items: center; border: 1px solid var(--line-2); font-style: normal; font-family: var(--font-mono); font-stretch: 75%; font-size: calc(13 * var(--u)); color: var(--muted); position: relative; transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease); }
+.tally i[data-s="now"] { border-color: var(--ink); color: var(--ink); }
+.tally i[data-s="err"] { background: var(--err); border-color: var(--err); color: var(--accent-ink); }
+.tally i[data-s="err"]::after { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 2px; background: var(--ink); transform: rotate(-45deg); }
+.tally i[data-s="ok"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.where { position: absolute; left: var(--pad); top: calc(18 * var(--u)); font-family: var(--font-mono); font-stretch: 75%; font-size: calc(13 * var(--u)); color: var(--muted); }
+
+/* split-flap board: the real values, a letter to a cell */
+.board { display: grid; gap: calc(6 * var(--u)); padding: calc(14 * var(--u)) var(--pad); border-top: 1px solid var(--line); background: var(--bg); }
+.brow { display: grid; grid-template-columns: calc(70 * var(--u)) minmax(0, 1fr); gap: calc(10 * var(--u)); align-items: start; }
+.brow > span { color: var(--muted); font-size: calc(13 * var(--u)); line-height: calc(28 * var(--u)); }
+.cells { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 1px; perspective: 600px; }
+.cell { height: calc(28 * var(--u)); display: grid; place-items: center; background: var(--surface); font-family: var(--font-mono); font-size: calc(14 * var(--u)); font-weight: 500; overflow: hidden; }
+.cell b { font-weight: inherit; display: block; backface-visibility: hidden; }
+.brow[data-f="out"] .cell { color: var(--tone, var(--ink)); }
+
+/* bottom: the input, and the run's skyline */
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); border-top: 1px solid var(--line); background: var(--bg); }
+.cmd { padding: calc(12 * var(--u)) var(--pad); display: grid; gap: calc(8 * var(--u)); border-right: 1px solid var(--line); align-content: center; }
+.field { display: flex; align-items: stretch; border: 1px solid var(--line-2); transition: border-color .14s var(--ease), box-shadow .14s var(--ease); }
+.field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(255 74 31 / .2); }
+.field label { display: flex; align-items: center; padding: 0 calc(14 * var(--u)); color: var(--muted); font-family: var(--font-mono); font-stretch: 75%; font-size: calc(14 * var(--u)); white-space: nowrap; border-right: 1px solid var(--line); }
+.field input { flex: 1; min-width: 0; height: calc(48 * var(--u)); padding: 0 calc(14 * var(--u)); background: none; border: 0; outline: 0; font-family: var(--font-mono); font-size: calc(17 * var(--u)); }
+.tries { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)); color: var(--muted); font-size: calc(14 * var(--u)); min-height: calc(28 * var(--u)); }
+.tries button { font-family: var(--font-mono); font-stretch: 75%; font-size: calc(13 * var(--u)); height: calc(28 * var(--u)); padding: 0 calc(10 * var(--u)); border: 1px solid var(--line); color: var(--ink); transition: border-color .14s var(--ease), background-color .14s var(--ease); }
+.tries button:hover { background: var(--surface); } .tries button[aria-pressed="true"] { border-color: var(--ink); }
+.note { color: var(--err); font-size: calc(13 * var(--u)); }
+.sky { padding: calc(12 * var(--u)) var(--pad); display: flex; align-items: flex-end; gap: calc(14 * var(--u)); }
+.ctl { display: flex; gap: calc(6 * var(--u)); align-items: center; }
+.count { font-family: var(--font-mono); font-stretch: 75%; font-size: calc(14 * var(--u)); color: var(--muted); min-width: calc(58 * var(--u)); text-align: right; }
+#bars { flex: 1; min-width: 0; height: calc(76 * var(--u)); display: flex; align-items: flex-end; gap: calc(2 * var(--u)); }
+#bars button { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+#bars button::after { content: ""; width: 100%; height: var(--h); background: var(--line-2); transform-origin: bottom; transition: background-color .2s var(--ease), transform .14s var(--ease); }
+#bars button:hover::after { transform: scaleY(1.12); }
+#bars button.is-past::after { background: var(--ink); } #bars button.is-past[data-k="err"]::after, #bars button.is-past[data-k="wait"]::after { background: var(--err); }
+#bars button.is-now::after { background: var(--accent); }
+
+@media (max-width: 1180px) and (min-width: 761px) { .partline { visibility: hidden; } }
+@media (max-width: 760px) {
+  :root { --pad: 16px; }
+  .app { display: flex; flex-direction: column; height: auto; }
+  .top { flex-wrap: wrap; } .brand { flex: 1; min-width: 0; border-right: 0; padding: 10px 16px; flex-direction: column; gap: 0; } .partline { display: none; } .seg { order: 3; flex-basis: 100%; border-top: 1px solid var(--line); } .seg button { flex: 1; min-width: 0; height: 40px; } .top .btn { height: 48px; }
+  .stage { min-height: 300px; padding-top: 64px; } .res { font-size: 17px; } .tally { right: 16px; top: 14px; } .where { left: 16px; top: 20px; }
+  .brow { grid-template-columns: minmax(0, 1fr); gap: 2px; } .brow > span { line-height: 1.5; } .cell { height: 24px; font-size: 13px; }
+  .foot { grid-template-columns: minmax(0, 1fr); } .cmd { border-right: 0; order: -1; } .field { flex-wrap: wrap; } .field label { flex-basis: 100%; border-right: 0; border-bottom: 1px solid var(--line); height: 34px; } .field .btn { flex: 1 0 100%; }
+  .sky { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); flex-wrap: wrap; } #bars { flex-basis: 100%; height: 48px; order: -1; }
+}
+</style>
+</head>
+<body>
+<canvas id="grid" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="brand"><strong>Flowmap Playground</strong><span>W4 · aiofetch</span></div>
+    <nav class="seg" aria-label="Part" data-fm="parts"></nav>
+    <span class="partline"><span data-bind="part"></span> · <span data-bind="partTitle"></span> · <span class="mono" data-bind="commit"></span> · <span data-bind="pieces"></span></span>
+    <button class="btn btn--secondary" data-fm="speed" aria-label="Speed">1×</button>
+  </header>
+
+  <nav class="ticker" aria-label="Steps of the run"><div id="tick"></div></nav>
+
+  <main class="stage" id="stage">
+    <span class="where"><span data-bind="count"></span> <span id="unbuilt"></span></span>
+    <div class="tally" id="tally" aria-label="Tries"><span>tries</span><i>1</i><i>2</i><i>3</i><i>4</i></div>
+    <p class="meta"><b data-bind="where"></b><span data-bind="desc"></span><span data-bind="try"></span></p>
+    <h1 id="word" aria-live="polite"></h1>
+    <p class="res" id="res"></p>
+  </main>
+
+  <section class="board" id="board" aria-label="Values at this step"></section>
+
+  <footer class="foot">
+    <div class="cmd">
+      <div class="field"><label for="in5">python -m aiofetch</label><input id="in5" type="text" data-fm="input" spellcheck="false" autocomplete="off"><button class="btn btn--primary" data-fm="run">Run input</button></div>
+      <div class="tries"><span>Try</span><span data-fm="try" style="display:contents"></span><span class="note" data-fm="note" role="status"></span></div>
+    </div>
+    <div class="sky">
+      <div class="ctl">
+        <button class="btn btn--secondary btn--icon" data-fm="prev" aria-label="Step back"><svg viewBox="0 0 16 16"><path d="M11 2.5v11L3.5 8z" fill="currentColor"/></svg></button>
+        <button class="btn btn--secondary btn--icon" data-fm="play"><svg class="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor"/></svg></button>
+        <button class="btn btn--secondary btn--icon" data-fm="next" aria-label="Step forward"><svg viewBox="0 0 16 16"><path d="M5 2.5v11L12.5 8z" fill="currentColor"/></svg></button>
+      </div>
+      <div id="bars" aria-label="Every step; taller is deeper in the call stack"></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* Real content from flowmap_playground/build/proj_W4.json: Week 4, aiofetch, Part 5 (d4b35cf). */
+const P1 = "'/items/1'";
+const BODY = '{"id": "1", "name": "item 1"}';
+
+const PROJECT = { week: 'W4', repo: 'aiofetch', entry: 'python -m aiofetch' };
+
+const PARTS = [
+  { id: 'W3', title: 'where Week 3 ended', commit: '61f3ccc', pieces: 49, has: ['fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'fake'] },
+  { id: '1', title: 'Strict types, zero errors', commit: 'e677f35', pieces: 50, has: ['fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'fake'] },
+  { id: '2', title: 'A seam for the transport', commit: 'fb3240d', pieces: 67, has: ['fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+  { id: '3', title: 'Models at the edge', commit: 'a95665b', pieces: 81, has: ['models', 'fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+  { id: '4', title: 'Results on disk, vectors loaded safely', commit: '8cd9ce0', pieces: 89, has: ['models', 'storage', 'fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+  { id: '5', title: 'Settings, a masked key and a clean start', commit: 'd4b35cf', pieces: 93, has: ['main', 'settings', 'models', 'storage', 'fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+];
+
+/* The map's components, in the order this run meets them. */
+const COLS = [
+  { id: 'start', name: 'START', q: 'your code calls in', file: '' },
+  { id: 'main', name: 'main', q: '', file: '__main__.py' },
+  { id: 'settings', name: 'settings', q: '', file: 'settings.py' },
+  { id: 'fan', name: 'fan-out', q: 'how many at once?', file: 'client.py' },
+  { id: 'limiter', name: 'rate limiter', q: 'may I spend budget?', file: 'limiter.py' },
+  { id: 'breaker', name: 'circuit breaker', q: 'is the provider up?', file: 'breaker.py' },
+  { id: 'retry', name: 'retry + jitter', q: 'was that a blip?', file: 'retry.py' },
+  { id: 'timeout', name: 'timeout', q: 'how long per try?', file: 'client.py' },
+  { id: 'transport', name: 'transport', q: 'does the I/O, types the errors', file: 'transport.py' },
+  { id: 'seam', name: 'seam', q: 'which transport?', file: 'transport.py' },
+  { id: 'fake', name: 'fake API', q: 'fake v2, for tests only', file: 'flaky.py' },
+  { id: 'end', name: 'END', q: 'items + report', file: '' },
+];
+
+/* One recorded try: _attempt down to the fake API, and the error path back when it fails. */
+function tryBlock(n, status, wait, shown) {
+  const bad = status !== 200;
+  const s = [
+    { c: 'timeout', fn: '_attempt', own: 'AiofetchClient', file: 'client.py', line: 129, d: 9, desc: 'One timed try', in: `path = ${P1}`, from: '_with_retries', site: 'return await self._attempt(path, params)', at: 'client.py:175', st: { tries: n } },
+    { c: 'transport', fn: 'get_json', own: 'transport', file: 'transport.py', line: 86, d: 10, desc: 'One GET: JSON or error', in: `transport = HttpxTransport#1, path = ${P1}`, ish: `path = ${P1}`, from: '_attempt', site: 'return await get_json(self._transport(), path, params)', at: 'client.py:133' },
+    { c: 'seam', fn: 'get', own: 'HttpxTransport', file: 'transport.py', line: 73, d: 11, desc: 'One real GET request', in: `path = ${P1}`, from: 'get_json', site: 'response = await transport.get(path, params)', at: 'transport.py:89' },
+    { c: 'fake', fn: 'get', own: 'FlakyAPI', file: 'flaky.py', line: 117, d: 13, desc: 'Answers one GET request', in: 'GET http://api.test/items/1', out: bad ? `Response(503, b'{"error": "busy"}')` : `Response(200, b'${BODY}')`, sh: `Response#${n * 2 - 1} · ${status}`, k: bad ? 'err' : 'ok', code: status, from: 'HttpxTransport.get', site: 'response = await self.client.get(path, params=params)', at: 'transport.py:75', st: { sent: n } },
+  ];
+  if (bad) s.push(
+    { c: 'transport', fn: 'error_for', own: 'transport', file: 'transport.py', line: 61, d: 11, desc: 'Bad response into error', in: `url = ${P1}, response = Response#${n * 2}`, ish: `response = Response#${n * 2}`, out: "TransientError('/items/1: 503 Service Unavailable')", sh: `TransientError#${n}`, k: 'err', from: 'get_json', site: 'raise error_for(path, response)', at: 'transport.py:91' },
+    { c: 'retry', fn: 'is_transient', own: 'retry', file: 'retry.py', line: 21, d: 9, desc: 'Should this error retry?', in: `exc = TransientError#${n}`, out: 'True', from: '_with_retries', site: 'async for attempt in policy:', at: 'client.py:173' },
+    { c: 'retry', fn: 'wait', own: 'wait_with_retry_after', file: 'retry.py', line: 69, d: 9, desc: 'Server hint, else jitter', in: 'state = RetryCallState', out: String(wait), k: 'wait', wait, from: '_with_retries', site: 'async for attempt in policy:', at: 'client.py:173', st: { retries: n }, log: `Retrying in ${shown} seconds as it raised TransientError: /items/1: 503 Service Unavailable.` },
+  );
+  else s.push(
+    { c: 'transport', fn: 'json', own: 'Response', file: 'transport.py', line: 18, d: 11, desc: 'Body bytes into data', in: `self = Response#${n * 2}`, out: BODY, sh: '{id, name}', k: 'ok', from: 'get_json', site: 'return response.json()', at: 'transport.py:92' },
+  );
+  return s.map(x => ({ ...x, try: n }));
+}
+
+/* A whole run of `python -m aiofetch <input>`: setup, the tries the fake's script gives, and the way out. */
+function buildRun(input, statuses, waits, seconds, events) {
+  const row = `{"url": "/items/1", "seconds": ${seconds}, "value": ${BODY}}`;
+  const script = statuses.length > 1 ? `{'/items/1': [${statuses.join(', ')}]}` : '{}';
+  const steps = [
+    { c: 'start', fn: 'you run', own: '', file: '', d: 0, k: 'start', desc: 'your input', in: `python -m aiofetch ${input}`, ish: input, out: `FlakyAPI(script=${script})`, sh: 'FlakyAPI#1', from: '', site: '', at: '' },
+    { c: 'main', fn: 'main', own: '__main__', file: '__main__.py', line: 11, d: 1, desc: '', in: "paths = ['/items/1']", from: 'you', site: `python -m aiofetch ${input.split('=')[0]}`, at: 'your input' },
+    { c: 'settings', fn: 'get_settings', own: 'settings', file: 'settings.py', line: 21, d: 2, desc: '', in: '()', out: "Settings(base_url='http://api.test/', api_key='**********', attempts=4, timeout=10.0)", sh: 'Settings#1', k: 'ok', from: 'main', site: 'settings = get_settings()', at: '__main__.py:13' },
+    { c: 'fan', fn: 'from_settings', own: 'AiofetchClient', file: 'client.py', line: 90, d: 2, desc: '', in: 'settings = Settings#1', out: 'AiofetchClient#1', k: 'ok', from: 'main', site: 'async with AiofetchClient.from_settings(settings) as client:', at: '__main__.py:18', st: { breaker: 'CLOSED', fails: 0, sem: 20 } },
+    { c: 'fan', fn: 'fetch_many', own: 'AiofetchClient', file: 'client.py', line: 181, d: 2, desc: 'Fetches many paths at once', in: "paths = ['/items/1']", from: 'main', site: 'results = await client.fetch_many(paths)', at: '__main__.py:19' },
+    { c: 'fan', fn: '_one', own: 'AiofetchClient', file: 'client.py', line: 191, d: 3, desc: 'One fetch, wrapped in Result', in: `path = ${P1}`, from: 'fetch_many', site: 'tasks.append(tg.create_task(self._one(path)))', at: 'client.py:185' },
+    { c: 'fan', fn: 'get_json', own: 'AiofetchClient', file: 'client.py', line: 138, d: 5, desc: 'Permit, limit, breaker, retries', in: `path = ${P1}, tokens = 1`, ish: `path = ${P1}`, from: '_one', site: 'value = await self.get_json(path)', at: 'client.py:194', st: { sem: 19 } },
+    { c: 'breaker', fn: 'call', own: 'CircuitBreaker', file: 'breaker.py', line: 27, d: 6, desc: 'Runs fn unless circuit open', in: `fn = retried_call, url = ${P1}`, ish: `url = ${P1}`, from: 'get_json', site: 'return await self.breaker.call(retried_call, path)', at: 'client.py:149' },
+    { c: 'retry', fn: '_with_retries', own: 'AiofetchClient', file: 'client.py', line: 164, d: 8, desc: 'Retries transient failures', in: `path = ${P1}`, from: 'retried_call', site: 'return await self._with_retries(path, params)', at: 'client.py:146' },
+    { c: 'retry', fn: 'retrying', own: 'retry', file: 'retry.py', line: 80, d: 9, desc: 'Builds tenacity retry policy', in: 'attempts = 4, base = 0.5, cap = 30.0', out: 'AsyncRetrying(stop=4 tries, wait=…, retry=is_transient)', sh: 'AsyncRetrying · 4 tries', k: 'ok', from: '_with_retries', site: 'policy = retrying(', at: 'client.py:165' },
+  ];
+  statuses.forEach((code, i) => steps.push(...tryBlock(i + 1, code, waits[i], waits[i] === 0.260548 ? '0.261' : '0.33')));
+  const last = statuses.length;
+  steps.push(
+    { c: 'breaker', fn: '_succeeded', own: 'CircuitBreaker', file: 'breaker.py', line: 54, d: 7, desc: 'Back to CLOSED', in: '()', out: 'None', k: 'ok', from: 'call', site: 'self._succeeded()', at: 'breaker.py:46', try: last },
+    { c: 'fan', fn: 'get_json', own: 'AiofetchClient', file: 'client.py', line: 138, d: 5, desc: 'Permit, limit, breaker, retries', in: `path = ${P1}, tokens = 1`, out: BODY, sh: '{id, name}', k: 'ok', from: '_one', site: 'value = await self.get_json(path)', at: 'client.py:194', st: { sem: 20 }, back: true },
+    { c: 'fan', fn: 'Result', own: 'results', file: 'results.py', line: 14, d: 4, desc: 'One URL: value or error', in: `url = ${P1}, value = {…}, error = None, seconds = ${seconds}`, ish: `url = ${P1}, seconds = ${seconds}`, out: 'Result#1', k: 'ok', from: '_one', site: 'return Result(path, value=value, seconds=time.perf_counter() - start)', at: 'client.py:197' },
+    { c: 'fan', fn: 'fetch_many', own: 'AiofetchClient', file: 'client.py', line: 181, d: 2, desc: 'Fetches many paths at once', in: "paths = ['/items/1']", out: '[Result#1]', k: 'ok', from: 'main', site: 'results = await client.fetch_many(paths)', at: '__main__.py:19', back: true },
+    { c: 'main', fn: 'to_row', own: 'Result', file: 'results.py', line: 28, d: 2, desc: '', in: 'self = Result#1', out: row, sh: '{url, seconds, value}', k: 'ok', from: 'main', site: 'print(json.dumps(result.to_row()))', at: '__main__.py:22' },
+    { c: 'end', fn: 'END', own: '', file: '', d: 0, k: 'end', desc: 'exit code and printed line', in: 'main ↩ 0', out: row, sh: 'exit 0', from: 'main', site: '', at: '' },
+  );
+  steps.forEach((s, i) => { s.i = i; s.try = s.try || 0; s.k = s.k || 'call'; s.sh = s.sh ?? s.out; s.ish = s.ish ?? s.in; });
+  // what every counter reads at each step, so stepping back is exact
+  let cur = { tries: 0, retries: 0, sem: 20, breaker: '', fails: 0, sent: 0 };
+  const acc = steps.map(s => (cur = { ...cur, ...(s.st || {}) }));
+  return { input, events, exit: 0, printed: row, seconds, statuses, steps, acc };
+}
+
+const RUNS = [
+  buildRun('/items/1=503,503,200', [503, 503, 200], [0.260548, 0.329697], '0.61051', 195),
+  buildRun('/items/1', [200], [], '0.004329', 94),
+];
+
+/* The Part 5 "Try:" suggestions this page can play, with the words the playground shows. */
+const TRIES = [
+  { run: 0, input: '/items/1=503,503,200', about: 'The fake answers 503, 503, then 200: three tries' },
+  { run: 1, input: '/items/1', about: 'Main exits 0 when all work and 1 when…: exit 0' },
+];
+/* The run player every design shares: one clock (step i, progress f) that all motion is drawn from. */
+const FM = (() => {
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const st = { run: 0, i: 0, f: 0, playing: !mq.matches, stepping: false, speed: 1, part: '5', clock: 0, reduced: mq.matches };
+  const subs = [], ticks = [];
+  let last = performance.now();
+  const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+  const run = () => RUNS[st.run], steps = () => run().steps, step = () => steps()[st.i], acc = () => run().acc[st.i];
+  const dwell = s => (s.k === 'wait' ? 1500 + s.wait * 4000 : s.k === 'end' ? 4200 : s.k === 'start' ? 1700 : 1050);
+  const out = s => s.out != null ? s.out : `not back yet · busy in ${(steps()[s.i + 1] || s).fn}`;
+  const partOf = id => PARTS.find(p => p.id === id);
+  const built = col => col === 'start' || col === 'end' || partOf(st.part).has.includes(col);
+
+  function emit(why) { bind(); for (const f of subs) f(st, why); if (st.reduced) for (const f of ticks) f(st, 0); }
+  function go(i, why = 'jump', f = 1) { st.i = Math.max(0, Math.min(steps().length - 1, i)); st.f = st.reduced ? 1 : f; emit(why); }
+  function play(on) { st.playing = on && !st.reduced; st.stepping = false; if (st.playing && st.part !== '5') st.part = '5'; emit('play'); }
+  function next() { st.playing = false; if (st.i < steps().length - 1) { st.stepping = !st.reduced; go(st.i + 1, 'step', 0); } else emit('play'); }
+  function prev() { st.playing = false; st.stepping = false; go(st.i - 1, 'back'); }
+  function seek(i, f = 1) { st.playing = false; st.stepping = false; go(i, 'jump', f); }
+  function setRun(r) { st.run = r; st.part = '5'; st.playing = !st.reduced; st.stepping = false; go(st.reduced ? steps().length - 1 : 0, 'run', 0); }
+  function setPart(id) { st.part = id; st.playing = id === '5' && !st.reduced; st.stepping = false; emit('part'); }
+
+  /* One animation frame: move the clock, then let each design draw from it. */
+  function frame(now) {
+    const dt = Math.min(64, now - last); last = now;
+    if ((st.playing || st.stepping) && !document.hidden) {
+      st.clock += dt / 1000;
+      st.f += dt * st.speed / dwell(step());
+      if (st.f >= 1) {
+        if (st.stepping) { st.f = 1; st.stepping = false; emit('settle'); }
+        else { st.f = 0; st.i = (st.i + 1) % steps().length; emit(st.i === 0 ? 'loop' : 'step'); }
+      }
+    }
+    for (const f of ticks) f(st, dt);
+    requestAnimationFrame(frame);
+  }
+
+  /* Writes the current step into every [data-bind] element and control. */
+  function bind() {
+    const s = step(), a = acc(), p = partOf(st.part), n = steps().length;
+    const vals = {
+      fn: s.fn, own: s.own, desc: s.desc, file: s.file, where: [s.own && s.own !== s.file.replace('.py', '') ? s.own : '', s.file].filter(Boolean).join(' · '),
+      in: s.in, out: out(s), from: s.from || '—', site: s.site, at: s.at, log: s.log || '',
+      try: s.try ? `try ${s.try} of 4` : '', tries: a.tries, retries: a.retries, sem: `${a.sem} permits free`,
+      breaker: a.breaker ? `${a.breaker} · fails ${a.fails}` : '—', sent: a.sent, count: `${st.i + 1} / ${n}`,
+      input: run().input, events: `${run().events} events`, printed: run().printed, exit: `exit ${run().exit}`, seconds: `${run().seconds} s`,
+      part: p.id === 'W3' ? 'W3' : `Part ${p.id}`, partTitle: p.title, commit: p.commit, pieces: `${p.pieces} pieces`,
+      runLine: `${run().input} · ${run().events} events · ↩ ${run().exit}`,
+    };
+    for (const el of $$('[data-bind]')) { const v = String(vals[el.dataset.bind] ?? ''); if (el.textContent !== v) el.textContent = v; el.toggleAttribute('data-empty', !v); }
+    document.documentElement.dataset.kind = s.k; document.documentElement.dataset.playing = st.playing;
+    for (const el of $$('[data-fm="play"]')) { el.setAttribute('aria-pressed', st.playing); el.setAttribute('aria-label', st.playing ? 'Pause the run' : 'Play the run'); }
+    for (const el of $$('[data-fm="scrub"]')) { el.max = n - 1; el.value = st.i; }
+    for (const el of $$('[data-fm="speed"]')) el.textContent = `${st.speed}×`;
+    for (const el of $$('[data-fm="parts"] button')) el.setAttribute('aria-pressed', el.dataset.part === st.part);
+    for (const el of $$('[data-fm="try"] button')) el.setAttribute('aria-pressed', +el.dataset.run === st.run);
+  }
+
+  /* Wires the shared controls by their data-fm names, so each design only writes markup. */
+  function wire() {
+    for (const el of $$('[data-fm="parts"]')) el.innerHTML = PARTS.map(p => `<button type="button" data-part="${p.id}" title="${p.title}">${p.id}</button>`).join('');
+    for (const el of $$('[data-fm="try"]')) el.innerHTML = TRIES.map(t => `<button type="button" data-run="${t.run}" title="${t.about}">${t.input}</button>`).join('');
+    document.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-fm], [data-part], [data-run], [data-go]'); if (!b) return;
+      const k = b.dataset.fm;
+      if (b.dataset.part) setPart(b.dataset.part);
+      else if (b.dataset.run != null) { for (const t of $$('[data-fm="input"]')) t.value = RUNS[+b.dataset.run].input; setRun(+b.dataset.run); }
+      else if (b.dataset.go != null) seek(+b.dataset.go);
+      else if (k === 'play') play(!st.playing);
+      else if (k === 'next') next();
+      else if (k === 'prev') prev();
+      else if (k === 'restart') { st.playing = !st.reduced; go(0, 'run', 0); }
+      else if (k === 'speed') { st.speed = st.speed === 1 ? 2 : st.speed === 2 ? 0.5 : 1; emit('play'); }
+      else if (k === 'run') submit();
+    });
+    for (const el of $$('[data-fm="scrub"]')) el.addEventListener('input', () => seek(+el.value));
+    for (const el of $$('[data-fm="input"]')) { el.value = run().input; el.addEventListener('keydown', ev => { if (ev.key === 'Enter') submit(); }); }
+    document.addEventListener('keydown', ev => {
+      if (ev.target.matches('input[type="text"], textarea')) return;
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); next(); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); prev(); }
+      else if (ev.key === ' ') { ev.preventDefault(); play(!st.playing); }
+      else if (ev.key === 'Home') seek(0); else if (ev.key === 'End') seek(steps().length - 1);
+    });
+    mq.addEventListener('change', () => { st.reduced = mq.matches; if (st.reduced) { st.playing = false; go(steps().length - 1); } });
+  }
+  /* Run pressed: plays the recorded run that matches what was typed. */
+  function submit() {
+    const text = ($('[data-fm="input"]')?.value || '').trim(), r = RUNS.findIndex(x => x.input === text);
+    for (const el of $$('[data-fm="note"]')) el.textContent = r < 0 ? 'This concept plays two recorded runs: /items/1 and /items/1=503,503,200' : '';
+    if (r >= 0) setRun(r);
+  }
+  function start() {
+    wire();
+    if (st.reduced) st.i = steps().length - 1, st.f = 1;
+    emit('init');
+    if (!st.reduced) requestAnimationFrame(t => { last = t; frame(t); });
+  }
+  /* The page's size step: 1 at 1440x900, growing with the screen up to 2. */
+  const u = () => Math.max(1, Math.min(2, innerWidth / 1440, innerHeight / 900));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t));
+  return { st, run, steps, step, acc, out, dwell, built, partOf, on: f => subs.push(f), tick: f => ticks.push(f), go, play, next, prev, seek, setRun, setPart, start, u, ease, easeOut, clamp, $, $$ };
+})();
+
+(() => {
+  const word = FM.$('#word'), stage = FM.$('#stage'), res = FM.$('#res'), meta = FM.$('.meta'), tick = FM.$('#tick'), bars = FM.$('#bars'), board = FM.$('#board'), cv = FM.$('#grid'), ctx = cv.getContext('2d');
+  const phone = matchMedia('(max-width: 760px)');
+  const FIELDS = [['In', 'in', 1, 2], ['Out', 'out', 2, 4], ['Back to', 'site', 1, 3]];
+  let letters = [], shownStep = -1, shownRun = -1, cells = {}, cols = 80, W = 0, H = 0, ripples = [], tickX = 0;
+  const mouse = { x: -999, y: -999 };
+
+  /* Builds the board's cells: one row of them per line each value may need. */
+  function buildBoard() {
+    cols = phone.matches ? 34 : 80; board.style.setProperty('--cols', cols); board.innerHTML = '';
+    FIELDS.forEach(([label, key, rowsD, rowsP]) => {
+      const row = document.createElement('div'); row.className = 'brow'; row.dataset.f = key;
+      row.innerHTML = `<span>${label}</span><div class="cells">${'<span class="cell"><b></b></span>'.repeat(cols * (phone.matches ? rowsP : rowsD))}</div>`;
+      board.append(row); cells[key] = [...row.querySelectorAll('.cell b')];
+    });
+  }
+  /* Lays a value across the board's rows, breaking between words where it can. */
+  function wrap(text, n) {
+    const out = []; let line = '';
+    for (const w of String(text).split(' ')) {
+      let rest = w;
+      while ((line ? line.length + 1 : 0) + rest.length > cols) {
+        if (line) { out.push(line); line = ''; } else { out.push(rest.slice(0, cols)); rest = rest.slice(cols); }
+      }
+      line = line ? `${line} ${rest}` : rest;
+    }
+    out.push(line);
+    return out.slice(0, n).map(l => l.padEnd(cols)).join('').padEnd(cols * n);
+  }
+  /* Writes a value into a field's cells; only the letters that change turn over. */
+  function flap(key, text, animate) {
+    const list = cells[key], s = wrap(text, list.length / cols);
+    list.forEach((b, i) => {
+      const ch = s[i] === ' ' ? '' : s[i];
+      if (b.textContent === ch) return;
+      b.textContent = ch;
+      if (animate) b.animate([{ transform: 'rotateX(-90deg)', opacity: .2 }, { transform: 'rotateX(0)', opacity: 1 }], { duration: 240, delay: (i % cols) * 5, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+    });
+  }
+
+  /* Sets the big word to a function's name, sized so its widest shape still fits the stage. */
+  function setWord(text) {
+    word.innerHTML = [...text].map(ch => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join(''); word.setAttribute('aria-label', text);
+    letters = [...word.children];
+    const cap = Math.min(stage.clientHeight * .5, 250 * FM.u(), phone.matches ? 120 : 1e4);
+    word.style.fontSize = cap + 'px';
+    letters.forEach(l => { l.style.fontVariationSettings = '"wdth" 142, "wght" 700'; l.style.opacity = 1; });
+    const avail = stage.clientWidth - 2 * parseFloat(getComputedStyle(stage).paddingLeft), w = word.scrollWidth;
+    if (w > avail) word.style.fontSize = cap * avail / w + 'px';
+  }
+
+  function build() {
+    const steps = FM.steps();
+    tick.innerHTML = steps.map(s => `<button type="button" data-go="${s.i}" data-k="${s.k}">${s.try && s.fn === '_attempt' ? `<i>try ${s.try}</i>` : ''}${s.fn}</button>`).join('');
+    bars.innerHTML = steps.map(s => `<button type="button" data-go="${s.i}" data-k="${s.k}" style="--h:${(s.d + 1) / 14 * 100}%" aria-label="Step ${s.i + 1}: ${s.fn}, ${s.d} deep" title="${s.fn} · ${s.d} deep"></button>`).join('');
+  }
+
+  /* Shows a step: the word, its result line, the board, and where the run stands. */
+  function show(st, animate) {
+    const steps = FM.steps(), s = steps[st.i], a = FM.acc(), sts = FM.run().statuses;
+    setWord(s.fn);
+    flap('in', s.in, animate); flap('out', FM.out(s), animate); flap('site', s.site || '—', animate);
+    board.querySelector('[data-f="out"]').style.setProperty('--tone', s.k === 'err' || s.k === 'wait' ? 'var(--err)' : 'var(--ink)');
+    for (const list of [tick.children, bars.children]) for (const el of list) {
+      const k = +el.dataset.go; el.classList.toggle('is-past', k < st.i); el.classList.toggle('is-now', k === st.i); el.classList.toggle('is-ghost', !FM.built(steps[k].c));
+    }
+    const missing = steps.filter(x => !FM.built(x.c)).length;
+    FM.$('#unbuilt').textContent = missing ? `${missing} of ${steps.length} calls not built yet at ${st.part === 'W3' ? 'W3' : 'Part ' + st.part}` : '';
+    FM.$$('#tally i').forEach((el, j) => {
+      const done = steps.findIndex(x => x.try === j + 1 && x.c === 'fake');
+      el.dataset.s = done >= 0 && st.i >= done ? (sts[j] === 200 ? 'ok' : 'err') : a.tries === j + 1 ? 'now' : '';
+    });
+    if (animate && !st.reduced) ripples.push({ t: st.clock, err: s.k === 'err' || s.k === 'wait' });
+    if (ripples.length > 4) ripples.shift();
+  }
+
+  function size() {
+    const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /* One frame: the word breathes in width, the ticker glides, and the dot field swells and ripples. */
+  function draw(st, dt) {
+    const steps = FM.steps(), s = steps[st.i], u = FM.u();
+    if (st.i !== shownStep || st.run !== shownRun || draw.dirty) { const anim = shownStep !== -1 && !draw.dirty; shownStep = st.i; shownRun = st.run; draw.dirty = false; show(st, anim); }
+    // letters open from narrow to wide one after another, then keep a slow wave going along the word
+    const ms = st.reduced ? 1e6 : st.f * FM.dwell(s);
+    letters.forEach((l, i) => {
+      const e = FM.easeOut(FM.clamp((ms - i * 26) / 420)), wave = st.reduced ? 0 : Math.sin(st.clock * 2.1 - i * .62);
+      l.style.fontVariationSettings = `"wdth" ${(50 + (118 + wave * 22 - 50) * e).toFixed(1)}, "wght" ${(400 + (250 + wave * 60) * e).toFixed(0)}`;
+      l.style.opacity = (.15 + .85 * e).toFixed(3);
+    });
+    const text = s.k === 'wait' ? `${(s.wait * (1 - FM.clamp(st.f))).toFixed(3)} s left of ${s.wait}` : s.out != null ? `↩ ${s.sh}` : `→ ${s.ish}`;
+    if (res.textContent !== text) res.textContent = text;
+
+    // the ticker keeps the running call under the mark
+    const cur = tick.children[st.i], prev = tick.children[Math.max(0, st.i - 1)], mid = el => el.offsetLeft + el.offsetWidth / 2;
+    if (cur) {
+      const t = FM.ease(FM.clamp(st.f / .5)), x = tick.parentElement.clientWidth / 2 - (mid(prev) + (mid(cur) - mid(prev)) * (st.reduced ? 1 : t));
+      tickX = st.reduced ? x : tickX + (x - tickX) * (1 - Math.exp(-dt / 80));
+      tick.style.transform = `translate3d(${tickX}px,0,0)`;
+    }
+
+    // dot field: a slow swell, a ring from every step, and a dent round the pointer
+    ctx.clearRect(0, 0, W, H);
+    const gap = 26 * u, r0 = stage.getBoundingClientRect(), cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2, m = 10 * u;
+    const quiet = [word, res, meta].map(el => el.getBoundingClientRect());
+    for (let y = gap / 2; y < H; y += gap) for (let x = gap / 2; x < W; x += gap) {
+      if (quiet.some(q => x > q.left - m && x < q.right + m && y > q.top - m && y < q.bottom + m)) continue;   // no dots behind the words
+      let amp = st.reduced ? 0 : .5 + .5 * Math.sin(x * .011 + y * .017 - st.clock * 1.15), hot = 0, col = 0;
+      const d = Math.hypot(x - cx, y - cy);
+      for (const rp of ripples) { const age = st.clock - rp.t, ring = age * 620 * u, k = Math.max(0, 1 - Math.abs(d - ring) / (46 * u)) * Math.max(0, 1 - age / 1.6); if (k > hot) { hot = k; col = rp.err; } }
+      const dm = Math.hypot(x - mouse.x, y - mouse.y), near = Math.max(0, 1 - dm / (150 * u));
+      const px = x + (dm ? (x - mouse.x) / dm : 0) * near * 12 * u, py = y + (dm ? (y - mouse.y) / dm : 0) * near * 12 * u;
+      ctx.globalAlpha = Math.min(1, .16 + amp * .14 + hot * .7 + near * .5);
+      ctx.fillStyle = hot > .15 && col ? '#ff4a1f' : '#eff0f1';
+      ctx.beginPath(); ctx.arc(px, py, (1 + amp * .5 + hot * 2 + near * 1.2) * u, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
+  FM.on((st, why) => { if (why === 'run' || why === 'init') { build(); shownStep = -1; } if (why === 'part') draw.dirty = true; });
+  FM.tick(draw);
+  const refit = () => { size(); buildBoard(); draw.dirty = true; if (FM.st.reduced) draw(FM.st, 0); };
+  addEventListener('resize', refit); phone.addEventListener('change', refit);
+  size(); buildBoard();
+  document.fonts.ready.then(() => { draw.dirty = true; if (FM.st.reduced) draw(FM.st, 0); });
+  FM.start();
+})();
+</script>
+</body>
+</html>

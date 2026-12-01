@@ -64,6 +64,6 @@ await ev(`document.getElementById('bEnd').click()`); await wait(800);
 const count = await ev(`document.getElementById('count').textContent`);
 const caption = await ev(`document.getElementById('ctext').textContent`);
 const noEnd = !/END\s+\S/.test(caption);
-const onPart = await ev(`document.querySelector('.pill[aria-pressed="true"]').textContent`);
+const onPart = await ev(`document.querySelector('.pill[aria-checked="true"]').textContent`);
 const said = await ev(`document.getElementById('playNote').textContent`);
 done(`${week} Part ${onPart} ${entry} "${text}": menu "${label}" | ${playing.startsWith('Pause') ? 'playing' : 'not playing'} | at the end ${count} | caption "${caption}"${said ? ` | note "${said}"` : ''}${noEnd ? ' | NO END' : ''}${errors.length ? ' | PAGE ERRORS: ' + errors.join(' / ') : ''}`, errors.length > 0 || noEnd || !playing.startsWith('Pause'));

@@ -48,9 +48,9 @@ await ev(`document.getElementById('bPlay').getAttribute('aria-label').startsWith
 await key('ArrowRight');  // off step 0
 await arrows('nothing clicked');
 await click('#bStep'); await arrows('after the step button');
-await click('#runSel'); await key('Escape'); await arrows('after the run menu');
-await click('#bSpeed'); await key('Escape'); await arrows('after the speed menu');
-await click('#scrub'); await arrows('after the slider');
+await click('.ksel.runSel button'); await key('Escape'); await arrows('after the run menu');
+await click('.ksel.bSpeed button'); await key('Escape'); await arrows('after the speed menu');
+await click('#scrubKit'); await arrows('after the slider');
 const g = await rect('#insp .grip-w'), x = g.left + g.width / 2, y = g.top + g.height / 2;
 await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
 await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x - 60, y, buttons: 1 });

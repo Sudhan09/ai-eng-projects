@@ -1,0 +1,28 @@
+{
+ "commit": "3197a66",
+ "recorder": 7,
+ "picked": [
+  {
+   "file": "auto/W6/4/unit__test_w06_part4_logs__test_every_log_line_of_a_call_has_its_id_and_no_key.json",
+   "test": "tests/unit/test_w06_part4_logs.py",
+   "name": "test_every_log_line_of_a_call_has_its_id_and_no_key",
+   "fn": "test_every_log_line_of_a_call_has_its_id_and_no_key",
+   "title": "Every log line of a call has its id and\u2026",
+   "score": 34
+  },
+  {
+   "file": "auto/W6/4/unit__test_w06_part4_spans__test_a_call_that_takes_three_attempts_is_one_parent_and_three_child_spans.json",
+   "test": "tests/unit/test_w06_part4_spans.py",
+   "name": "test_a_call_that_takes_three_attempts_is_one_parent_and_three_child_spans",
+   "fn": "test_a_call_that_takes_three_attempts_is_one_parent_and_three_child_spans",
+   "title": "A call that takes three attempts is one\u2026",
+   "score": 34
+  }
+ ],
+ "skipped": [
+  [
+   "tests/unit/test_w06_part4_series.py::test_two_hundred_ids_make_one_metric_series_not_two_hundred",
+   "too long (15627 events)"
+  ]
+ ]
+}

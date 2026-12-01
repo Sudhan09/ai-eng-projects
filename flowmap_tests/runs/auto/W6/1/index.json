@@ -1,0 +1,19 @@
+{
+ "commit": "17b4a18",
+ "recorder": 7,
+ "picked": [],
+ "skipped": [
+  [
+   "tests/integration/test_w06_part1_command.py::test_the_command_prints_the_version",
+   "touches only 1 of your functions"
+  ],
+  [
+   "tests/integration/test_w06_part1_release.py::test_every_import_is_a_declared_dependency",
+   "touches only 0 of your functions"
+  ],
+  [
+   "tests/integration/test_w06_part1_release.py::test_the_version_lives_in_one_place",
+   "touches only 0 of your functions"
+  ]
+ ]
+}

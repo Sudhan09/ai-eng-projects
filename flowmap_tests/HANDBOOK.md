@@ -30,7 +30,7 @@ Both read your project repos only through `git archive` copies. They never chang
 ### Part 1
 
 3. **Commit Part 1** with the Part in the message: `feat(w5p1): add the stream endpoint`.
-4. **Add the week to the map** (once per week). Hari runs it, because it also installs the git hooks:
+4. **Add the week to the map** (once per week). Hari or Claude runs it; it also installs the git hooks. From Claude's remote shell, wrap it in `tools/remote_shell.sh` (see step 12):
 
    ```
    python3 flowmap_tests/src/flowmap_tests/flowmap.py init W5 projects/stream-svc --week 5 --practical <the week's practical .md>
@@ -38,7 +38,7 @@ Both read your project repos only through `git archive` copies. They never chang
 
    - It needs at least one commit that names a Part (step 3), or it stops and says so.
    - The practical gives the Parts their titles (`### Part 2 - …`) and lists the Parts not started yet.
-5. **The git hooks come with `init`:** the hook for after a commit and the hook for after a `git pull`. Only Hari installs hooks (Claude isn't allowed to). To repair one later (for example, one that points at an old folder), run this. Running it again is always safe:
+5. **The git hooks come with `init`:** the hook for after a commit and the hook for after a `git pull`. Claude may install, repair and edit hooks too (Hari's rule since Dec 2026). To repair one later (for example, one that points at an old folder), run this. Running it again is always safe:
 
    ```
    python3 flowmap_tests/src/flowmap_tests/flowmap.py hook W5
@@ -54,7 +54,7 @@ Both read your project repos only through `git archive` copies. They never chang
 ### Every Part
 
 8. **Commit with the Part in each message:** `feat(w5p2): …`, `fix(w5p2): …`, `test(w5p2): …`. See [Commits](#commits).
-9. **The Part's tests become its runs.** At least one new test must go through 3 or more of your functions. See [Tests](#tests).
+9. **The Part's tests become its runs.** A run needs a test that goes through 3 or more of your functions. We write only the tests the course asks for, so a Part whose course tests don't do that shows no run. See [Tests](#tests).
 10. **Merge it into `main` when it's finished.** Until then it shows as *in progress* (a dashed pill). From Week 7, Parts are merged on GitHub; `git pull` them, and the pull hook updates the map. A `git pull --rebase` doesn't run that hook, so run `flowmap.py update` after one.
 
 ### After every commit (and every `git pull`)
@@ -68,7 +68,7 @@ Both read your project repos only through `git archive` copies. They never chang
     - `last check: 2 problems (see flowmap_tests/build/check.txt)`: read that file. Section 6 says what each problem means.
     - `the map was behind for W5`: an earlier update didn't run. This one catches up.
     - When it's done, `flowmap_tests/build/update.log` ends with `map rebuilt in … s` and `playground: playground up to date (…)`: both maps follow the commit.
-12. **A commit made from a sandboxed session (like a Claude session) may skip the hooks.** Then run this right after committing:
+12. **A commit made from a sandboxed session (like a Claude session) may skip the hooks.** Then run this right after committing. Claude does this itself from its remote shell with `sh flowmap_tests/tools/remote_shell.sh /home/sudhan/ai_eng_workspace/flowmap_tests python3 src/flowmap_tests/flowmap.py update` (it maps the folders back to `/home/sudhan/...` and uses Hari's Python 3.14; it needs `~/.local/share/uv/python` connected). The remote shell has no Chrome, so there the browser check reports "the page did not load"; that one line is expected, and Hari's own update runs it:
 
     ```
     python3 flowmap_tests/src/flowmap_tests/flowmap.py update
@@ -243,16 +243,20 @@ A Part with no test like that is still on the map, without a run. `check.txt` ha
 
 These are Hari's look rules. Each one came from his feedback.
 
-- **Palette:** "Ice" on pure black.
-  - Ice blue for your calls and waiting lines, mint for answers, red for errors.
+- **Look:** "Mono" on pure black, night mode only (Hari picked it on 2026-11-17).
+  - Blue for your calls and waiting lines, green for answers, red for errors.
+  - Fonts: Geist and Geist Mono.
   - Parallel tasks and threads in white, orange, lime and pale yellow.
   - Grey for things at rest. No purple or navy.
 - **Boxes:** rounded corners, thin lines. No bounce, no bubbly chips.
+- **Motion:** only where it helps: a beam on the line of a call, a card's flash when something lands, a spring on what the hand moves. No glow, no trails, nothing moving while the run is paused, nothing at all under reduced motion.
+- **Sizes:** the bands and panels are in rem, and 1rem follows the screen (16px at 1440 by 900, up to 32px). Sizes inside the map stay in map pixels.
+- **Controls:** built with Vercel's UI SDK (ui-sdk.dev; Hari's rule). Its parts wrap the page's own buttons; the native `<select>`s and the range input stay hidden as the values the script reads. The kit is one bundled line in `page/flowmap.html`; to renew it: `npm install @ui-sdk/web @ui-sdk/core esbuild`, import the parts named in that line's comment, and bundle with `esbuild --bundle --minify --format=iife`.
 - **Words:** as few as possible. File names only, never full paths. Words never overlap.
 - **START and END:** START is what you call; END is what that call gave back.
 - **"You"** appears only on START, in the caption before the run starts, and in FROM / BACK TO for a call you made.
 - **Steps:** every step shows something. Stepping back returns the map exactly to how it was.
-- **The details box** never hides a value: no cut names, no folded short lists. It can be resized from its left edge, bottom edge and corner, and reset to 300px wide, full height.
+- **The details box** never hides a value: no cut names, no folded short lists. It can be resized from its left edge, bottom edge and corner, and reset to 300 wide (at 1440 by 900), full height.
 - **→ / ← always step the run,** except while typing in a text box.
 
 ## 6. The checks, and what to do when one fails
@@ -281,7 +285,7 @@ These are Hari's look rules. Each one came from his feedback.
 | `python3 flowmap_tests/src/flowmap_tests/flowmap.py note` | The one line the hooks print |
 | `python3 flowmap_tests/src/flowmap_tests/flowmap.py hook W5` | Install or repair the hooks in that week's repo (Hari only) |
 | `python3 flowmap_tests/src/flowmap_tests/flowmap.py init W5 projects/x --week 5 --practical plan.md` | Add a week to the map, and install its hooks (Hari only) |
-| `python3 flowmap_playground/src/flowmap_playground/server.py [--port 8766]` | Start the playground |
+| `python3 flowmap_playground/src/flowmap_playground/server.py [--port 8767]` | Start the playground (8765 by default; 8766 is the LeetCode playground's) |
 | `python3 flowmap_playground/src/flowmap_playground/server.py --refresh` | Bring the playground up to the newest commits, then stop (what `update` runs) |
 | `python3 -m unittest discover -s flowmap_tests/tests` | The tool tests (a rebuild also runs them when the tools changed) |
 | `python3 -m unittest discover -s flowmap_playground/tests` | The playground tests: every suggestion of every Part, the suggestions made from tests, following commits, the server, Shrink and Clear, setting up any function, the page (about six minutes; needs Chrome and node) |

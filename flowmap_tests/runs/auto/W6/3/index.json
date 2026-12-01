@@ -1,0 +1,32 @@
+{
+ "commit": "3f9a9b9",
+ "recorder": 7,
+ "picked": [
+  {
+   "file": "auto/W6/3/integration__test_w06_part3_recorded__test_a_recorded_call_replays_offline.json",
+   "test": "tests/integration/test_w06_part3_recorded.py",
+   "name": "test_a_recorded_call_replays_offline",
+   "fn": "test_a_recorded_call_replays_offline",
+   "title": "A recorded call replays offline",
+   "score": 23
+  },
+  {
+   "file": "auto/W6/3/integration__test_w06_part3_recorded__test_a_changed_request_is_refused_not_answered_with_an_old_recording.json",
+   "test": "tests/integration/test_w06_part3_recorded.py",
+   "name": "test_a_changed_request_is_refused_not_answered_with_an_old_recording",
+   "fn": "test_a_changed_request_is_refused_not_answered_with_an_old_recording",
+   "title": "A changed request is refused not\u2026",
+   "score": 21
+  }
+ ],
+ "skipped": [
+  [
+   "tests/integration/test_w06_part3_recorded.py::test_no_cassette_holds_the_key",
+   "touches only 0 of your functions"
+  ],
+  [
+   "tests/property/test_w06_part3_properties.py::test_a_retry_after_header_is_a_wait_or_nothing_and_never_a_crash",
+   "touches only 1 of your functions"
+  ]
+ ]
+}

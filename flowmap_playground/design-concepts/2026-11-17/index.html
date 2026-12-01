@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Flowmap Playground · five night designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* A quiet black gallery: the five designs are the colour on this page */
+:root { color-scheme: dark; --u: clamp(1px, min(calc(100vw / 1440), calc(100vh / 900)), 2px); --line: #262626; --text: #ededed; --muted: #a1a1a1; --faint: #707070; }
+* { box-sizing: border-box; margin: 0; }
+html, body { min-height: 100%; }
+body { background: #000; color: var(--text); font: 400 calc(15 * var(--u))/1.5 "Geist", system-ui, sans-serif; padding: calc(22 * var(--u)) calc(24 * var(--u)) calc(26 * var(--u)); display: flex; flex-direction: column; gap: calc(18 * var(--u)); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+header { display: flex; align-items: baseline; gap: calc(16 * var(--u)); flex-wrap: wrap; }
+h1 { font-size: calc(22 * var(--u)); font-weight: 600; letter-spacing: -.01em; }
+header p { color: var(--muted); font-size: calc(15 * var(--u)); }
+.grid { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(16 * var(--u)); align-content: start; }
+.tile { border: 1px solid var(--line); border-radius: calc(12 * var(--u)); background: #0a0a0a; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: border-color .16s ease; }
+.tile:hover, .tile:focus-visible { border-color: #5a5a5a; }
+.tile:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.shot { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; background: #000; border-bottom: 1px solid var(--line); }
+.shot iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .3)); pointer-events: none; }
+.meta { padding: calc(13 * var(--u)) calc(16 * var(--u)) calc(15 * var(--u)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(5 * var(--u)) calc(12 * var(--u)); align-items: center; }
+.n { font: 500 calc(13 * var(--u)) "Geist Mono", monospace; color: var(--faint); }
+.name { font-size: calc(18 * var(--u)); font-weight: 600; display: flex; align-items: center; gap: calc(10 * var(--u)); }
+.sw { display: inline-flex; gap: calc(3 * var(--u)); }
+.sw i { width: calc(11 * var(--u)); height: calc(11 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.open { font: 500 calc(13 * var(--u)) "Geist Mono", monospace; color: var(--muted); }
+.tile:hover .open { color: var(--text); }
+.idea { grid-column: 1 / -1; color: #cfcfcf; font-size: calc(14.5 * var(--u)); }
+.law { grid-column: 1 / -1; font: 400 calc(13 * var(--u)) "Geist Mono", monospace; color: var(--muted); }
+.same { border: 1px dashed #2e2e2e; border-radius: calc(12 * var(--u)); padding: calc(18 * var(--u)) calc(20 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); justify-content: center; }
+.same h2 { font-size: calc(13 * var(--u)); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.same ul { list-style: none; padding: 0; display: grid; gap: calc(7 * var(--u)); font-size: calc(14.5 * var(--u)); color: #d6d6d6; }
+.same li { padding-left: calc(16 * var(--u)); position: relative; }
+.same li::before { content: ""; position: absolute; left: 0; top: .62em; width: calc(5 * var(--u)); height: calc(5 * var(--u)); border-radius: 50%; background: var(--muted); }
+@media (min-aspect-ratio: 21/9) and (min-width: 1700px) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { body { padding: 16px; } .grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Flowmap Playground · five night designs</h1>
+  <p>The same playground, calm and clean, in five colour moods. Click one to open it full screen.</p>
+</header>
+<main class="grid">
+  <a class="tile" href="design-01-mono.html"><div class="shot"><iframe src="design-01-mono.html" title="Mono, live" tabindex="-1"></iframe></div>
+    <div class="meta"><span class="n">01</span><span class="name">Mono<span class="sw"><i style="background:#000"></i><i style="background:#ededed"></i><i style="background:#52a8ff"></i><i style="background:#62c073"></i></span></span><span class="open">open →</span>
+      <span class="idea">Pure black and white, with one blue for a call.</span><span class="law">Geist · thin lines, flat cards · a beam glides along the line</span></div></a>
+  <a class="tile" href="design-02-ice.html"><div class="shot"><iframe src="design-02-ice.html" title="Ice, live" tabindex="-1"></iframe></div>
+    <div class="meta"><span class="n">02</span><span class="name">Ice<span class="sw"><i style="background:#000"></i><i style="background:#6fd3ff"></i><i style="background:#5cf2b0"></i><i style="background:#ff4d5e"></i></span></span><span class="open">open →</span>
+      <span class="idea">Your own ice blue and mint, tidied and softened.</span><span class="law">IBM Plex Sans · round cards · a small comet with a short tail</span></div></a>
+  <a class="tile" href="design-03-lunar.html"><div class="shot"><iframe src="design-03-lunar.html" title="Lunar, live" tabindex="-1"></iframe></div>
+    <div class="meta"><span class="n">03</span><span class="name">Lunar<span class="sw"><i style="background:#111"></i><i style="background:#242424"></i><i style="background:#dba57d"></i><i style="background:#8fcdb4"></i></span></span><span class="open">open →</span>
+      <span class="idea">Soft greys and warm bronze, with no hard lines.</span><span class="law">Instrument Sans · big soft corners · the line fills as the call goes</span></div></a>
+  <a class="tile" href="design-04-jade.html"><div class="shot"><iframe src="design-04-jade.html" title="Jade, live" tabindex="-1"></iframe></div>
+    <div class="meta"><span class="n">04</span><span class="name">Jade<span class="sw"><i style="background:#0a0e0d"></i><i style="background:#e3e2da"></i><i style="background:#9fd9c4"></i><i style="background:#e8c979"></i></span></span><span class="open">open →</span>
+      <span class="idea">Green-black and bone, sharp and exact on a fine grid.</span><span class="law">Familjen Grotesk · square corners · one soft dot rides the line</span></div></a>
+  <a class="tile" href="design-05-ember.html"><div class="shot"><iframe src="design-05-ember.html" title="Ember, live" tabindex="-1"></iframe></div>
+    <div class="meta"><span class="n">05</span><span class="name">Ember<span class="sw"><i style="background:#121314"></i><i style="background:#24262a"></i><i style="background:#ff9a3c"></i><i style="background:#5fd4a0"></i></span></span><span class="open">open →</span>
+      <span class="idea">Graphite with safety orange, like a control desk.</span><span class="law">Chivo · banded cards · dashes march while a call travels</span></div></a>
+  <section class="same">
+    <h2>The same in all five</h2>
+    <ul>
+      <li>Your playground's layout, data, runs and every control</li>
+      <li>Built from Vercel's AI Elements parts</li>
+      <li>Motion only for a call on its line, a card that gets an answer, and panels you open</li>
+      <li>Night mode only; nothing moves when the run is paused</li>
+      <li>Run replays your saved inputs (no server behind these files)</li>
+    </ul>
+  </section>
+</main>
+<script>
+// each live preview is the real page at 1440 by 900, scaled down to fit its tile
+const fit = () => document.querySelectorAll('.shot').forEach(s => s.style.setProperty('--s', s.clientWidth / 1440));
+new ResizeObserver(fit).observe(document.body);
+fit();
+</script>
+</body>
+</html>

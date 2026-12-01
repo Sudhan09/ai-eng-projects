@@ -1,0 +1,5510 @@
+{
+"run": "tests/unit/test_w06_part2_mocks.py::test_a_503_then_a_200_is_retried_through_the_real_httpx_client",
+"status": "passed",
+"events": [
+{
+"k": "call",
+"id": "c1",
+"fn": "test_w06_part2_mocks.test_a_503_then_a_200_is_retried_through_the_real_httpx_client",
+"parent": null,
+"via": null,
+"args": [
+[
+"respx_mock",
+{
+"t": "MockRouter",
+"lib": "respx",
+"v": "<respx.router.MockRouter object at 0x72d5742cd590>"
+}
+]
+],
+"site": null,
+"def": {
+"file": "tests/unit/test_w06_part2_mocks.py",
+"line": 12
+},
+"async": true,
+"task": "main",
+"i": 0,
+"t": 0.813
+},
+{
+"k": "new",
+"id": "c2",
+"fn": "client.AiofetchClient",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"base_url",
+{
+"t": "str",
+"v": "https://api.test"
+}
+],
+[
+"max_concurrency",
+{
+"t": "int",
+"v": 20
+}
+],
+[
+"attempts",
+{
+"t": "int",
+"v": 4
+}
+],
+[
+"requests_per_minute",
+{
+"t": "None"
+}
+],
+[
+"tokens_per_minute",
+{
+"t": "None"
+}
+],
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"timeout",
+{
+"t": "float",
+"v": 10.0
+}
+],
+[
+"backoff_base",
+{
+"t": "float",
+"v": 0.5
+}
+],
+[
+"backoff_cap",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"transport",
+{
+"t": "None"
+}
+],
+[
+"headers",
+{
+"t": "None"
+}
+],
+[
+"clock",
+{
+"t": "function",
+"v": "monotonic"
+}
+],
+[
+"sleep",
+{
+"t": "AsyncMock",
+"lib": "unittest",
+"v": "<AsyncMock id='126261101381008'>"
+}
+],
+[
+"logger",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "tests/unit/test_w06_part2_mocks.py",
+"line": 17,
+"text": "async with AiofetchClient(URL, sleep=sleep) as client:"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 50
+},
+"self": "o1",
+"task": "main",
+"i": 1,
+"t": 3.436
+},
+{
+"k": "new",
+"id": "c3",
+"fn": "client.Stats",
+"parent": "c2",
+"via": null,
+"args": [
+[
+"attempts",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"retries",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"breaker_state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"seconds",
+{
+"t": "_HAS_DEFAULT_FACTORY_CLASS",
+"lib": "dataclasses",
+"v": "<factory>"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 79,
+"text": "self.stats = Stats()"
+},
+"def": {
+"file": null,
+"line": 2
+},
+"self": "o2",
+"task": "main",
+"i": 2,
+"t": 4.24
+},
+{
+"k": "born",
+"id": "c3",
+"fn": "client.Stats",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "Stats",
+"obj": "o2",
+"name": "Stats#1",
+"fields": [
+[
+"attempts",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"retries",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"breaker_state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"seconds",
+{
+"t": "list",
+"n": 0,
+"items": []
+}
+]
+]
+},
+"task": "main",
+"i": 3,
+"t": 4.359
+},
+{
+"k": "new",
+"id": "c4",
+"fn": "breaker.CircuitBreaker",
+"parent": "c2",
+"via": null,
+"args": [
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"clock",
+{
+"t": "function",
+"v": "monotonic"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 88,
+"text": "self.breaker = CircuitBreaker(failure_threshold, reset_timeout, clock=clock)"
+},
+"def": {
+"file": "src/aiofetch/breaker.py",
+"line": 12
+},
+"self": "o3",
+"task": "main",
+"i": 4,
+"t": 4.535
+},
+{
+"k": "born",
+"id": "c4",
+"fn": "breaker.CircuitBreaker",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "CircuitBreaker",
+"obj": "o3",
+"name": "CircuitBreaker#1",
+"fields": [
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"failures",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"opened_at",
+{
+"t": "float",
+"v": 0.0
+}
+],
+[
+"short_circuits",
+{
+"t": "int",
+"v": 0
+}
+]
+]
+},
+"task": "main",
+"i": 5,
+"t": 4.668
+},
+{
+"k": "born",
+"id": "c2",
+"fn": "client.AiofetchClient",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "AiofetchClient",
+"obj": "o1",
+"name": "AiofetchClient#1",
+"fields": [
+[
+"base_url",
+{
+"t": "str",
+"v": "https://api.test"
+}
+],
+[
+"max_concurrency",
+{
+"t": "int",
+"v": 20
+}
+],
+[
+"attempts",
+{
+"t": "int",
+"v": 4
+}
+],
+[
+"timeout",
+{
+"t": "float",
+"v": 10.0
+}
+],
+[
+"backoff_base",
+{
+"t": "float",
+"v": 0.5
+}
+],
+[
+"backoff_cap",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"transport",
+{
+"t": "None"
+}
+],
+[
+"headers",
+{
+"t": "None"
+}
+],
+[
+"logger",
+{
+"t": "None"
+}
+],
+[
+"stats",
+{
+"t": "Stats",
+"obj": "o2",
+"name": "Stats#1",
+"fields": [
+[
+"attempts",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"retries",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"breaker_state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"seconds",
+{
+"t": "list",
+"n": 0
+}
+]
+]
+}
+],
+[
+"limiter",
+{
+"t": "None"
+}
+],
+[
+"breaker",
+{
+"t": "CircuitBreaker",
+"obj": "o3",
+"name": "CircuitBreaker#1",
+"fields": [
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"failures",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"opened_at",
+{
+"t": "float",
+"v": 0.0
+}
+],
+[
+"short_circuits",
+{
+"t": "int",
+"v": 0
+}
+]
+]
+}
+],
+[
+"sem",
+{
+"t": "BoundedSemaphore",
+"lib": "asyncio",
+"v": "20 permits free"
+}
+]
+]
+},
+"task": "main",
+"i": 6,
+"t": 4.852
+},
+{
+"k": "call",
+"id": "c5",
+"fn": "client.AiofetchClient.__aenter__",
+"parent": "c1",
+"via": null,
+"args": [],
+"site": {
+"file": "tests/unit/test_w06_part2_mocks.py",
+"line": 17,
+"text": "async with AiofetchClient(URL, sleep=sleep) as client:"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 117
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 7,
+"t": 5.019
+},
+{
+"k": "call",
+"id": "c6",
+"fn": "transport.make_client",
+"parent": "c5",
+"via": null,
+"args": [
+[
+"base_url",
+{
+"t": "str",
+"v": "https://api.test"
+}
+],
+[
+"max_connections",
+{
+"t": "int",
+"v": 20
+}
+],
+[
+"timeout",
+{
+"t": "float",
+"v": 10.0
+}
+],
+[
+"transport",
+{
+"t": "None"
+}
+],
+[
+"headers",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 119,
+"text": "client = make_client("
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 31
+},
+"task": "main",
+"i": 8,
+"t": 5.168
+},
+{
+"k": "return",
+"id": "c6",
+"fn": "transport.make_client",
+"value": {
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+},
+"locals": [],
+"task": "main",
+"i": 9,
+"t": 92.93
+},
+{
+"k": "new",
+"id": "c7",
+"fn": "transport.HttpxTransport",
+"parent": "c5",
+"via": null,
+"args": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 125,
+"text": "self.transport = HttpxTransport(client)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 72
+},
+"self": "o4",
+"task": "main",
+"i": 10,
+"t": 93.164
+},
+{
+"k": "born",
+"id": "c7",
+"fn": "transport.HttpxTransport",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+]
+},
+"task": "main",
+"i": 11,
+"t": 93.292
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "transport",
+"old": "None",
+"new": "HttpxTransport#1",
+"by": "c5",
+"task": "main",
+"i": 12,
+"t": 93.371
+},
+{
+"k": "return",
+"id": "c5",
+"fn": "client.AiofetchClient.__aenter__",
+"value": {
+"t": "AiofetchClient",
+"obj": "o1",
+"name": "AiofetchClient#1",
+"fields": [
+[
+"base_url",
+{
+"t": "str",
+"v": "https://api.test"
+}
+],
+[
+"max_concurrency",
+{
+"t": "int",
+"v": 20
+}
+],
+[
+"attempts",
+{
+"t": "int",
+"v": 4
+}
+],
+[
+"timeout",
+{
+"t": "float",
+"v": 10.0
+}
+],
+[
+"backoff_base",
+{
+"t": "float",
+"v": 0.5
+}
+],
+[
+"backoff_cap",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"transport",
+{
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+]
+}
+],
+[
+"headers",
+{
+"t": "None"
+}
+],
+[
+"logger",
+{
+"t": "None"
+}
+],
+[
+"stats",
+{
+"t": "Stats",
+"obj": "o2",
+"name": "Stats#1",
+"fields": [
+[
+"attempts",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"retries",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"breaker_state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"seconds",
+{
+"t": "list",
+"n": 0
+}
+]
+]
+}
+],
+[
+"limiter",
+{
+"t": "None"
+}
+],
+[
+"breaker",
+{
+"t": "CircuitBreaker",
+"obj": "o3",
+"name": "CircuitBreaker#1",
+"fields": [
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"failures",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"opened_at",
+{
+"t": "float",
+"v": 0.0
+}
+],
+[
+"short_circuits",
+{
+"t": "int",
+"v": 0
+}
+]
+]
+}
+],
+[
+"sem",
+{
+"t": "BoundedSemaphore",
+"lib": "asyncio",
+"v": "20 permits free"
+}
+]
+]
+},
+"locals": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+],
+"task": "main",
+"i": 13,
+"t": 93.483
+},
+{
+"k": "call",
+"id": "c8",
+"fn": "client.timed.<wrapper>",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"args",
+{
+"t": "tuple",
+"n": 1,
+"items": [
+{
+"t": "str",
+"v": "/items/7"
+}
+]
+}
+],
+[
+"kwargs",
+{
+"t": "dict",
+"n": 0,
+"items": []
+}
+]
+],
+"site": {
+"file": "tests/unit/test_w06_part2_mocks.py",
+"line": 18,
+"text": "assert await client.get_json(\"/items/7\") == {\"id\": 7}"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 39
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 14,
+"t": 93.672
+},
+{
+"k": "call",
+"id": "c9",
+"fn": "client.AiofetchClient.get_json",
+"parent": "c8",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"params",
+{
+"t": "None"
+}
+],
+[
+"tokens",
+{
+"t": "int",
+"v": 1
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 42,
+"text": "return await fn(self, *args, **kwargs)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 139
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 15,
+"t": 93.818
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "sem",
+"old": "20 permits free",
+"new": "19 permits free",
+"by": "c9",
+"task": "main",
+"i": 16,
+"t": 93.986
+},
+{
+"k": "call",
+"id": "c10",
+"fn": "breaker.CircuitBreaker.call",
+"parent": "c9",
+"via": null,
+"args": [
+[
+"fn",
+{
+"t": "function",
+"v": "AiofetchClient.get_json.<locals>.retried_call"
+}
+],
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 153,
+"text": "return await self.breaker.call(retried_call, path)"
+},
+"def": {
+"file": "src/aiofetch/breaker.py",
+"line": 27
+},
+"self": "o3",
+"async": true,
+"task": "main",
+"i": 17,
+"t": 94.042
+},
+{
+"k": "call",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json.<retried_call>",
+"parent": "c10",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/breaker.py",
+"line": 35,
+"text": "result = await fn()"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 149
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 18,
+"t": 96.55
+},
+{
+"k": "call",
+"id": "c12",
+"fn": "client.AiofetchClient._with_retries",
+"parent": "c11",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"params",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 150,
+"text": "return await self._with_retries(path, params)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 170
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 19,
+"t": 96.893
+},
+{
+"k": "call",
+"id": "c13",
+"fn": "retry.retrying",
+"parent": "c12",
+"via": null,
+"args": [
+[
+"attempts",
+{
+"t": "int",
+"v": 4
+}
+],
+[
+"base",
+{
+"t": "float",
+"v": 0.5
+}
+],
+[
+"cap",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"sleep",
+{
+"t": "AsyncMock",
+"lib": "unittest",
+"v": "<AsyncMock id='126261101381008'>"
+}
+],
+[
+"logger",
+{
+"t": "None"
+}
+],
+[
+"on_retry",
+{
+"t": "function",
+"v": "AiofetchClient._count_retry"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 171,
+"text": "policy = retrying("
+},
+"def": {
+"file": "src/aiofetch/retry.py",
+"line": 80
+},
+"task": "main",
+"i": 20,
+"t": 97.187
+},
+{
+"k": "call",
+"id": "c14",
+"fn": "retry.wait_with_retry_after",
+"parent": "c13",
+"via": null,
+"args": [
+[
+"fallback",
+{
+"t": "wait_random_exponential",
+"lib": "tenacity",
+"v": "<tenacity.wait.wait_random_exponential object at 0x72d57418dfd0>"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/retry.py",
+"line": 100,
+"text": "wait=wait_with_retry_after(wait_random_exponential(multiplier=base, max=cap)),"
+},
+"def": {
+"file": "src/aiofetch/retry.py",
+"line": 66
+},
+"task": "main",
+"i": 21,
+"t": 98.225
+},
+{
+"k": "return",
+"id": "c14",
+"fn": "retry.wait_with_retry_after",
+"value": {
+"t": "function",
+"v": "wait_with_retry_after.<locals>.wait"
+},
+"locals": [
+[
+"wait",
+{
+"t": "function",
+"v": "wait_with_retry_after.<locals>.wait"
+}
+]
+],
+"task": "main",
+"i": 22,
+"t": 98.445
+},
+{
+"k": "return",
+"id": "c13",
+"fn": "retry.retrying",
+"value": {
+"t": "AsyncRetrying",
+"lib": "tenacity",
+"v": "<AsyncRetrying object at 0x72d57418eba0 (stop=<tenacity.stop.stop_after_attempt\u2026"
+},
+"locals": [
+[
+"before_sleep",
+{
+"t": "function",
+"v": "retrying.<locals>.before_sleep"
+}
+],
+[
+"log_warning",
+{
+"t": "function",
+"v": "before_sleep_log.<locals>.log_it"
+}
+]
+],
+"task": "main",
+"i": 23,
+"t": 99.236
+},
+{
+"k": "call",
+"id": "c15",
+"fn": "client.AiofetchClient._attempt",
+"parent": "c12",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"params",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 181,
+"text": "return await self._attempt(path, params)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 131
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 24,
+"t": 99.769
+},
+{
+"k": "set",
+"obj": "o2",
+"field": "attempts",
+"old": "0",
+"new": "1",
+"by": "c15",
+"task": "main",
+"i": 25,
+"t": 99.911
+},
+{
+"k": "call",
+"id": "c16",
+"fn": "client.AiofetchClient._transport",
+"parent": "c15",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 112
+},
+"self": "o1",
+"task": "main",
+"i": 26,
+"t": 100.051
+},
+{
+"k": "return",
+"id": "c16",
+"fn": "client.AiofetchClient._transport",
+"value": {
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+]
+},
+"locals": [],
+"task": "main",
+"i": 27,
+"t": 100.194
+},
+{
+"k": "call",
+"id": "c17",
+"fn": "transport.get_json",
+"parent": "c15",
+"via": null,
+"args": [
+[
+"transport",
+{
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+]
+}
+],
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"params",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 88
+},
+"async": true,
+"task": "main",
+"i": 28,
+"t": 100.396
+},
+{
+"k": "call",
+"id": "c18",
+"fn": "transport.HttpxTransport.get",
+"parent": "c17",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"params",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 91,
+"text": "response = await transport.get(path, params)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 75
+},
+"self": "o4",
+"async": true,
+"task": "main",
+"i": 29,
+"t": 101.434
+},
+{
+"k": "call",
+"id": "c19",
+"fn": "telemetry.correlate",
+"parent": "c18",
+"via": "httpx",
+"args": [
+[
+"request",
+{
+"t": "Request",
+"lib": "httpx",
+"v": "GET https://api.test/items/7"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 77,
+"text": "response = await self.client.get(path, params=params)"
+},
+"def": {
+"file": "src/aiofetch/telemetry.py",
+"line": 11
+},
+"async": true,
+"task": "main",
+"i": 30,
+"t": 102.429
+},
+{
+"k": "return",
+"id": "c19",
+"fn": "telemetry.correlate",
+"value": {
+"t": "None"
+},
+"locals": [
+[
+"rid",
+{
+"t": "str",
+"v": "0eb19959-4ba4-4bb3-8cf6-466717a5f064"
+}
+]
+],
+"task": "main",
+"i": 31,
+"t": 102.647
+},
+{
+"k": "new",
+"id": "c20",
+"fn": "transport.Response",
+"parent": "c18",
+"via": null,
+"args": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b''"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 0,
+"items": []
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 82,
+"text": "return Response(response.status_code, response.content, dict(response.headers))"
+},
+"def": {
+"file": null,
+"line": 2
+},
+"self": "o5",
+"task": "main",
+"i": 32,
+"t": 104.9
+},
+{
+"k": "born",
+"id": "c20",
+"fn": "transport.Response",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "Response",
+"obj": "o5",
+"name": "Response#1",
+"fields": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b''"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 0,
+"items": []
+}
+]
+]
+},
+"task": "main",
+"i": 33,
+"t": 105.117
+},
+{
+"k": "return",
+"id": "c18",
+"fn": "transport.HttpxTransport.get",
+"value": {
+"t": "Response",
+"obj": "o5",
+"name": "Response#1",
+"fields": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b''"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 0,
+"items": []
+}
+]
+]
+},
+"locals": [
+[
+"response",
+{
+"t": "Response",
+"lib": "httpx",
+"v": "<Response [503 Service Unavailable]>"
+}
+]
+],
+"task": "main",
+"i": 34,
+"t": 105.304
+},
+{
+"k": "call",
+"id": "c21",
+"fn": "transport.error_for",
+"parent": "c17",
+"via": null,
+"args": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"response",
+{
+"t": "Response",
+"obj": "o5",
+"name": "Response#1",
+"fields": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b''"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 0,
+"items": []
+}
+]
+]
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 93,
+"text": "raise error_for(path, response)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 63
+},
+"task": "main",
+"i": 35,
+"t": 105.6
+},
+{
+"k": "call",
+"id": "c22",
+"fn": "transport.is_transient_status",
+"parent": "c21",
+"via": null,
+"args": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "str",
+"v": ""
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 65,
+"text": "if is_transient_status(response.status, response.body.decode()):"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 49
+},
+"task": "main",
+"i": 36,
+"t": 105.83
+},
+{
+"k": "return",
+"id": "c22",
+"fn": "transport.is_transient_status",
+"value": {
+"t": "bool",
+"v": true
+},
+"locals": [],
+"task": "main",
+"i": 37,
+"t": 105.984
+},
+{
+"k": "call",
+"id": "c23",
+"fn": "transport.retry_after",
+"parent": "c21",
+"via": null,
+"args": [
+[
+"value",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 66,
+"text": "hint = retry_after(response.headers.get(\"retry-after\"))"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 55
+},
+"task": "main",
+"i": 38,
+"t": 106.175
+},
+{
+"k": "return",
+"id": "c23",
+"fn": "transport.retry_after",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "main",
+"i": 39,
+"t": 106.313
+},
+{
+"k": "new",
+"id": "c24",
+"fn": "errors.TransientError",
+"parent": "c21",
+"via": null,
+"args": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 67,
+"text": "return TransientError(url, reason, retry_after=hint)"
+},
+"def": {
+"file": "src/aiofetch/errors.py",
+"line": 13
+},
+"self": "o6",
+"task": "main",
+"i": 40,
+"t": 106.647
+},
+{
+"k": "born",
+"id": "c24",
+"fn": "errors.TransientError",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"task": "main",
+"i": 41,
+"t": 107.121
+},
+{
+"k": "return",
+"id": "c21",
+"fn": "transport.error_for",
+"value": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"locals": [
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"hint",
+{
+"t": "None"
+}
+]
+],
+"task": "main",
+"i": 42,
+"t": 107.328
+},
+{
+"k": "throw",
+"id": "c17",
+"fn": "transport.get_json",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/transport.py",
+"line": 93,
+"text": "raise error_for(path, response)"
+},
+"task": "main",
+"i": 43,
+"t": 107.421
+},
+{
+"k": "catch",
+"id": "c17",
+"fn": "transport.get_json",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/transport.py",
+"line": 93,
+"text": "raise error_for(path, response)"
+},
+"task": "main",
+"i": 44,
+"t": 107.519
+},
+{
+"k": "raise",
+"id": "c17",
+"fn": "transport.get_json",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"locals": [
+[
+"response",
+{
+"t": "Response",
+"obj": "o5",
+"name": "Response#1",
+"fields": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b''"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 0
+}
+]
+]
+}
+]
+],
+"task": "main",
+"i": 45,
+"t": 107.772
+},
+{
+"k": "throw",
+"id": "c15",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 46,
+"t": 107.848
+},
+{
+"k": "catch",
+"id": "c15",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 47,
+"t": 107.903
+},
+{
+"k": "catch",
+"id": "c15",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 48,
+"t": 108.019
+},
+{
+"k": "catch",
+"id": "c15",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 49,
+"t": 108.075
+},
+{
+"k": "catch",
+"id": "c15",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 136,
+"text": "except TimeoutError:"
+},
+"task": "main",
+"i": 50,
+"t": 108.123
+},
+{
+"k": "catch",
+"id": "c15",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 136,
+"text": "except TimeoutError:"
+},
+"task": "main",
+"i": 51,
+"t": 108.17
+},
+{
+"k": "raise",
+"id": "c15",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"locals": [],
+"task": "main",
+"i": 52,
+"t": 108.366
+},
+{
+"k": "throw",
+"id": "c12",
+"fn": "client.AiofetchClient._with_retries",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 181,
+"text": "return await self._attempt(path, params)"
+},
+"task": "main",
+"i": 53,
+"t": 108.48
+},
+{
+"k": "catch",
+"id": "c12",
+"fn": "client.AiofetchClient._with_retries",
+"exc": {
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 181,
+"text": "return await self._attempt(path, params)"
+},
+"task": "main",
+"i": 54,
+"t": 108.543
+},
+{
+"k": "call",
+"id": "c26",
+"fn": "retry.is_transient",
+"parent": "c12",
+"via": "tenacity",
+"args": [
+[
+"exc",
+{
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 179,
+"text": "async for attempt in policy:"
+},
+"def": {
+"file": "src/aiofetch/retry.py",
+"line": 21
+},
+"task": "main",
+"i": 55,
+"t": 109.889
+},
+{
+"k": "return",
+"id": "c26",
+"fn": "retry.is_transient",
+"value": {
+"t": "bool",
+"v": true
+},
+"locals": [],
+"task": "main",
+"i": 56,
+"t": 110.075
+},
+{
+"k": "call",
+"id": "c27",
+"fn": "retry.wait_with_retry_after.<wait>",
+"parent": "c12",
+"via": "tenacity",
+"args": [
+[
+"state",
+{
+"t": "RetryCallState",
+"lib": "tenacity",
+"v": "<RetryCallState 126261101391424: attempt #1; slept for 0.0; last result: failed\u2026"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 179,
+"text": "async for attempt in policy:"
+},
+"def": {
+"file": "src/aiofetch/retry.py",
+"line": 69
+},
+"task": "main",
+"i": 57,
+"t": 110.489
+},
+{
+"k": "return",
+"id": "c27",
+"fn": "retry.wait_with_retry_after.<wait>",
+"value": {
+"t": "float",
+"v": 0.247924
+},
+"locals": [
+[
+"exc",
+{
+"t": "TransientError",
+"obj": "o6",
+"name": "TransientError#1",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+}
+],
+[
+"fallback",
+{
+"t": "wait_random_exponential",
+"lib": "tenacity",
+"v": "<tenacity.wait.wait_random_exponential object at 0x72d57418dfd0>"
+}
+]
+],
+"task": "main",
+"i": 58,
+"t": 110.826
+},
+{
+"k": "call",
+"id": "c28",
+"fn": "retry.retrying.<before_sleep>",
+"parent": "c12",
+"via": "tenacity",
+"args": [
+[
+"state",
+{
+"t": "RetryCallState",
+"lib": "tenacity",
+"v": "<RetryCallState 126261101391424: attempt #1; slept for 0.25; last result: faile\u2026"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 179,
+"text": "async for attempt in policy:"
+},
+"def": {
+"file": "src/aiofetch/retry.py",
+"line": 93
+},
+"task": "main",
+"i": 59,
+"t": 111.229
+},
+{
+"k": "call",
+"id": "c29",
+"fn": "client.AiofetchClient._count_retry",
+"parent": "c28",
+"via": null,
+"args": [
+[
+"state",
+{
+"t": "RetryCallState",
+"lib": "tenacity",
+"v": "<RetryCallState 126261101391424: attempt #1; slept for 0.25; last result: faile\u2026"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/retry.py",
+"line": 95,
+"text": "on_retry(state)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 184
+},
+"self": "o1",
+"task": "main",
+"i": 60,
+"t": 111.5
+},
+{
+"k": "set",
+"obj": "o2",
+"field": "retries",
+"old": "0",
+"new": "1",
+"by": "c29",
+"task": "main",
+"i": 61,
+"t": 111.545
+},
+{
+"k": "return",
+"id": "c29",
+"fn": "client.AiofetchClient._count_retry",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "main",
+"i": 62,
+"t": 111.689
+},
+{
+"k": "log",
+"level": "WARNING",
+"msg": "Retrying <unknown> in 0.248 seconds as it raised TransientError: /items/7: 503 Service Unavailable.",
+"task": "main",
+"i": 63,
+"t": 111.895
+},
+{
+"k": "return",
+"id": "c28",
+"fn": "retry.retrying.<before_sleep>",
+"value": {
+"t": "None"
+},
+"locals": [
+[
+"log_warning",
+{
+"t": "function",
+"v": "before_sleep_log.<locals>.log_it"
+}
+],
+[
+"on_retry",
+{
+"t": "function",
+"v": "AiofetchClient._count_retry"
+}
+]
+],
+"task": "main",
+"i": 64,
+"t": 112.232
+},
+{
+"k": "call",
+"id": "c30",
+"fn": "client.AiofetchClient._attempt",
+"parent": "c12",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"params",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 181,
+"text": "return await self._attempt(path, params)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 131
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 65,
+"t": 113.245
+},
+{
+"k": "set",
+"obj": "o2",
+"field": "attempts",
+"old": "1",
+"new": "2",
+"by": "c30",
+"task": "main",
+"i": 66,
+"t": 113.366
+},
+{
+"k": "call",
+"id": "c31",
+"fn": "client.AiofetchClient._transport",
+"parent": "c30",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 112
+},
+"self": "o1",
+"task": "main",
+"i": 67,
+"t": 113.611
+},
+{
+"k": "return",
+"id": "c31",
+"fn": "client.AiofetchClient._transport",
+"value": {
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+]
+},
+"locals": [],
+"task": "main",
+"i": 68,
+"t": 113.782
+},
+{
+"k": "call",
+"id": "c32",
+"fn": "transport.get_json",
+"parent": "c30",
+"via": null,
+"args": [
+[
+"transport",
+{
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+]
+}
+],
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"params",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 88
+},
+"async": true,
+"task": "main",
+"i": 69,
+"t": 114.029
+},
+{
+"k": "call",
+"id": "c33",
+"fn": "transport.HttpxTransport.get",
+"parent": "c32",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"params",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 91,
+"text": "response = await transport.get(path, params)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 75
+},
+"self": "o4",
+"async": true,
+"task": "main",
+"i": 70,
+"t": 114.225
+},
+{
+"k": "call",
+"id": "c34",
+"fn": "telemetry.correlate",
+"parent": "c33",
+"via": "httpx",
+"args": [
+[
+"request",
+{
+"t": "Request",
+"lib": "httpx",
+"v": "GET https://api.test/items/7"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 77,
+"text": "response = await self.client.get(path, params=params)"
+},
+"def": {
+"file": "src/aiofetch/telemetry.py",
+"line": 11
+},
+"async": true,
+"task": "main",
+"i": 71,
+"t": 114.907
+},
+{
+"k": "return",
+"id": "c34",
+"fn": "telemetry.correlate",
+"value": {
+"t": "None"
+},
+"locals": [
+[
+"rid",
+{
+"t": "str",
+"v": "0eb19959-4ba4-4bb3-8cf6-466717a5f064"
+}
+]
+],
+"task": "main",
+"i": 72,
+"t": 115.095
+},
+{
+"k": "new",
+"id": "c35",
+"fn": "transport.Response",
+"parent": "c33",
+"via": null,
+"args": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b''"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 0,
+"items": []
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 82,
+"text": "return Response(response.status_code, response.content, dict(response.headers))"
+},
+"def": {
+"file": null,
+"line": 2
+},
+"self": "o7",
+"task": "main",
+"i": 73,
+"t": 116.534
+},
+{
+"k": "born",
+"id": "c35",
+"fn": "transport.Response",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "Response",
+"obj": "o7",
+"name": "Response#2",
+"fields": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b''"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 0,
+"items": []
+}
+]
+]
+},
+"task": "main",
+"i": 74,
+"t": 116.763
+},
+{
+"k": "return",
+"id": "c33",
+"fn": "transport.HttpxTransport.get",
+"value": {
+"t": "Response",
+"obj": "o7",
+"name": "Response#2",
+"fields": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b''"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 0,
+"items": []
+}
+]
+]
+},
+"locals": [
+[
+"response",
+{
+"t": "Response",
+"lib": "httpx",
+"v": "<Response [503 Service Unavailable]>"
+}
+]
+],
+"task": "main",
+"i": 75,
+"t": 116.952
+},
+{
+"k": "call",
+"id": "c36",
+"fn": "transport.error_for",
+"parent": "c32",
+"via": null,
+"args": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"response",
+{
+"t": "Response",
+"obj": "o7",
+"name": "Response#2",
+"fields": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b''"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 0,
+"items": []
+}
+]
+]
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 93,
+"text": "raise error_for(path, response)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 63
+},
+"task": "main",
+"i": 76,
+"t": 117.213
+},
+{
+"k": "call",
+"id": "c37",
+"fn": "transport.is_transient_status",
+"parent": "c36",
+"via": null,
+"args": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "str",
+"v": ""
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 65,
+"text": "if is_transient_status(response.status, response.body.decode()):"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 49
+},
+"task": "main",
+"i": 77,
+"t": 117.443
+},
+{
+"k": "return",
+"id": "c37",
+"fn": "transport.is_transient_status",
+"value": {
+"t": "bool",
+"v": true
+},
+"locals": [],
+"task": "main",
+"i": 78,
+"t": 117.61
+},
+{
+"k": "call",
+"id": "c38",
+"fn": "transport.retry_after",
+"parent": "c36",
+"via": null,
+"args": [
+[
+"value",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 66,
+"text": "hint = retry_after(response.headers.get(\"retry-after\"))"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 55
+},
+"task": "main",
+"i": 79,
+"t": 117.851
+},
+{
+"k": "return",
+"id": "c38",
+"fn": "transport.retry_after",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "main",
+"i": 80,
+"t": 117.986
+},
+{
+"k": "new",
+"id": "c39",
+"fn": "errors.TransientError",
+"parent": "c36",
+"via": null,
+"args": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 67,
+"text": "return TransientError(url, reason, retry_after=hint)"
+},
+"def": {
+"file": "src/aiofetch/errors.py",
+"line": 13
+},
+"self": "o8",
+"task": "main",
+"i": 81,
+"t": 118.23
+},
+{
+"k": "born",
+"id": "c39",
+"fn": "errors.TransientError",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"task": "main",
+"i": 82,
+"t": 118.67
+},
+{
+"k": "return",
+"id": "c36",
+"fn": "transport.error_for",
+"value": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"locals": [
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"hint",
+{
+"t": "None"
+}
+]
+],
+"task": "main",
+"i": 83,
+"t": 118.861
+},
+{
+"k": "throw",
+"id": "c32",
+"fn": "transport.get_json",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/transport.py",
+"line": 93,
+"text": "raise error_for(path, response)"
+},
+"task": "main",
+"i": 84,
+"t": 118.929
+},
+{
+"k": "catch",
+"id": "c32",
+"fn": "transport.get_json",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/transport.py",
+"line": 93,
+"text": "raise error_for(path, response)"
+},
+"task": "main",
+"i": 85,
+"t": 118.987
+},
+{
+"k": "raise",
+"id": "c32",
+"fn": "transport.get_json",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"locals": [
+[
+"response",
+{
+"t": "Response",
+"obj": "o7",
+"name": "Response#2",
+"fields": [
+[
+"status",
+{
+"t": "int",
+"v": 503
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b''"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 0
+}
+]
+]
+}
+]
+],
+"task": "main",
+"i": 86,
+"t": 119.177
+},
+{
+"k": "throw",
+"id": "c30",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 87,
+"t": 119.242
+},
+{
+"k": "catch",
+"id": "c30",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 88,
+"t": 119.293
+},
+{
+"k": "catch",
+"id": "c30",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 89,
+"t": 119.377
+},
+{
+"k": "catch",
+"id": "c30",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"task": "main",
+"i": 90,
+"t": 119.467
+},
+{
+"k": "catch",
+"id": "c30",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 136,
+"text": "except TimeoutError:"
+},
+"task": "main",
+"i": 91,
+"t": 119.52
+},
+{
+"k": "catch",
+"id": "c30",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 136,
+"text": "except TimeoutError:"
+},
+"task": "main",
+"i": 92,
+"t": 119.594
+},
+{
+"k": "raise",
+"id": "c30",
+"fn": "client.AiofetchClient._attempt",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"locals": [],
+"task": "main",
+"i": 93,
+"t": 119.792
+},
+{
+"k": "throw",
+"id": "c12",
+"fn": "client.AiofetchClient._with_retries",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 181,
+"text": "return await self._attempt(path, params)"
+},
+"task": "main",
+"i": 94,
+"t": 119.867
+},
+{
+"k": "catch",
+"id": "c12",
+"fn": "client.AiofetchClient._with_retries",
+"exc": {
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+},
+"at": {
+"file": "src/aiofetch/client.py",
+"line": 181,
+"text": "return await self._attempt(path, params)"
+},
+"task": "main",
+"i": 95,
+"t": 119.924
+},
+{
+"k": "call",
+"id": "c41",
+"fn": "retry.is_transient",
+"parent": "c12",
+"via": "tenacity",
+"args": [
+[
+"exc",
+{
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 179,
+"text": "async for attempt in policy:"
+},
+"def": {
+"file": "src/aiofetch/retry.py",
+"line": 21
+},
+"task": "main",
+"i": 96,
+"t": 120.32
+},
+{
+"k": "return",
+"id": "c41",
+"fn": "retry.is_transient",
+"value": {
+"t": "bool",
+"v": true
+},
+"locals": [],
+"task": "main",
+"i": 97,
+"t": 120.515
+},
+{
+"k": "call",
+"id": "c42",
+"fn": "retry.wait_with_retry_after.<wait>",
+"parent": "c12",
+"via": "tenacity",
+"args": [
+[
+"state",
+{
+"t": "RetryCallState",
+"lib": "tenacity",
+"v": "<RetryCallState 126261101391424: attempt #2; slept for 0.25; last result: faile\u2026"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 179,
+"text": "async for attempt in policy:"
+},
+"def": {
+"file": "src/aiofetch/retry.py",
+"line": 69
+},
+"task": "main",
+"i": 98,
+"t": 121.049
+},
+{
+"k": "return",
+"id": "c42",
+"fn": "retry.wait_with_retry_after.<wait>",
+"value": {
+"t": "float",
+"v": 0.768834
+},
+"locals": [
+[
+"exc",
+{
+"t": "TransientError",
+"obj": "o8",
+"name": "TransientError#2",
+"msg": "/items/7: 503 Service Unavailable",
+"fields": [
+[
+"url",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"reason",
+{
+"t": "str",
+"v": "503 Service Unavailable"
+}
+],
+[
+"retry_after",
+{
+"t": "None"
+}
+],
+[
+"transient",
+{
+"t": "bool",
+"v": true
+}
+]
+]
+}
+],
+[
+"fallback",
+{
+"t": "wait_random_exponential",
+"lib": "tenacity",
+"v": "<tenacity.wait.wait_random_exponential object at 0x72d57418dfd0>"
+}
+]
+],
+"task": "main",
+"i": 99,
+"t": 121.372
+},
+{
+"k": "call",
+"id": "c43",
+"fn": "retry.retrying.<before_sleep>",
+"parent": "c12",
+"via": "tenacity",
+"args": [
+[
+"state",
+{
+"t": "RetryCallState",
+"lib": "tenacity",
+"v": "<RetryCallState 126261101391424: attempt #2; slept for 1.02; last result: faile\u2026"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 179,
+"text": "async for attempt in policy:"
+},
+"def": {
+"file": "src/aiofetch/retry.py",
+"line": 93
+},
+"task": "main",
+"i": 100,
+"t": 121.952
+},
+{
+"k": "call",
+"id": "c44",
+"fn": "client.AiofetchClient._count_retry",
+"parent": "c43",
+"via": null,
+"args": [
+[
+"state",
+{
+"t": "RetryCallState",
+"lib": "tenacity",
+"v": "<RetryCallState 126261101391424: attempt #2; slept for 1.02; last result: faile\u2026"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/retry.py",
+"line": 95,
+"text": "on_retry(state)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 184
+},
+"self": "o1",
+"task": "main",
+"i": 101,
+"t": 122.301
+},
+{
+"k": "set",
+"obj": "o2",
+"field": "retries",
+"old": "1",
+"new": "2",
+"by": "c44",
+"task": "main",
+"i": 102,
+"t": 122.373
+},
+{
+"k": "return",
+"id": "c44",
+"fn": "client.AiofetchClient._count_retry",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "main",
+"i": 103,
+"t": 122.61
+},
+{
+"k": "log",
+"level": "WARNING",
+"msg": "Retrying <unknown> in 0.769 seconds as it raised TransientError: /items/7: 503 Service Unavailable.",
+"task": "main",
+"i": 104,
+"t": 122.824
+},
+{
+"k": "return",
+"id": "c43",
+"fn": "retry.retrying.<before_sleep>",
+"value": {
+"t": "None"
+},
+"locals": [
+[
+"log_warning",
+{
+"t": "function",
+"v": "before_sleep_log.<locals>.log_it"
+}
+],
+[
+"on_retry",
+{
+"t": "function",
+"v": "AiofetchClient._count_retry"
+}
+]
+],
+"task": "main",
+"i": 105,
+"t": 123.245
+},
+{
+"k": "call",
+"id": "c45",
+"fn": "client.AiofetchClient._attempt",
+"parent": "c12",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"params",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 181,
+"text": "return await self._attempt(path, params)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 131
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 106,
+"t": 123.908
+},
+{
+"k": "set",
+"obj": "o2",
+"field": "attempts",
+"old": "2",
+"new": "3",
+"by": "c45",
+"task": "main",
+"i": 107,
+"t": 124.078
+},
+{
+"k": "call",
+"id": "c46",
+"fn": "client.AiofetchClient._transport",
+"parent": "c45",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 112
+},
+"self": "o1",
+"task": "main",
+"i": 108,
+"t": 124.328
+},
+{
+"k": "return",
+"id": "c46",
+"fn": "client.AiofetchClient._transport",
+"value": {
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+]
+},
+"locals": [],
+"task": "main",
+"i": 109,
+"t": 124.651
+},
+{
+"k": "call",
+"id": "c47",
+"fn": "transport.get_json",
+"parent": "c45",
+"via": null,
+"args": [
+[
+"transport",
+{
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+]
+}
+],
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"params",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 135,
+"text": "return await get_json(self._transport(), path, params)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 88
+},
+"async": true,
+"task": "main",
+"i": 110,
+"t": 125.015
+},
+{
+"k": "call",
+"id": "c48",
+"fn": "transport.HttpxTransport.get",
+"parent": "c47",
+"via": null,
+"args": [
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+],
+[
+"params",
+{
+"t": "None"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 91,
+"text": "response = await transport.get(path, params)"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 75
+},
+"self": "o4",
+"async": true,
+"task": "main",
+"i": 111,
+"t": 125.332
+},
+{
+"k": "call",
+"id": "c49",
+"fn": "telemetry.correlate",
+"parent": "c48",
+"via": "httpx",
+"args": [
+[
+"request",
+{
+"t": "Request",
+"lib": "httpx",
+"v": "GET https://api.test/items/7"
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 77,
+"text": "response = await self.client.get(path, params=params)"
+},
+"def": {
+"file": "src/aiofetch/telemetry.py",
+"line": 11
+},
+"async": true,
+"task": "main",
+"i": 112,
+"t": 126.334
+},
+{
+"k": "return",
+"id": "c49",
+"fn": "telemetry.correlate",
+"value": {
+"t": "None"
+},
+"locals": [
+[
+"rid",
+{
+"t": "str",
+"v": "0eb19959-4ba4-4bb3-8cf6-466717a5f064"
+}
+]
+],
+"task": "main",
+"i": 113,
+"t": 127.205
+},
+{
+"k": "new",
+"id": "c50",
+"fn": "transport.Response",
+"parent": "c48",
+"via": null,
+"args": [
+[
+"status",
+{
+"t": "int",
+"v": 200
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b'{\"id\":7}'"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 2,
+"items": [
+[
+"content-length",
+{
+"t": "str",
+"v": "8"
+}
+],
+[
+"content-type",
+{
+"t": "str",
+"v": "application/json"
+}
+]
+]
+}
+]
+],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 82,
+"text": "return Response(response.status_code, response.content, dict(response.headers))"
+},
+"def": {
+"file": null,
+"line": 2
+},
+"self": "o9",
+"task": "main",
+"i": 114,
+"t": 128.767
+},
+{
+"k": "born",
+"id": "c50",
+"fn": "transport.Response",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "Response",
+"obj": "o9",
+"name": "Response#3",
+"fields": [
+[
+"status",
+{
+"t": "int",
+"v": 200
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b'{\"id\":7}'"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 2,
+"items": [
+[
+"content-length",
+{
+"t": "str",
+"v": "8"
+}
+],
+[
+"content-type",
+{
+"t": "str",
+"v": "application/json"
+}
+]
+]
+}
+]
+]
+},
+"task": "main",
+"i": 115,
+"t": 129.07
+},
+{
+"k": "return",
+"id": "c48",
+"fn": "transport.HttpxTransport.get",
+"value": {
+"t": "Response",
+"obj": "o9",
+"name": "Response#3",
+"fields": [
+[
+"status",
+{
+"t": "int",
+"v": 200
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b'{\"id\":7}'"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 2,
+"items": [
+[
+"content-length",
+{
+"t": "str",
+"v": "8"
+}
+],
+[
+"content-type",
+{
+"t": "str",
+"v": "application/json"
+}
+]
+]
+}
+]
+]
+},
+"locals": [
+[
+"response",
+{
+"t": "Response",
+"lib": "httpx",
+"v": "<Response [200 OK]>"
+}
+]
+],
+"task": "main",
+"i": 116,
+"t": 129.346
+},
+{
+"k": "call",
+"id": "c51",
+"fn": "transport.Response.json",
+"parent": "c47",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/transport.py",
+"line": 94,
+"text": "return response.json()"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 19
+},
+"self": "o9",
+"task": "main",
+"i": 117,
+"t": 129.716
+},
+{
+"k": "return",
+"id": "c51",
+"fn": "transport.Response.json",
+"value": {
+"t": "dict",
+"n": 1,
+"items": [
+[
+"id",
+{
+"t": "int",
+"v": 7
+}
+]
+]
+},
+"locals": [
+[
+"data",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"id",
+{
+"t": "int",
+"v": 7
+}
+]
+]
+}
+]
+],
+"task": "main",
+"i": 118,
+"t": 129.98
+},
+{
+"k": "return",
+"id": "c47",
+"fn": "transport.get_json",
+"value": {
+"t": "dict",
+"n": 1,
+"items": [
+[
+"id",
+{
+"t": "int",
+"v": 7
+}
+]
+]
+},
+"locals": [
+[
+"response",
+{
+"t": "Response",
+"obj": "o9",
+"name": "Response#3",
+"fields": [
+[
+"status",
+{
+"t": "int",
+"v": 200
+}
+],
+[
+"body",
+{
+"t": "bytes",
+"lib": "builtins",
+"v": "b'{\"id\":7}'"
+}
+],
+[
+"headers",
+{
+"t": "dict",
+"n": 2
+}
+]
+]
+}
+]
+],
+"task": "main",
+"i": 119,
+"t": 130.198
+},
+{
+"k": "return",
+"id": "c45",
+"fn": "client.AiofetchClient._attempt",
+"value": {
+"t": "dict",
+"n": 1,
+"items": [
+[
+"id",
+{
+"t": "int",
+"v": 7
+}
+]
+]
+},
+"locals": [],
+"task": "main",
+"i": 120,
+"t": 130.419
+},
+{
+"k": "return",
+"id": "c12",
+"fn": "client.AiofetchClient._with_retries",
+"value": {
+"t": "dict",
+"n": 1,
+"items": [
+[
+"id",
+{
+"t": "int",
+"v": 7
+}
+]
+]
+},
+"locals": [
+[
+"policy",
+{
+"t": "AsyncRetrying",
+"lib": "tenacity",
+"v": "<AsyncRetrying object at 0x72d57418eba0 (stop=<tenacity.stop.stop_after_attempt\u2026"
+}
+],
+[
+"attempt",
+{
+"t": "AttemptManager",
+"lib": "tenacity",
+"v": "<tenacity.AttemptManager object at 0x72d5741ac7d0>"
+}
+]
+],
+"task": "main",
+"i": 121,
+"t": 130.926
+},
+{
+"k": "return",
+"id": "c11",
+"fn": "client.AiofetchClient.get_json.<retried_call>",
+"value": {
+"t": "dict",
+"n": 1,
+"items": [
+[
+"id",
+{
+"t": "int",
+"v": 7
+}
+]
+]
+},
+"locals": [
+[
+"params",
+{
+"t": "None"
+}
+],
+[
+"path",
+{
+"t": "str",
+"v": "/items/7"
+}
+]
+],
+"task": "main",
+"i": 122,
+"t": 131.158
+},
+{
+"k": "call",
+"id": "c52",
+"fn": "breaker.CircuitBreaker._succeeded",
+"parent": "c10",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/breaker.py",
+"line": 46,
+"text": "self._succeeded()"
+},
+"def": {
+"file": "src/aiofetch/breaker.py",
+"line": 54
+},
+"self": "o3",
+"task": "main",
+"i": 123,
+"t": 131.444
+},
+{
+"k": "return",
+"id": "c52",
+"fn": "breaker.CircuitBreaker._succeeded",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "main",
+"i": 124,
+"t": 131.648
+},
+{
+"k": "return",
+"id": "c10",
+"fn": "breaker.CircuitBreaker.call",
+"value": {
+"t": "dict",
+"n": 1,
+"items": [
+[
+"id",
+{
+"t": "int",
+"v": 7
+}
+]
+]
+},
+"locals": [
+[
+"result",
+{
+"t": "dict",
+"n": 1,
+"items": [
+[
+"id",
+{
+"t": "int",
+"v": 7
+}
+]
+]
+}
+]
+],
+"task": "main",
+"i": 125,
+"t": 131.87
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "sem",
+"old": "19 permits free",
+"new": "20 permits free",
+"by": "c9",
+"task": "main",
+"i": 126,
+"t": 132.02
+},
+{
+"k": "return",
+"id": "c9",
+"fn": "client.AiofetchClient.get_json",
+"value": {
+"t": "dict",
+"n": 1,
+"items": [
+[
+"id",
+{
+"t": "int",
+"v": 7
+}
+]
+]
+},
+"locals": [
+[
+"token",
+{
+"t": "Token",
+"lib": "_contextvars",
+"v": "<Token used var=<ContextVar name='aiofetch_request_id' default=None at 0x72d57c\u2026"
+}
+],
+[
+"retried_call",
+{
+"t": "function",
+"v": "AiofetchClient.get_json.<locals>.retried_call"
+}
+]
+],
+"task": "main",
+"i": 127,
+"t": 133.006
+},
+{
+"k": "set",
+"obj": "o2",
+"field": "seconds",
+"old": "[]",
+"new": "[0.03934165999999095]",
+"by": "c8",
+"task": "main",
+"i": 128,
+"t": 133.069
+},
+{
+"k": "return",
+"id": "c8",
+"fn": "client.timed.<wrapper>",
+"value": {
+"t": "dict",
+"n": 1,
+"items": [
+[
+"id",
+{
+"t": "int",
+"v": 7
+}
+]
+]
+},
+"locals": [
+[
+"start",
+{
+"t": "float",
+"v": 8748.118119
+}
+],
+[
+"fn",
+{
+"t": "function",
+"v": "AiofetchClient.get_json"
+}
+]
+],
+"task": "main",
+"i": 129,
+"t": 133.245
+},
+{
+"k": "call",
+"id": "c53",
+"fn": "client.AiofetchClient.__aexit__",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"exc",
+{
+"t": "tuple",
+"n": 3,
+"items": [
+{
+"t": "None"
+},
+{
+"t": "None"
+},
+{
+"t": "None"
+}
+]
+}
+]
+],
+"site": {
+"file": "tests/unit/test_w06_part2_mocks.py",
+"line": 17,
+"text": "async with AiofetchClient(URL, sleep=sleep) as client:"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 128
+},
+"self": "o1",
+"async": true,
+"task": "main",
+"i": 130,
+"t": 133.62
+},
+{
+"k": "call",
+"id": "c54",
+"fn": "client.AiofetchClient._transport",
+"parent": "c53",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 129,
+"text": "await self._transport().aclose()"
+},
+"def": {
+"file": "src/aiofetch/client.py",
+"line": 112
+},
+"self": "o1",
+"task": "main",
+"i": 131,
+"t": 133.874
+},
+{
+"k": "return",
+"id": "c54",
+"fn": "client.AiofetchClient._transport",
+"value": {
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+]
+},
+"locals": [],
+"task": "main",
+"i": 132,
+"t": 134.079
+},
+{
+"k": "call",
+"id": "c55",
+"fn": "transport.HttpxTransport.aclose",
+"parent": "c53",
+"via": null,
+"args": [],
+"site": {
+"file": "src/aiofetch/client.py",
+"line": 129,
+"text": "await self._transport().aclose()"
+},
+"def": {
+"file": "src/aiofetch/transport.py",
+"line": 84
+},
+"self": "o4",
+"async": true,
+"task": "main",
+"i": 133,
+"t": 134.319
+},
+{
+"k": "return",
+"id": "c55",
+"fn": "transport.HttpxTransport.aclose",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "main",
+"i": 134,
+"t": 134.966
+},
+{
+"k": "return",
+"id": "c53",
+"fn": "client.AiofetchClient.__aexit__",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "main",
+"i": 135,
+"t": 135.139
+},
+{
+"k": "return",
+"id": "c1",
+"fn": "test_w06_part2_mocks.test_a_503_then_a_200_is_retried_through_the_real_httpx_client",
+"value": {
+"t": "None"
+},
+"locals": [
+[
+"sleep",
+{
+"t": "AsyncMock",
+"lib": "unittest",
+"v": "<AsyncMock id='126261101381008'>"
+}
+],
+[
+"route",
+{
+"t": "Route",
+"lib": "respx",
+"v": "<Route <Scheme eq 'https'> AND <Host eq 'api.test'> AND <Path eq '/items/7'> AN\u2026"
+}
+],
+[
+"client",
+{
+"t": "AiofetchClient",
+"obj": "o1",
+"name": "AiofetchClient#1",
+"fields": [
+[
+"base_url",
+{
+"t": "str",
+"v": "https://api.test"
+}
+],
+[
+"max_concurrency",
+{
+"t": "int",
+"v": 20
+}
+],
+[
+"attempts",
+{
+"t": "int",
+"v": 4
+}
+],
+[
+"timeout",
+{
+"t": "float",
+"v": 10.0
+}
+],
+[
+"backoff_base",
+{
+"t": "float",
+"v": 0.5
+}
+],
+[
+"backoff_cap",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"transport",
+{
+"t": "HttpxTransport",
+"obj": "o4",
+"name": "HttpxTransport#1",
+"fields": [
+[
+"client",
+{
+"t": "AsyncClient",
+"lib": "httpx",
+"v": "AsyncClient(base_url='https://api.test')"
+}
+]
+]
+}
+],
+[
+"headers",
+{
+"t": "None"
+}
+],
+[
+"logger",
+{
+"t": "None"
+}
+],
+[
+"stats",
+{
+"t": "Stats",
+"obj": "o2",
+"name": "Stats#1",
+"fields": [
+[
+"attempts",
+{
+"t": "int",
+"v": 3
+}
+],
+[
+"retries",
+{
+"t": "int",
+"v": 2
+}
+],
+[
+"breaker_state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"seconds",
+{
+"t": "list",
+"n": 1,
+"items": [
+{
+"t": "float",
+"v": 0.039342
+}
+]
+}
+]
+]
+}
+],
+[
+"limiter",
+{
+"t": "None"
+}
+],
+[
+"breaker",
+{
+"t": "CircuitBreaker",
+"obj": "o3",
+"name": "CircuitBreaker#1",
+"fields": [
+[
+"failure_threshold",
+{
+"t": "int",
+"v": 5
+}
+],
+[
+"reset_timeout",
+{
+"t": "float",
+"v": 30.0
+}
+],
+[
+"state",
+{
+"t": "str",
+"v": "CLOSED"
+}
+],
+[
+"failures",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"opened_at",
+{
+"t": "float",
+"v": 0.0
+}
+],
+[
+"short_circuits",
+{
+"t": "int",
+"v": 0
+}
+]
+]
+}
+],
+[
+"sem",
+{
+"t": "BoundedSemaphore",
+"lib": "asyncio",
+"v": "20 permits free"
+}
+]
+]
+}
+]
+],
+"task": "main",
+"i": 136,
+"t": 135.655
+}
+],
+"objects": {
+"o1": {
+"cls": "client.AiofetchClient",
+"name": "AiofetchClient#1",
+"born": "c1"
+},
+"o2": {
+"cls": "client.Stats",
+"name": "Stats#1",
+"born": "c2"
+},
+"o3": {
+"cls": "breaker.CircuitBreaker",
+"name": "CircuitBreaker#1",
+"born": "c2"
+},
+"o4": {
+"cls": "transport.HttpxTransport",
+"name": "HttpxTransport#1",
+"born": "c5"
+},
+"o5": {
+"cls": "transport.Response",
+"name": "Response#1",
+"born": "c18"
+},
+"o6": {
+"cls": "errors.TransientError",
+"name": "TransientError#1",
+"born": "c21"
+},
+"o7": {
+"cls": "transport.Response",
+"name": "Response#2",
+"born": "c33"
+},
+"o8": {
+"cls": "errors.TransientError",
+"name": "TransientError#2",
+"born": "c36"
+},
+"o9": {
+"cls": "transport.Response",
+"name": "Response#3",
+"born": "c48"
+}
+},
+"tasks": [
+"main"
+]
+}

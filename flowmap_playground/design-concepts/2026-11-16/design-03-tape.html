@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en" data-design="tape">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Flowmap Playground · Tape</title>
+<meta name="description" content="Design 03, Tape: your run written onto a moving tape, one lane per component of aiofetch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&family=Figtree:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* --u is the size step: 1px at 1440x900, growing with the screen up to 2px, so n*--u is clamp(n, min(n/14.4vw, n/9vh), 2n). */
+:root { --u: clamp(1px, min(calc(100vw / 1440), calc(100vh / 900)), 2px); --ease: cubic-bezier(.2, .8, .2, 1); --ease-io: cubic-bezier(.65, 0, .35, 1); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: calc(16 * var(--u)); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: calc(2 * var(--u)) solid var(--accent); outline-offset: calc(2 * var(--u)); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mono { font-family: var(--font-mono); }
+[data-empty] { display: none; }
+/* the play button shows a pause glyph while the run plays */
+[data-fm="play"] .i-play, [data-fm="play"][aria-pressed="true"] .i-pause { display: block; }
+[data-fm="play"] .i-pause, [data-fm="play"][aria-pressed="true"] .i-play { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+:root {
+  --bg: #f7f9f8; --surface: #ebf0ee; --ink: #06525c; --muted: #3f7078; --accent: #06525c; --accent-ink: #f7f9f8;
+  --ok: #06525c; --err: #b3321f; --line: rgb(6 82 92 / .15); --line-2: rgb(6 82 92 / .34);
+  --font-text: "Figtree", system-ui, sans-serif; --font-display: "Bricolage Grotesque", system-ui, sans-serif; --font-mono: "DM Mono", ui-monospace, monospace;
+  --r: calc(8 * var(--u)); --pad: calc(28 * var(--u)); --lab: calc(214 * var(--u));
+}
+.app { display: grid; height: 100dvh; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+
+.top { display: flex; align-items: center; gap: calc(28 * var(--u)); padding: calc(10 * var(--u)) var(--pad); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: calc(12 * var(--u)); white-space: nowrap; }
+.brand strong { font-family: var(--font-display); font-weight: 600; font-size: calc(19 * var(--u)); letter-spacing: -.03em; }
+.brand span, .partline { color: var(--muted); font-size: calc(14 * var(--u)); }
+.parts { display: flex; align-items: center; gap: calc(12 * var(--u)); flex: 1; min-width: 0; }
+.partline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg { display: inline-flex; gap: calc(2 * var(--u)); }
+.seg button { min-width: calc(38 * var(--u)); height: calc(32 * var(--u)); padding: 0 calc(8 * var(--u)); border-radius: var(--r); font-size: calc(14 * var(--u)); font-weight: 500; color: var(--muted); position: relative; transition: color .14s var(--ease), background-color .14s var(--ease); }
+.seg button:hover { background: var(--surface); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--accent-ink); }
+
+/* the input is the page's headline; what came out sits beside it */
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: calc(48 * var(--u)); padding: calc(18 * var(--u)) var(--pad) calc(16 * var(--u)); border-bottom: 1px solid var(--line); align-items: end; }
+.ask { display: grid; gap: calc(6 * var(--u)); }
+.ask-top { display: flex; align-items: center; flex-wrap: wrap; gap: calc(6 * var(--u)) calc(20 * var(--u)); }
+.ask label, .got > span { color: var(--muted); font-family: var(--font-mono); font-size: calc(14 * var(--u)); }
+.ask-row { display: flex; align-items: center; gap: calc(16 * var(--u)); border-bottom: 2px solid var(--ink); padding-bottom: calc(6 * var(--u)); transition: box-shadow .14s var(--ease); }
+.ask-row:focus-within { box-shadow: 0 3px 0 rgb(6 82 92 / .25); }
+.ask input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-family: var(--font-mono); font-size: calc(34 * var(--u)); letter-spacing: -.02em; height: calc(48 * var(--u)); color: var(--ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: calc(10 * var(--u)); height: calc(44 * var(--u)); padding: 0 calc(20 * var(--u)); border-radius: var(--r); font-weight: 500; white-space: nowrap; flex: none; transition: transform .14s var(--ease), background-color .14s var(--ease), border-color .14s var(--ease); }
+.btn--primary { background: var(--ink); color: var(--accent-ink); }
+.btn--secondary { border: 1px solid var(--line-2); }
+.btn--icon { width: calc(44 * var(--u)); padding: 0; } .btn svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); transition: transform .14s var(--ease); }
+@media (hover: hover) { .btn:hover { transform: translateY(-1px); } .btn--primary:hover { background: color-mix(in oklab, var(--ink) 86%, #000); } .btn--primary:hover svg { transform: translateX(3px); } .btn--secondary:hover { border-color: var(--ink); background: var(--surface); } }
+.btn:active { transform: translateY(1px) scale(.985); transition-duration: .09s; }
+.tries { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)); color: var(--muted); font-size: calc(14 * var(--u)); min-height: calc(30 * var(--u)); }
+.tries button { font-family: var(--font-mono); font-size: calc(13 * var(--u)); height: calc(28 * var(--u)); padding: 0 calc(10 * var(--u)); border: 1px solid var(--line-2); border-radius: var(--r); color: var(--ink); transition: background-color .14s var(--ease); }
+.tries button:hover { background: var(--surface); } .tries button[aria-pressed="true"] { background: var(--surface); border-color: var(--ink); }
+.note { color: var(--err); font-size: calc(13 * var(--u)); }
+.got { display: grid; gap: calc(4 * var(--u)); opacity: .4; transition: opacity .3s var(--ease); }
+html[data-kind="end"] .got { opacity: 1; }
+.got strong { font-family: var(--font-display); font-weight: 500; font-size: calc(34 * var(--u)); line-height: 1.1; letter-spacing: -.03em; }
+.got b { font-family: var(--font-mono); font-weight: 400; font-size: calc(14 * var(--u)); line-height: 1.5; overflow-wrap: anywhere; }
+
+/* the tape: lane names stay put, the recording slides under the playhead */
+.tape { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); min-height: 0; --ruler: calc(28 * var(--u)); }
+.labs { display: grid; grid-template-rows: var(--ruler) repeat(12, minmax(0, 1fr)); border-right: 1px solid var(--line-2); min-height: 0; }
+.labs > span:first-child { border-bottom: 1px solid var(--line-2); padding: 0 var(--pad); display: flex; align-items: center; color: var(--muted); font-size: calc(13 * var(--u)); }
+.lane { display: flex; flex-direction: column; justify-content: center; padding: 0 calc(12 * var(--u)) 0 var(--pad); border-bottom: 1px solid var(--line); min-height: 0; line-height: 1.2; text-align: left; transition: background-color .2s var(--ease), opacity .3s var(--ease); }
+.lane b { font-weight: 600; font-size: calc(14 * var(--u)); white-space: nowrap; }
+.lane em { font-style: normal; font-family: var(--font-mono); font-size: calc(13 * var(--u)); color: var(--muted); white-space: nowrap; }
+.lane.is-on { background: var(--surface); } .lane.is-ghost { opacity: .45; }
+.view { position: relative; overflow: hidden; min-height: 0; cursor: grab; touch-action: pan-y; user-select: none; }
+.view.is-drag { cursor: grabbing; }
+.inner { position: absolute; top: 0; bottom: 0; left: 0; display: grid; grid-template-rows: var(--ruler) minmax(0, 1fr); will-change: transform; }
+.ruler { position: relative; border-bottom: 1px solid var(--line-2); }
+.ruler span { position: absolute; left: calc(var(--t) * var(--px)); top: 0; bottom: 0; display: flex; align-items: center; gap: calc(8 * var(--u)); padding-left: calc(6 * var(--u)); border-left: 1px solid var(--line-2); font-family: var(--font-mono); font-size: calc(13 * var(--u)); color: var(--muted); white-space: nowrap; }
+.ruler b { font-family: var(--font-text); font-weight: 600; color: var(--ink); }
+.rows { position: relative; display: grid; grid-template-rows: repeat(12, minmax(0, 1fr)); }
+.rows > div { position: relative; border-bottom: 1px solid var(--line); }
+.blk { position: absolute; left: calc(var(--t) * var(--px)); width: calc(var(--d) * var(--px) - 6 * var(--u)); top: 3px; bottom: 3px; display: flex; flex-direction: column; justify-content: center; padding: 0 calc(8 * var(--u)); border: 1px solid var(--ink); border-radius: calc(5 * var(--u)); background: var(--bg);
+  font-family: var(--font-mono); font-size: calc(13 * var(--u)); line-height: 1.22; white-space: nowrap; text-align: left; opacity: 0; clip-path: inset(0 100% 0 0); transition: clip-path .32s var(--ease), opacity .2s var(--ease), box-shadow .2s var(--ease); }
+.blk b { font-weight: 500; } .blk span { color: var(--muted); }
+.blk.is-in { opacity: 1; clip-path: inset(0 0 0 0); }
+.blk[data-k="ok"], .blk[data-k="end"] { background: var(--ink); color: var(--accent-ink); } .blk[data-k="ok"] span, .blk[data-k="end"] span { color: #c4dcd9; }
+.blk[data-k="err"] { border-color: var(--err); color: var(--err); background: #fbe9e4; } .blk[data-k="err"] span { color: var(--err); }
+.blk[data-k="wait"] { border: 1px dashed var(--err); color: var(--err); background: repeating-linear-gradient(135deg, #fbe9e4 0 6px, var(--bg) 6px 12px); } .blk[data-k="wait"] span { color: var(--err); }
+.blk.is-now { box-shadow: 0 0 0 3px rgb(6 82 92 / .22); }
+.lnk { position: absolute; left: calc(var(--t) * var(--px)); width: 2px; margin-left: -1px; top: calc((var(--a) + .5) / 12 * 100%); height: calc(var(--n) / 12 * 100%); background: var(--c, var(--ink)); transform: scaleY(0); transform-origin: var(--o, top); transition: transform .26s var(--ease); pointer-events: none; }
+.lnk.is-in { transform: scaleY(1); }
+.head { position: absolute; top: 0; bottom: 0; left: var(--head); width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+.head::before { content: ""; position: absolute; top: 0; left: 50%; border: calc(7 * var(--u)) solid transparent; border-top-color: var(--ink); transform: translateX(-50%); }
+
+/* bottom: controls, the whole run at a glance, and the hand-off */
+.foot { display: grid; grid-template-columns: auto minmax(0, 1fr) calc(440 * var(--u)); gap: calc(28 * var(--u)); align-items: center; padding: calc(14 * var(--u)) var(--pad); border-top: 1px solid var(--line-2); }
+.ctl { display: flex; align-items: center; gap: calc(8 * var(--u)); }
+.count { font-family: var(--font-mono); font-size: calc(14 * var(--u)); color: var(--muted); min-width: calc(62 * var(--u)); text-align: right; }
+.over { display: grid; gap: calc(8 * var(--u)); min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); min-height: calc(28 * var(--u)); }
+.chips span { font-family: var(--font-mono); font-size: calc(13 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); border: 1px solid var(--line-2); border-radius: var(--r); opacity: .35; transition: opacity .25s var(--ease), background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease); }
+.chips span[data-s="err"] { opacity: 1; color: var(--err); border-color: var(--err); background: #fbe9e4; }
+.chips span[data-s="ok"] { opacity: 1; background: var(--ink); color: var(--accent-ink); border-color: var(--ink); }
+.chips span[data-s="now"] { opacity: 1; border-color: var(--ink); }
+#mini { display: block; width: 100%; height: calc(46 * var(--u)); background: var(--surface); border-radius: var(--r); cursor: pointer; touch-action: none; }
+#mini rect.s { fill: var(--line-2); } #mini rect.s.is-in { fill: var(--ink); } #mini rect.s.is-in[data-k="err"], #mini rect.s.is-in[data-k="wait"] { fill: var(--err); }
+#mini rect.w { fill: rgb(6 82 92 / .12); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.hand { margin: 0; display: grid; gap: calc(3 * var(--u)); font-size: calc(14 * var(--u)); }
+.hand > div { display: grid; grid-template-columns: calc(44 * var(--u)) minmax(0, 1fr); gap: calc(8 * var(--u)); }
+.hand dt { color: var(--muted); font-size: calc(13 * var(--u)); }
+.hand dd { margin: 0; font-family: var(--font-mono); font-size: calc(13 * var(--u)); line-height: 1.45; overflow-wrap: anywhere; }
+.hand .fn dd { font-family: var(--font-display); font-weight: 600; font-size: calc(20 * var(--u)); letter-spacing: -.02em; line-height: 1.2; }
+.hand .fn small { font-family: var(--font-text); font-weight: 400; font-size: calc(13 * var(--u)); color: var(--muted); letter-spacing: 0; margin-left: calc(8 * var(--u)); }
+html[data-kind="err"] .out, html[data-kind="wait"] .out { color: var(--err); }
+
+@media (max-height: 800px) and (min-width: 761px) { .top { padding-block: calc(6 * var(--u)); } .ask input { font-size: calc(26 * var(--u)); height: calc(36 * var(--u)); } .got strong { font-size: calc(26 * var(--u)); } .hero { padding-block: calc(8 * var(--u)); } .foot { padding-block: calc(6 * var(--u)); } #mini { height: calc(32 * var(--u)); } .hand .fn dd { font-size: calc(17 * var(--u)); } }
+@media (max-width: 1100px) and (min-width: 761px) { .foot { grid-template-columns: auto minmax(0, 1fr) calc(330 * var(--u)); gap: calc(16 * var(--u)); } .partline { display: none; } }
+@media (max-width: 760px) {
+  :root { --lab: 112px; --pad: 16px; }
+  .app { display: flex; flex-direction: column; height: auto; }
+  .top { flex-wrap: wrap; gap: 10px; justify-content: space-between; } .partline { display: none; } .parts { order: 3; flex-basis: 100%; } .seg { width: 100%; } .seg button { flex: 1; min-width: 0; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 16px; } .ask input { font-size: 22px; height: 40px; } .ask-row { flex-wrap: wrap; border-bottom: 0; } .ask-row input { flex-basis: 100%; border-bottom: 2px solid var(--ink); } .ask-row .btn { width: 100%; }
+  .got strong { font-size: 26px; }
+  .tape { height: 600px; flex: none; } .lane { padding: 0 6px 0 16px; } .lane b { font-size: 13px; white-space: normal; } .lane em { display: none; }
+  .foot { grid-template-columns: minmax(0, 1fr); gap: 12px; } .ctl { position: sticky; bottom: 0; } .hand { order: -1; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><strong>Flowmap Playground</strong><span>W4 · aiofetch</span></div>
+    <nav class="parts" aria-label="Part"><div class="seg" data-fm="parts"></div>
+      <span class="partline"><span data-bind="part"></span> · <span data-bind="partTitle"></span> · <span class="mono" data-bind="commit"></span> · <span data-bind="pieces"></span></span></nav>
+    <button class="btn btn--secondary" data-fm="speed" aria-label="Speed">1×</button>
+  </header>
+
+  <section class="hero">
+    <div class="ask">
+      <div class="ask-top"><label for="in3">python -m aiofetch</label>
+        <div class="tries"><span>Try</span><span data-fm="try" style="display:contents"></span><span class="note" data-fm="note" role="status"></span></div></div>
+      <div class="ask-row"><input id="in3" type="text" data-fm="input" spellcheck="false" autocomplete="off">
+        <button class="btn btn--primary" data-fm="run">Run input<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+    </div>
+    <div class="got"><span>END · <span data-bind="events"></span> · <span data-bind="seconds"></span></span><strong data-bind="exit"></strong><b data-bind="printed"></b></div>
+  </section>
+
+  <main class="tape">
+    <div class="labs" id="labs"><span>Drag the tape to scrub</span></div>
+    <div class="view" id="view"><div class="inner" id="inner"><div class="ruler" id="ruler"></div><div class="rows" id="rows"></div></div><div class="head"></div></div>
+  </main>
+
+  <footer class="foot">
+    <div class="ctl">
+      <button class="btn btn--secondary btn--icon" data-fm="prev" aria-label="Step back"><svg viewBox="0 0 16 16"><path d="M11 2.5v11L3.5 8z" fill="currentColor"/></svg></button>
+      <button class="btn btn--secondary btn--icon" data-fm="play"><svg class="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor"/></svg></button>
+      <button class="btn btn--secondary btn--icon" data-fm="next" aria-label="Step forward"><svg viewBox="0 0 16 16"><path d="M5 2.5v11L12.5 8z" fill="currentColor"/></svg></button>
+      <span class="count" data-bind="count"></span>
+    </div>
+    <div class="over"><div class="chips" id="chips"></div><svg id="mini" preserveAspectRatio="none" role="img" aria-label="The whole run; click to jump"></svg></div>
+    <dl class="hand">
+      <div class="fn"><dt>Runs</dt><dd><span data-bind="fn"></span><small data-bind="where"></small></dd></div>
+      <div><dt>From</dt><dd data-bind="site"></dd></div>
+      <div><dt>In</dt><dd data-bind="in"></dd></div>
+      <div><dt>Out</dt><dd class="out" data-bind="out"></dd></div>
+    </dl>
+  </footer>
+</div>
+
+<script>
+/* Real content from flowmap_playground/build/proj_W4.json: Week 4, aiofetch, Part 5 (d4b35cf). */
+const P1 = "'/items/1'";
+const BODY = '{"id": "1", "name": "item 1"}';
+
+const PROJECT = { week: 'W4', repo: 'aiofetch', entry: 'python -m aiofetch' };
+
+const PARTS = [
+  { id: 'W3', title: 'where Week 3 ended', commit: '61f3ccc', pieces: 49, has: ['fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'fake'] },
+  { id: '1', title: 'Strict types, zero errors', commit: 'e677f35', pieces: 50, has: ['fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'fake'] },
+  { id: '2', title: 'A seam for the transport', commit: 'fb3240d', pieces: 67, has: ['fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+  { id: '3', title: 'Models at the edge', commit: 'a95665b', pieces: 81, has: ['models', 'fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+  { id: '4', title: 'Results on disk, vectors loaded safely', commit: '8cd9ce0', pieces: 89, has: ['models', 'storage', 'fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+  { id: '5', title: 'Settings, a masked key and a clean start', commit: 'd4b35cf', pieces: 93, has: ['main', 'settings', 'models', 'storage', 'fan', 'limiter', 'breaker', 'retry', 'timeout', 'transport', 'seam', 'fake'] },
+];
+
+/* The map's components, in the order this run meets them. */
+const COLS = [
+  { id: 'start', name: 'START', q: 'your code calls in', file: '' },
+  { id: 'main', name: 'main', q: '', file: '__main__.py' },
+  { id: 'settings', name: 'settings', q: '', file: 'settings.py' },
+  { id: 'fan', name: 'fan-out', q: 'how many at once?', file: 'client.py' },
+  { id: 'limiter', name: 'rate limiter', q: 'may I spend budget?', file: 'limiter.py' },
+  { id: 'breaker', name: 'circuit breaker', q: 'is the provider up?', file: 'breaker.py' },
+  { id: 'retry', name: 'retry + jitter', q: 'was that a blip?', file: 'retry.py' },
+  { id: 'timeout', name: 'timeout', q: 'how long per try?', file: 'client.py' },
+  { id: 'transport', name: 'transport', q: 'does the I/O, types the errors', file: 'transport.py' },
+  { id: 'seam', name: 'seam', q: 'which transport?', file: 'transport.py' },
+  { id: 'fake', name: 'fake API', q: 'fake v2, for tests only', file: 'flaky.py' },
+  { id: 'end', name: 'END', q: 'items + report', file: '' },
+];
+
+/* One recorded try: _attempt down to the fake API, and the error path back when it fails. */
+function tryBlock(n, status, wait, shown) {
+  const bad = status !== 200;
+  const s = [
+    { c: 'timeout', fn: '_attempt', own: 'AiofetchClient', file: 'client.py', line: 129, d: 9, desc: 'One timed try', in: `path = ${P1}`, from: '_with_retries', site: 'return await self._attempt(path, params)', at: 'client.py:175', st: { tries: n } },
+    { c: 'transport', fn: 'get_json', own: 'transport', file: 'transport.py', line: 86, d: 10, desc: 'One GET: JSON or error', in: `transport = HttpxTransport#1, path = ${P1}`, ish: `path = ${P1}`, from: '_attempt', site: 'return await get_json(self._transport(), path, params)', at: 'client.py:133' },
+    { c: 'seam', fn: 'get', own: 'HttpxTransport', file: 'transport.py', line: 73, d: 11, desc: 'One real GET request', in: `path = ${P1}`, from: 'get_json', site: 'response = await transport.get(path, params)', at: 'transport.py:89' },
+    { c: 'fake', fn: 'get', own: 'FlakyAPI', file: 'flaky.py', line: 117, d: 13, desc: 'Answers one GET request', in: 'GET http://api.test/items/1', out: bad ? `Response(503, b'{"error": "busy"}')` : `Response(200, b'${BODY}')`, sh: `Response#${n * 2 - 1} · ${status}`, k: bad ? 'err' : 'ok', code: status, from: 'HttpxTransport.get', site: 'response = await self.client.get(path, params=params)', at: 'transport.py:75', st: { sent: n } },
+  ];
+  if (bad) s.push(
+    { c: 'transport', fn: 'error_for', own: 'transport', file: 'transport.py', line: 61, d: 11, desc: 'Bad response into error', in: `url = ${P1}, response = Response#${n * 2}`, ish: `response = Response#${n * 2}`, out: "TransientError('/items/1: 503 Service Unavailable')", sh: `TransientError#${n}`, k: 'err', from: 'get_json', site: 'raise error_for(path, response)', at: 'transport.py:91' },
+    { c: 'retry', fn: 'is_transient', own: 'retry', file: 'retry.py', line: 21, d: 9, desc: 'Should this error retry?', in: `exc = TransientError#${n}`, out: 'True', from: '_with_retries', site: 'async for attempt in policy:', at: 'client.py:173' },
+    { c: 'retry', fn: 'wait', own: 'wait_with_retry_after', file: 'retry.py', line: 69, d: 9, desc: 'Server hint, else jitter', in: 'state = RetryCallState', out: String(wait), k: 'wait', wait, from: '_with_retries', site: 'async for attempt in policy:', at: 'client.py:173', st: { retries: n }, log: `Retrying in ${shown} seconds as it raised TransientError: /items/1: 503 Service Unavailable.` },
+  );
+  else s.push(
+    { c: 'transport', fn: 'json', own: 'Response', file: 'transport.py', line: 18, d: 11, desc: 'Body bytes into data', in: `self = Response#${n * 2}`, out: BODY, sh: '{id, name}', k: 'ok', from: 'get_json', site: 'return response.json()', at: 'transport.py:92' },
+  );
+  return s.map(x => ({ ...x, try: n }));
+}
+
+/* A whole run of `python -m aiofetch <input>`: setup, the tries the fake's script gives, and the way out. */
+function buildRun(input, statuses, waits, seconds, events) {
+  const row = `{"url": "/items/1", "seconds": ${seconds}, "value": ${BODY}}`;
+  const script = statuses.length > 1 ? `{'/items/1': [${statuses.join(', ')}]}` : '{}';
+  const steps = [
+    { c: 'start', fn: 'you run', own: '', file: '', d: 0, k: 'start', desc: 'your input', in: `python -m aiofetch ${input}`, ish: input, out: `FlakyAPI(script=${script})`, sh: 'FlakyAPI#1', from: '', site: '', at: '' },
+    { c: 'main', fn: 'main', own: '__main__', file: '__main__.py', line: 11, d: 1, desc: '', in: "paths = ['/items/1']", from: 'you', site: `python -m aiofetch ${input.split('=')[0]}`, at: 'your input' },
+    { c: 'settings', fn: 'get_settings', own: 'settings', file: 'settings.py', line: 21, d: 2, desc: '', in: '()', out: "Settings(base_url='http://api.test/', api_key='**********', attempts=4, timeout=10.0)", sh: 'Settings#1', k: 'ok', from: 'main', site: 'settings = get_settings()', at: '__main__.py:13' },
+    { c: 'fan', fn: 'from_settings', own: 'AiofetchClient', file: 'client.py', line: 90, d: 2, desc: '', in: 'settings = Settings#1', out: 'AiofetchClient#1', k: 'ok', from: 'main', site: 'async with AiofetchClient.from_settings(settings) as client:', at: '__main__.py:18', st: { breaker: 'CLOSED', fails: 0, sem: 20 } },
+    { c: 'fan', fn: 'fetch_many', own: 'AiofetchClient', file: 'client.py', line: 181, d: 2, desc: 'Fetches many paths at once', in: "paths = ['/items/1']", from: 'main', site: 'results = await client.fetch_many(paths)', at: '__main__.py:19' },
+    { c: 'fan', fn: '_one', own: 'AiofetchClient', file: 'client.py', line: 191, d: 3, desc: 'One fetch, wrapped in Result', in: `path = ${P1}`, from: 'fetch_many', site: 'tasks.append(tg.create_task(self._one(path)))', at: 'client.py:185' },
+    { c: 'fan', fn: 'get_json', own: 'AiofetchClient', file: 'client.py', line: 138, d: 5, desc: 'Permit, limit, breaker, retries', in: `path = ${P1}, tokens = 1`, ish: `path = ${P1}`, from: '_one', site: 'value = await self.get_json(path)', at: 'client.py:194', st: { sem: 19 } },
+    { c: 'breaker', fn: 'call', own: 'CircuitBreaker', file: 'breaker.py', line: 27, d: 6, desc: 'Runs fn unless circuit open', in: `fn = retried_call, url = ${P1}`, ish: `url = ${P1}`, from: 'get_json', site: 'return await self.breaker.call(retried_call, path)', at: 'client.py:149' },
+    { c: 'retry', fn: '_with_retries', own: 'AiofetchClient', file: 'client.py', line: 164, d: 8, desc: 'Retries transient failures', in: `path = ${P1}`, from: 'retried_call', site: 'return await self._with_retries(path, params)', at: 'client.py:146' },
+    { c: 'retry', fn: 'retrying', own: 'retry', file: 'retry.py', line: 80, d: 9, desc: 'Builds tenacity retry policy', in: 'attempts = 4, base = 0.5, cap = 30.0', out: 'AsyncRetrying(stop=4 tries, wait=…, retry=is_transient)', sh: 'AsyncRetrying · 4 tries', k: 'ok', from: '_with_retries', site: 'policy = retrying(', at: 'client.py:165' },
+  ];
+  statuses.forEach((code, i) => steps.push(...tryBlock(i + 1, code, waits[i], waits[i] === 0.260548 ? '0.261' : '0.33')));
+  const last = statuses.length;
+  steps.push(
+    { c: 'breaker', fn: '_succeeded', own: 'CircuitBreaker', file: 'breaker.py', line: 54, d: 7, desc: 'Back to CLOSED', in: '()', out: 'None', k: 'ok', from: 'call', site: 'self._succeeded()', at: 'breaker.py:46', try: last },
+    { c: 'fan', fn: 'get_json', own: 'AiofetchClient', file: 'client.py', line: 138, d: 5, desc: 'Permit, limit, breaker, retries', in: `path = ${P1}, tokens = 1`, out: BODY, sh: '{id, name}', k: 'ok', from: '_one', site: 'value = await self.get_json(path)', at: 'client.py:194', st: { sem: 20 }, back: true },
+    { c: 'fan', fn: 'Result', own: 'results', file: 'results.py', line: 14, d: 4, desc: 'One URL: value or error', in: `url = ${P1}, value = {…}, error = None, seconds = ${seconds}`, ish: `url = ${P1}, seconds = ${seconds}`, out: 'Result#1', k: 'ok', from: '_one', site: 'return Result(path, value=value, seconds=time.perf_counter() - start)', at: 'client.py:197' },
+    { c: 'fan', fn: 'fetch_many', own: 'AiofetchClient', file: 'client.py', line: 181, d: 2, desc: 'Fetches many paths at once', in: "paths = ['/items/1']", out: '[Result#1]', k: 'ok', from: 'main', site: 'results = await client.fetch_many(paths)', at: '__main__.py:19', back: true },
+    { c: 'main', fn: 'to_row', own: 'Result', file: 'results.py', line: 28, d: 2, desc: '', in: 'self = Result#1', out: row, sh: '{url, seconds, value}', k: 'ok', from: 'main', site: 'print(json.dumps(result.to_row()))', at: '__main__.py:22' },
+    { c: 'end', fn: 'END', own: '', file: '', d: 0, k: 'end', desc: 'exit code and printed line', in: 'main ↩ 0', out: row, sh: 'exit 0', from: 'main', site: '', at: '' },
+  );
+  steps.forEach((s, i) => { s.i = i; s.try = s.try || 0; s.k = s.k || 'call'; s.sh = s.sh ?? s.out; s.ish = s.ish ?? s.in; });
+  // what every counter reads at each step, so stepping back is exact
+  let cur = { tries: 0, retries: 0, sem: 20, breaker: '', fails: 0, sent: 0 };
+  const acc = steps.map(s => (cur = { ...cur, ...(s.st || {}) }));
+  return { input, events, exit: 0, printed: row, seconds, statuses, steps, acc };
+}
+
+const RUNS = [
+  buildRun('/items/1=503,503,200', [503, 503, 200], [0.260548, 0.329697], '0.61051', 195),
+  buildRun('/items/1', [200], [], '0.004329', 94),
+];
+
+/* The Part 5 "Try:" suggestions this page can play, with the words the playground shows. */
+const TRIES = [
+  { run: 0, input: '/items/1=503,503,200', about: 'The fake answers 503, 503, then 200: three tries' },
+  { run: 1, input: '/items/1', about: 'Main exits 0 when all work and 1 when…: exit 0' },
+];
+/* The run player every design shares: one clock (step i, progress f) that all motion is drawn from. */
+const FM = (() => {
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const st = { run: 0, i: 0, f: 0, playing: !mq.matches, stepping: false, speed: 1, part: '5', clock: 0, reduced: mq.matches };
+  const subs = [], ticks = [];
+  let last = performance.now();
+  const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+  const run = () => RUNS[st.run], steps = () => run().steps, step = () => steps()[st.i], acc = () => run().acc[st.i];
+  const dwell = s => (s.k === 'wait' ? 1500 + s.wait * 4000 : s.k === 'end' ? 4200 : s.k === 'start' ? 1700 : 1050);
+  const out = s => s.out != null ? s.out : `not back yet · busy in ${(steps()[s.i + 1] || s).fn}`;
+  const partOf = id => PARTS.find(p => p.id === id);
+  const built = col => col === 'start' || col === 'end' || partOf(st.part).has.includes(col);
+
+  function emit(why) { bind(); for (const f of subs) f(st, why); if (st.reduced) for (const f of ticks) f(st, 0); }
+  function go(i, why = 'jump', f = 1) { st.i = Math.max(0, Math.min(steps().length - 1, i)); st.f = st.reduced ? 1 : f; emit(why); }
+  function play(on) { st.playing = on && !st.reduced; st.stepping = false; if (st.playing && st.part !== '5') st.part = '5'; emit('play'); }
+  function next() { st.playing = false; if (st.i < steps().length - 1) { st.stepping = !st.reduced; go(st.i + 1, 'step', 0); } else emit('play'); }
+  function prev() { st.playing = false; st.stepping = false; go(st.i - 1, 'back'); }
+  function seek(i, f = 1) { st.playing = false; st.stepping = false; go(i, 'jump', f); }
+  function setRun(r) { st.run = r; st.part = '5'; st.playing = !st.reduced; st.stepping = false; go(st.reduced ? steps().length - 1 : 0, 'run', 0); }
+  function setPart(id) { st.part = id; st.playing = id === '5' && !st.reduced; st.stepping = false; emit('part'); }
+
+  /* One animation frame: move the clock, then let each design draw from it. */
+  function frame(now) {
+    const dt = Math.min(64, now - last); last = now;
+    if ((st.playing || st.stepping) && !document.hidden) {
+      st.clock += dt / 1000;
+      st.f += dt * st.speed / dwell(step());
+      if (st.f >= 1) {
+        if (st.stepping) { st.f = 1; st.stepping = false; emit('settle'); }
+        else { st.f = 0; st.i = (st.i + 1) % steps().length; emit(st.i === 0 ? 'loop' : 'step'); }
+      }
+    }
+    for (const f of ticks) f(st, dt);
+    requestAnimationFrame(frame);
+  }
+
+  /* Writes the current step into every [data-bind] element and control. */
+  function bind() {
+    const s = step(), a = acc(), p = partOf(st.part), n = steps().length;
+    const vals = {
+      fn: s.fn, own: s.own, desc: s.desc, file: s.file, where: [s.own && s.own !== s.file.replace('.py', '') ? s.own : '', s.file].filter(Boolean).join(' · '),
+      in: s.in, out: out(s), from: s.from || '—', site: s.site, at: s.at, log: s.log || '',
+      try: s.try ? `try ${s.try} of 4` : '', tries: a.tries, retries: a.retries, sem: `${a.sem} permits free`,
+      breaker: a.breaker ? `${a.breaker} · fails ${a.fails}` : '—', sent: a.sent, count: `${st.i + 1} / ${n}`,
+      input: run().input, events: `${run().events} events`, printed: run().printed, exit: `exit ${run().exit}`, seconds: `${run().seconds} s`,
+      part: p.id === 'W3' ? 'W3' : `Part ${p.id}`, partTitle: p.title, commit: p.commit, pieces: `${p.pieces} pieces`,
+      runLine: `${run().input} · ${run().events} events · ↩ ${run().exit}`,
+    };
+    for (const el of $$('[data-bind]')) { const v = String(vals[el.dataset.bind] ?? ''); if (el.textContent !== v) el.textContent = v; el.toggleAttribute('data-empty', !v); }
+    document.documentElement.dataset.kind = s.k; document.documentElement.dataset.playing = st.playing;
+    for (const el of $$('[data-fm="play"]')) { el.setAttribute('aria-pressed', st.playing); el.setAttribute('aria-label', st.playing ? 'Pause the run' : 'Play the run'); }
+    for (const el of $$('[data-fm="scrub"]')) { el.max = n - 1; el.value = st.i; }
+    for (const el of $$('[data-fm="speed"]')) el.textContent = `${st.speed}×`;
+    for (const el of $$('[data-fm="parts"] button')) el.setAttribute('aria-pressed', el.dataset.part === st.part);
+    for (const el of $$('[data-fm="try"] button')) el.setAttribute('aria-pressed', +el.dataset.run === st.run);
+  }
+
+  /* Wires the shared controls by their data-fm names, so each design only writes markup. */
+  function wire() {
+    for (const el of $$('[data-fm="parts"]')) el.innerHTML = PARTS.map(p => `<button type="button" data-part="${p.id}" title="${p.title}">${p.id}</button>`).join('');
+    for (const el of $$('[data-fm="try"]')) el.innerHTML = TRIES.map(t => `<button type="button" data-run="${t.run}" title="${t.about}">${t.input}</button>`).join('');
+    document.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-fm], [data-part], [data-run], [data-go]'); if (!b) return;
+      const k = b.dataset.fm;
+      if (b.dataset.part) setPart(b.dataset.part);
+      else if (b.dataset.run != null) { for (const t of $$('[data-fm="input"]')) t.value = RUNS[+b.dataset.run].input; setRun(+b.dataset.run); }
+      else if (b.dataset.go != null) seek(+b.dataset.go);
+      else if (k === 'play') play(!st.playing);
+      else if (k === 'next') next();
+      else if (k === 'prev') prev();
+      else if (k === 'restart') { st.playing = !st.reduced; go(0, 'run', 0); }
+      else if (k === 'speed') { st.speed = st.speed === 1 ? 2 : st.speed === 2 ? 0.5 : 1; emit('play'); }
+      else if (k === 'run') submit();
+    });
+    for (const el of $$('[data-fm="scrub"]')) el.addEventListener('input', () => seek(+el.value));
+    for (const el of $$('[data-fm="input"]')) { el.value = run().input; el.addEventListener('keydown', ev => { if (ev.key === 'Enter') submit(); }); }
+    document.addEventListener('keydown', ev => {
+      if (ev.target.matches('input[type="text"], textarea')) return;
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); next(); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); prev(); }
+      else if (ev.key === ' ') { ev.preventDefault(); play(!st.playing); }
+      else if (ev.key === 'Home') seek(0); else if (ev.key === 'End') seek(steps().length - 1);
+    });
+    mq.addEventListener('change', () => { st.reduced = mq.matches; if (st.reduced) { st.playing = false; go(steps().length - 1); } });
+  }
+  /* Run pressed: plays the recorded run that matches what was typed. */
+  function submit() {
+    const text = ($('[data-fm="input"]')?.value || '').trim(), r = RUNS.findIndex(x => x.input === text);
+    for (const el of $$('[data-fm="note"]')) el.textContent = r < 0 ? 'This concept plays two recorded runs: /items/1 and /items/1=503,503,200' : '';
+    if (r >= 0) setRun(r);
+  }
+  function start() {
+    wire();
+    if (st.reduced) st.i = steps().length - 1, st.f = 1;
+    emit('init');
+    if (!st.reduced) requestAnimationFrame(t => { last = t; frame(t); });
+  }
+  /* The page's size step: 1 at 1440x900, growing with the screen up to 2. */
+  const u = () => Math.max(1, Math.min(2, innerWidth / 1440, innerHeight / 900));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t));
+  return { st, run, steps, step, acc, out, dwell, built, partOf, on: f => subs.push(f), tick: f => ticks.push(f), go, play, next, prev, seek, setRun, setPart, start, u, ease, easeOut, clamp, $, $$ };
+})();
+
+(() => {
+  const view = FM.$('#view'), inner = FM.$('#inner'), rows = FM.$('#rows'), ruler = FM.$('#ruler'), labs = FM.$('#labs'), mini = FM.$('#mini'), chips = FM.$('#chips');
+  const phone = matchMedia('(max-width: 760px)');
+  const lane = id => COLS.findIndex(c => c.id === id);
+  let px = 250, headX = 0, T0 = [], D = [], total = 0, shownT = 0, els = [], miniRects = [], win = null;
+
+  COLS.forEach(c => { const el = document.createElement('button'); el.type = 'button'; el.className = 'lane'; el.dataset.col = c.id; el.innerHTML = `<b>${c.name}</b><em></em>`; labs.append(el); });
+  const laneEls = [...labs.querySelectorAll('.lane')];
+
+  /* Lays the current run on the tape: one block per step, a link from each caller's lane, and the ruler. */
+  function lay() {
+    const steps = FM.steps(), sts = FM.run().statuses;
+    T0 = []; D = []; total = 0;
+    steps.forEach(s => { T0.push(total); const d = s.k === 'end' ? 1.3 : FM.dwell(s) / 1050; D.push(d); total += d; });
+    rows.innerHTML = COLS.map(() => '<div></div>').join('');
+    ruler.innerHTML = steps.map((s, i) => {
+      const first = s.try && s.fn === '_attempt' ? `<b>try ${s.try} · ${sts[s.try - 1]}</b>` : s.k === 'start' ? '<b>start</b>' : s.k === 'end' ? '<b>end</b>' : '';
+      return `<span style="--t:${T0[i]}">${i + 1}${first}</span>`;
+    }).join('');
+    els = steps.map((s, i) => {
+      const b = document.createElement('button'), a = lane(s.c), p = i ? lane(steps[i - 1].c) : a;
+      b.type = 'button'; b.className = 'blk'; b.dataset.k = s.k; b.dataset.go = i; b.style.setProperty('--t', T0[i]); b.style.setProperty('--d', D[i]);
+      b.innerHTML = `<b>${s.fn}</b><span>${s.out != null ? '↩ ' + s.sh : '→ ' + s.ish}</span>`;
+      rows.children[a].append(b);
+      let l = null;
+      if (p !== a) {
+        l = document.createElement('i'); l.className = 'lnk';
+        l.style.setProperty('--t', T0[i]); l.style.setProperty('--a', Math.min(a, p)); l.style.setProperty('--n', Math.abs(a - p)); l.style.setProperty('--o', a > p ? 'top' : 'bottom');
+        l.style.setProperty('--c', a < p ? (s.try && sts[s.try - 1] !== 200 ? 'var(--err)' : 'var(--ink)') : 'var(--line-2)');
+        rows.append(l);
+      }
+      return { b, l, val: b.lastChild };
+    });
+    mini.setAttribute('viewBox', `0 0 ${total} 12`);
+    mini.innerHTML = steps.map((s, i) => `<rect class="s" data-k="${s.k}" x="${T0[i]}" y="${lane(s.c) + .15}" width="${Math.max(.2, D[i] - .12)}" height=".7"/>`).join('') + '<rect class="w" y="0" height="12"/>';
+    miniRects = [...mini.querySelectorAll('.s')]; win = mini.querySelector('.w');
+    chips.innerHTML = sts.map((c, j) => `<span>try ${j + 1} · ${c}${c !== 200 ? ` · wait ${FM.run().steps.find(s => s.k === 'wait' && s.try === j + 1).wait.toFixed(3)} s` : ''}</span>`).join('');
+    size();
+  }
+  function size() {
+    px = phone.matches ? 190 : 250 * FM.u(); headX = view.clientWidth * (phone.matches ? .5 : .66);
+    inner.style.setProperty('--px', px + 'px'); inner.style.width = total * px + 'px'; view.style.setProperty('--head', headX + 'px');
+  }
+  const timeOf = st => T0[st.i] + FM.clamp(st.f) * D[st.i];
+  /* Turns a time on the tape back into a step and how far through it. */
+  function locate(t) {
+    t = FM.clamp(t, 0, total - .001);
+    let i = T0.findLastIndex(x => x <= t); if (i < 0) i = 0;
+    return [i, (t - T0[i]) / D[i]];
+  }
+
+  /* One frame: slide the tape under the playhead and show what has been written so far. */
+  function draw(st, dt) {
+    if (!els.length) return;
+    const steps = FM.steps(), T = timeOf(st), a = FM.acc(), s = steps[st.i];
+    shownT = st.reduced || drag.on ? T : shownT + (T - shownT) * (1 - Math.exp(-dt / 90));
+    inner.style.transform = `translate3d(${headX - shownT * px}px,0,0)`;
+    els.forEach((e, i) => {
+      const inn = i <= st.i, now = i === st.i;
+      if (e.b.classList.contains('is-in') !== inn) { e.b.classList.toggle('is-in', inn); e.l?.classList.toggle('is-in', inn); miniRects[i].classList.toggle('is-in', inn); }
+      if (e.b.classList.contains('is-now') !== now) e.b.classList.toggle('is-now', now);
+    });
+    if (s.k === 'wait') els[st.i].val.textContent = `${(s.wait * (1 - FM.clamp(st.f))).toFixed(3)} s left of ${s.wait}`;
+    const vis = view.clientWidth / px;
+    win.setAttribute('x', shownT - headX / px); win.setAttribute('width', vis);
+    const state = { fan: `${a.sem} permits free`, breaker: a.breaker ? `${a.breaker} · fails ${a.fails}` : '—', retry: `retries ${a.retries}`, timeout: `tries ${a.tries} · 10.0 s`, fake: `sent ${a.sent}`, limiter: 'not on this run' };
+    laneEls.forEach((el, k) => {
+      const id = COLS[k].id, text = !FM.built(id) ? 'not built yet' : state[id] || COLS[k].file || COLS[k].q;
+      if (el.lastChild.textContent !== text) el.lastChild.textContent = text;
+      el.classList.toggle('is-on', s.c === id); el.classList.toggle('is-ghost', !FM.built(id));
+      const first = steps.findIndex(x => x.c === id); first >= 0 ? el.dataset.go = first : el.removeAttribute('data-go');
+    });
+    const sts = FM.run().statuses;
+    [...chips.children].forEach((c, j) => {
+      const done = steps.findIndex(x => x.try === j + 1 && x.c === 'fake');
+      c.dataset.s = st.i >= done ? (sts[j] === 200 ? 'ok' : 'err') : a.tries === j + 1 ? 'now' : '';
+    });
+  }
+
+  // drag the tape, or click the small map, to move through time
+  const drag = { on: false, x: 0, t: 0, moved: 0 };
+  view.addEventListener('pointerdown', e => { drag.on = true; drag.x = e.clientX; drag.t = timeOf(FM.st); drag.moved = 0; });
+  view.addEventListener('pointermove', e => {
+    if (!drag.on) return; const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx));
+    if (drag.moved > 4) { view.setPointerCapture(e.pointerId); view.classList.add('is-drag'); FM.seek(...locate(drag.t - dx / px)); }
+  });
+  for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, () => { drag.on = false; view.classList.remove('is-drag'); });
+  view.addEventListener('click', e => { if (drag.moved > 4) e.stopPropagation(); }, true);
+  const miniSeek = e => { const r = mini.getBoundingClientRect(); FM.seek(...locate((e.clientX - r.left) / r.width * total)); };
+  mini.addEventListener('pointerdown', e => { mini.setPointerCapture(e.pointerId); miniSeek(e); mini.onpointermove = miniSeek; });
+  for (const n of ['pointerup', 'pointercancel']) mini.addEventListener(n, () => { mini.onpointermove = null; });
+
+  FM.on((st, why) => { if (why === 'run' || why === 'init') { lay(); if (st.reduced) shownT = timeOf(st); } });
+  FM.tick(draw);
+  new ResizeObserver(() => { size(); if (FM.st.reduced) draw(FM.st, 0); }).observe(view);
+  FM.start();
+})();
+</script>
+</body>
+</html>
