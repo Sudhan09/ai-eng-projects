@@ -1,31 +1,50 @@
 [project]
 name = "aiofetch"
-version = "0.2.0"
+dynamic = ["version"]
 description = "Add your description here"
 readme = "README.md"
 authors = [
     { name = "Hari", email = "sudhan.hari690@gmail.com" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 dependencies = [
-    "httpx>=0.28.1",
-    "numpy>=2.5.4",
-    "pydantic>=2.14.1",
-    "pydantic-settings>=2.16.1",
-    "tenacity>=9.2.1",
+    "httpx>=0.28,<1",
+    "tenacity>=9,<10",
+    "pydantic>=2.13,<3",
+    "pydantic-settings>=2.15,<3",
+    "opentelemetry-api>=1.45.3",
 ]
 
+[project.scripts]
+aiofetch = "aiofetch.__main__:run"
+
+[project.optional-dependencies]
+ml = ["numpy>=2,<3", "safetensors>=0.8,<1", "picklescan>=1.0,<2", "typing_extensions>=4.16"]
+
 [build-system]
-requires = ["uv_build>=0.12.22,<0.13.0"]
-build-backend = "uv_build"
+requires = ["hatchling>=1.32,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/aiofetch/_version.py"
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.170.27",
     "mypy>=2.4.0",
     "openai>=3.35.1",
+    "opentelemetry-sdk>=1.45.3",
+    "pre-commit>=4.7.0",
     "pyright>=1.1.414",
     "pytest>=9.1.1",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "pytest-mock>=3.17.0",
+    "python-json-logger>=4.2.0",
+    "respx>=0.23.1",
     "ruff>=0.17.1",
+    "twine>=7.0.0",
+    "vcrpy>=9.4.2",
 ]
 
 [tool.ruff]
@@ -37,6 +56,12 @@ select = ["E", "F", "I", "B", "UP", "BLE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+asyncio_mode = "strict"
+addopts = ["--strict-markers"]
+markers = [
+    "integration: replays recorded HTTP (VCR) or runs a real app in-process",
+    "eval: repeated, scored runs against a seeded fake",
+]
 
 [tool.mypy]
 files = ["src"]
@@ -45,3 +70,11 @@ enable_error_code = ["ignore-without-code"]
 
 [tool.pyright]
 include = ["src"]
+
+[tool.coverage.run]
+branch = true
+source = ["aiofetch"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
