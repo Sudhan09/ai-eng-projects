@@ -7,7 +7,6 @@ import httpx
 from tenacity import (
     AsyncRetrying,
     RetryCallState,
-    before_sleep_log,
     retry_if_exception,
     stop_after_attempt,
     wait_random_exponential,
@@ -15,6 +14,7 @@ from tenacity import (
 
 from .errors import FetchError, TransientError
 from .limiter import Sleep
+from .telemetry import Event, request_id
 from .transport import is_transient_status
 
 
@@ -88,12 +88,19 @@ def retrying(
 ) -> AsyncRetrying:
     if logger is None:
         logger = logging.getLogger("aiofetch")
-    log_warning = before_sleep_log(logger, logging.WARNING)
 
     def before_sleep(state: RetryCallState) -> None:
         if on_retry is not None:
             on_retry(state)
-        log_warning(state)
+        delay = state.next_action.sleep if state.next_action is not None else 0.0
+        exc = state.outcome.exception() if state.outcome is not None else None
+        fields = {
+            "event": Event.RETRY,
+            "request_id": request_id.get(),
+            "attempt": state.attempt_number,
+            "delay": round(delay, 3),
+        }
+        logger.warning("retrying after %s", exc, extra=fields)
 
     return AsyncRetrying(
         stop=stop_after_attempt(attempts),

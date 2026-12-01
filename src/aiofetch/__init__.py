@@ -1,3 +1,5 @@
+import logging
+
 from ._version import __version__
 from .client import AiofetchClient
 from .fake import FakeTransport
@@ -29,3 +31,5 @@ __all__ = [
     "read_jsonl",
     "write_jsonl",
 ]
+
+logging.getLogger("aiofetch").addHandler(logging.NullHandler())  # the app decides where logs go

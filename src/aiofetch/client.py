@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Concatenate, Protocol, Self
 from uuid import uuid4
 
+from opentelemetry.trace import SpanKind
 from tenacity import RetryCallState
 
 from .breaker import CircuitBreaker, State
@@ -14,8 +15,8 @@ from .limiter import Clock, DualLimiter, Sleep
 from .models import ITEM_RESPONSE, ApiError, ItemFound, ItemMissing, ItemMoved
 from .results import Result
 from .retry import retrying
-from .telemetry import request_id
-from .transport import HttpTransport, HttpxTransport, get_json, make_client
+from .telemetry import Event, log, request_id, requests, route_of, tracer
+from .transport import HttpTransport, HttpxTransport, error_for, make_client
 
 if TYPE_CHECKING:
     from .settings import Settings
@@ -128,33 +129,65 @@ class AiofetchClient:
     async def __aexit__(self, *exc: object) -> None:
         await self._transport().aclose()
 
-    async def _attempt(self, path: str, params: Mapping[str, str] | None) -> object:
+    async def _attempt(
+        self, path: str, params: Mapping[str, str] | None, number: int = 1
+    ) -> object:
         self.stats.attempts += 1
-        try:
-            async with asyncio.timeout(self.timeout):
-                return await get_json(self._transport(), path, params)
-        except TimeoutError:
-            raise TransientError(path, "timeout") from None
+        route = route_of(path)
+        attributes: dict[str, str | int] = {"http.request.method": "GET", "url.template": route}
+        if number > 1:
+            attributes["http.request.resend_count"] = number - 1
+        # one CLIENT span per attempt: a retried call shows each try, and each try's error
+        with tracer.start_as_current_span(
+            f"GET {route}", kind=SpanKind.CLIENT, attributes=attributes
+        ) as span:
+            try:
+                async with asyncio.timeout(self.timeout):
+                    response = await self._transport().get(path, params)
+            except TimeoutError:
+                raise TransientError(path, "timeout") from None
+            span.set_attribute("http.response.status_code", response.status)
+            if response.status >= 400:
+                raise error_for(path, response)
+            return response.json()
 
     @timed
     async def get_json(
         self, path: str, params: Mapping[str, str] | None = None, *, tokens: float = 1
     ) -> object:
-        token = request_id.set(str(uuid4()))  # random, so two calls never share an id
+        rid = str(uuid4())  # random, so two calls never share an id
+        token = request_id.set(rid)
+        route = route_of(path)  # a template, never the full path: see Event and requests
+        logger = self.logger or log
+        outcome = "error"
         try:
-            async with self.sem:
-                if self.limiter is not None:
-                    await self.limiter.acquire(tokens)
-
-                async def retried_call() -> object:
-                    return await self._with_retries(path, params)
-
-                try:
-                    return await self.breaker.call(retried_call, path)
-                finally:
-                    self.stats.breaker_state = self.breaker.state
+            with tracer.start_as_current_span(
+                "aiofetch.get_json", attributes={"url.template": route, "aiofetch.request_id": rid}
+            ):
+                value = await self._admitted(path, params, tokens)
+            outcome = "ok"
+        except Exception as exc:
+            fields = {"event": Event.FAILED, "request_id": rid, "route": route}
+            logger.warning("failed: %s", exc, extra=fields)
+            raise
         finally:
+            requests.add(1, {"url.template": route, "outcome": outcome})
             request_id.reset(token)
+        logger.debug("done", extra={"event": Event.DONE, "request_id": rid, "route": route})
+        return value
+
+    async def _admitted(self, path: str, params: Mapping[str, str] | None, tokens: float) -> object:
+        async with self.sem:
+            if self.limiter is not None:
+                await self.limiter.acquire(tokens)
+
+            async def retried_call() -> object:
+                return await self._with_retries(path, params)
+
+            try:
+                return await self.breaker.call(retried_call, path)
+            finally:
+                self.stats.breaker_state = self.breaker.state
 
     async def get_item(self, item_id: int) -> ItemFound | ItemMissing | ApiError:
         path = f"/v2/items/{item_id}"
@@ -178,7 +211,7 @@ class AiofetchClient:
         )
         async for attempt in policy:
             with attempt:
-                return await self._attempt(path, params)
+                return await self._attempt(path, params, attempt.retry_state.attempt_number)
         raise RuntimeError("the retry policy always returns or raises before this")
 
     def _count_retry(self, state: RetryCallState) -> None:
