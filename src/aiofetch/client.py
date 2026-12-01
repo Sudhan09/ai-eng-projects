@@ -4,6 +4,7 @@ import time
 from collections.abc import Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Concatenate, Protocol, Self
+from uuid import uuid4
 
 from tenacity import RetryCallState
 
@@ -13,6 +14,7 @@ from .limiter import Clock, DualLimiter, Sleep
 from .models import ITEM_RESPONSE, ApiError, ItemFound, ItemMissing, ItemMoved
 from .results import Result
 from .retry import retrying
+from .telemetry import request_id
 from .transport import HttpTransport, HttpxTransport, get_json, make_client
 
 if TYPE_CHECKING:
@@ -138,17 +140,21 @@ class AiofetchClient:
     async def get_json(
         self, path: str, params: Mapping[str, str] | None = None, *, tokens: float = 1
     ) -> object:
-        async with self.sem:
-            if self.limiter is not None:
-                await self.limiter.acquire(tokens)
+        token = request_id.set(str(uuid4()))  # random, so two calls never share an id
+        try:
+            async with self.sem:
+                if self.limiter is not None:
+                    await self.limiter.acquire(tokens)
 
-            async def retried_call() -> object:
-                return await self._with_retries(path, params)
+                async def retried_call() -> object:
+                    return await self._with_retries(path, params)
 
-            try:
-                return await self.breaker.call(retried_call, path)
-            finally:
-                self.stats.breaker_state = self.breaker.state
+                try:
+                    return await self.breaker.call(retried_call, path)
+                finally:
+                    self.stats.breaker_state = self.breaker.state
+        finally:
+            request_id.reset(token)
 
     async def get_item(self, item_id: int) -> ItemFound | ItemMissing | ApiError:
         path = f"/v2/items/{item_id}"

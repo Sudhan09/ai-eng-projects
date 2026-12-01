@@ -7,6 +7,7 @@ from typing import Protocol, runtime_checkable
 import httpx
 
 from .errors import FetchError, PermanentError, TransientError
+from .telemetry import correlate
 
 
 @dataclass(frozen=True)
@@ -41,6 +42,7 @@ def make_client(
         limits=httpx.Limits(max_connections=max_connections),
         timeout=httpx.Timeout(timeout, connect=5.0),
         transport=transport,
+        event_hooks={"request": [correlate]},
     )
 
 
