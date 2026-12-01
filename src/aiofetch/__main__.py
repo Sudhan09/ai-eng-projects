@@ -4,6 +4,7 @@ import sys
 
 from pydantic import ValidationError
 
+from ._version import __version__
 from .client import AiofetchClient
 from .settings import get_settings
 
@@ -26,6 +27,11 @@ async def main(paths: list[str]) -> int:
         return 0
     return 1
 
+def run() -> None:
+    if sys.argv[1:] == ["--version"]:
+        print(f"aiofetch {__version__}")
+        sys.exit(0)
+    sys.exit(asyncio.run(main(sys.argv[1:])))
 
 if __name__ == "__main__":
     sys.exit(asyncio.run(main(sys.argv[1:])))

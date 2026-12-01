@@ -1,3 +1,4 @@
+from ._version import __version__
 from .client import AiofetchClient
 from .fake import FakeTransport
 from .flaky import FlakyAPI
@@ -23,6 +24,7 @@ __all__ = [
     "Response",
     "Result",
     "Settings",
+    "__version__",
     "get_settings",
     "read_jsonl",
     "write_jsonl",
