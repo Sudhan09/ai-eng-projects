@@ -29,15 +29,18 @@ path = "src/aiofetch/_version.py"
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.170.27",
     "mypy>=2.4.0",
     "openai>=3.35.1",
     "pyright>=1.1.414",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
     "pytest-mock>=3.17.0",
     "respx>=0.23.1",
     "ruff>=0.17.1",
     "twine>=7.0.0",
+    "vcrpy>=9.4.2",
 ]
 
 [tool.ruff]
@@ -63,3 +66,11 @@ enable_error_code = ["ignore-without-code"]
 
 [tool.pyright]
 include = ["src"]
+
+[tool.coverage.run]
+branch = true
+source = ["aiofetch"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true

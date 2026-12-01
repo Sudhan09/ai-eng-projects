@@ -53,11 +53,12 @@ def is_transient_status(status: int, body: str = "") -> bool:
 
 
 def retry_after(value: str | None) -> float | None:
-    if value is None:
-        return None
-    if value.strip().isdigit():
-        return float(value)
-    return None
+    """The Retry-After header in seconds, or None when it's missing or unreadable."""
+    text = (value or "").strip()
+    # isdigit alone is True for '²', which float() can't read: ASCII digits only
+    if not (text.isascii() and text.isdigit()):
+        return None  # fail closed: an unreadable hint never means "retry now"
+    return float(text)
 
 
 def error_for(url: str, response: Response) -> FetchError:
