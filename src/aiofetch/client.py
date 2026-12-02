@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import time
+from collections import deque
 from collections.abc import Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Concatenate, Protocol, Self
@@ -10,6 +11,7 @@ from opentelemetry.trace import SpanKind
 from tenacity import RetryCallState
 
 from .breaker import CircuitBreaker, State
+from .cache import TTLCache
 from .errors import FetchError, PermanentError, TransientError
 from .limiter import Clock, DualLimiter, Sleep
 from .models import ITEM_RESPONSE, ApiError, ItemFound, ItemMissing, ItemMoved
@@ -22,12 +24,15 @@ if TYPE_CHECKING:
     from .settings import Settings
 
 
+CacheKey = tuple[str, tuple[tuple[str, str], ...]]  # (path, sorted params)
+
+
 @dataclass
 class Stats:
     attempts: int = 0
     retries: int = 0
     breaker_state: State = "CLOSED"
-    seconds: list[float] = field(default_factory=list)
+    seconds: deque[float] = field(default_factory=lambda: deque(maxlen=1000))  # the last 1,000 only
 
 
 class HasStats(Protocol):
@@ -66,6 +71,8 @@ class AiofetchClient:
         clock: Clock = time.monotonic,
         sleep: Sleep = asyncio.sleep,
         logger: logging.Logger | None = None,
+        cache_size: int = 0,
+        cache_ttl: float = 60.0,
     ) -> None:
         self.base_url = base_url
         self.max_concurrency = max_concurrency
@@ -77,6 +84,10 @@ class AiofetchClient:
         self.headers = headers
         self.sleep = sleep
         self.logger = logger
+        # off by default; when on, bounded both ways: a size and an age
+        self.cache: TTLCache[CacheKey, object] | None = (
+            TTLCache(cache_size, cache_ttl, clock=clock) if cache_size else None
+        )
         self.stats = Stats()
         if requests_per_minute is None:
             self.limiter: DualLimiter | None = None
@@ -155,10 +166,15 @@ class AiofetchClient:
     async def get_json(
         self, path: str, params: Mapping[str, str] | None = None, *, tokens: float = 1
     ) -> object:
+        logger = self.logger or log
+        key: CacheKey = (path, tuple(sorted((params or {}).items())))
+        if self.cache is not None and (cached := self.cache.get(key)) is not None:
+            fields = {"event": Event.CACHE_HIT, "route": route_of(path)}
+            logger.debug("cache hit", extra=fields)
+            return cached
         rid = str(uuid4())  # random, so two calls never share an id
         token = request_id.set(rid)
         route = route_of(path)  # a template, never the full path: see Event and requests
-        logger = self.logger or log
         outcome = "error"
         try:
             with tracer.start_as_current_span(
@@ -174,6 +190,8 @@ class AiofetchClient:
             requests.add(1, {"url.template": route, "outcome": outcome})
             request_id.reset(token)
         logger.debug("done", extra={"event": Event.DONE, "request_id": rid, "route": route})
+        if self.cache is not None:
+            self.cache.put(key, value)  # the awaited answer, never a coroutine or a failure
         return value
 
     async def _admitted(self, path: str, params: Mapping[str, str] | None, tokens: float) -> object:
