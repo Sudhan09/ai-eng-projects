@@ -26,7 +26,7 @@
 "async": true,
 "task": "main",
 "i": 0,
-"t": 0.827
+"t": 0.819
 },
 {
 "k": "new",
@@ -120,7 +120,7 @@
 "self": "o1",
 "task": "main",
 "i": 1,
-"t": 1.503
+"t": 1.519
 },
 {
 "k": "born",
@@ -191,7 +191,7 @@
 {
 "t": "Random",
 "lib": "random",
-"v": "<random.Random object at 0x3d3725b0>"
+"v": "<random.Random object at 0x8afac70>"
 }
 ],
 [
@@ -227,7 +227,7 @@
 },
 "task": "main",
 "i": 2,
-"t": 1.691
+"t": 1.738
 },
 {
 "k": "new",
@@ -367,7 +367,7 @@
 {
 "t": "Random",
 "lib": "random",
-"v": "<random.Random object at 0x3d3725b0>"
+"v": "<random.Random object at 0x8afac70>"
 }
 ],
 [
@@ -441,7 +441,7 @@
 "self": "o2",
 "task": "main",
 "i": 3,
-"t": 1.893
+"t": 2.117
 },
 {
 "k": "new",
@@ -492,7 +492,7 @@
 "self": "o3",
 "task": "main",
 "i": 4,
-"t": 2.43
+"t": 3.252
 },
 {
 "k": "born",
@@ -540,7 +540,7 @@
 },
 "task": "main",
 "i": 5,
-"t": 2.544
+"t": 3.42
 },
 {
 "k": "new",
@@ -583,7 +583,7 @@
 "self": "o4",
 "task": "main",
 "i": 6,
-"t": 2.676
+"t": 3.612
 },
 {
 "k": "born",
@@ -644,7 +644,7 @@
 },
 "task": "main",
 "i": 7,
-"t": 2.777
+"t": 3.747
 },
 {
 "k": "born",
@@ -821,7 +821,7 @@
 },
 "task": "main",
 "i": 8,
-"t": 2.929
+"t": 3.929
 },
 {
 "k": "call",
@@ -843,7 +843,7 @@
 "async": true,
 "task": "main",
 "i": 9,
-"t": 3.067
+"t": 4.111
 },
 {
 "k": "return",
@@ -1017,7 +1017,7 @@
 "locals": [],
 "task": "main",
 "i": 10,
-"t": 3.233
+"t": 4.29
 },
 {
 "k": "call",
@@ -1061,7 +1061,7 @@
 "async": true,
 "task": "main",
 "i": 11,
-"t": 3.384
+"t": 4.604
 },
 {
 "k": "call",
@@ -1104,7 +1104,7 @@
 "async": true,
 "task": "main",
 "i": 12,
-"t": 3.514
+"t": 4.819
 },
 {
 "k": "call",
@@ -1132,7 +1132,7 @@
 },
 "task": "main",
 "i": 13,
-"t": 3.66
+"t": 5.031
 },
 {
 "k": "call",
@@ -1146,7 +1146,7 @@
 {
 "t": "list_iterator",
 "lib": "builtins",
-"v": "<list_iterator object at 0x7a4eb99e03d0>"
+"v": "<list_iterator object at 0x75e492de03d0>"
 }
 ]
 ],
@@ -1161,7 +1161,7 @@
 },
 "task": "main",
 "i": 14,
-"t": 4.08
+"t": 5.727
 },
 {
 "k": "pause",
@@ -1174,7 +1174,7 @@
 },
 "task": "main",
 "i": 15,
-"t": 4.232
+"t": 5.874
 },
 {
 "k": "resume",
@@ -1182,7 +1182,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 16,
-"t": 4.239
+"t": 5.882
 },
 {
 "k": "pause",
@@ -1195,7 +1195,7 @@
 },
 "task": "main",
 "i": 17,
-"t": 4.34
+"t": 6.012
 },
 {
 "k": "resume",
@@ -1203,7 +1203,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 18,
-"t": 4.344
+"t": 6.019
 },
 {
 "k": "pause",
@@ -1216,7 +1216,7 @@
 },
 "task": "main",
 "i": 19,
-"t": 4.437
+"t": 6.13
 },
 {
 "k": "resume",
@@ -1224,7 +1224,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 20,
-"t": 4.44
+"t": 6.135
 },
 {
 "k": "return",
@@ -1244,7 +1244,7 @@
 ],
 "task": "main",
 "i": 21,
-"t": 4.537
+"t": 6.245
 },
 {
 "k": "return",
@@ -1257,7 +1257,7 @@
 "locals": [],
 "task": "main",
 "i": 22,
-"t": 4.629
+"t": 6.349
 },
 {
 "k": "call",
@@ -1300,7 +1300,7 @@
 "async": true,
 "task": "main",
 "i": 23,
-"t": 5.342
+"t": 7.222
 },
 {
 "k": "set",
@@ -1311,7 +1311,7 @@
 "by": "c11",
 "task": "main",
 "i": 24,
-"t": 5.464
+"t": 7.371
 },
 {
 "k": "call",
@@ -1348,7 +1348,7 @@
 "async": true,
 "task": "main",
 "i": 25,
-"t": 5.506
+"t": 7.423
 },
 {
 "k": "call",
@@ -1370,7 +1370,7 @@
 "async": true,
 "task": "main",
 "i": 26,
-"t": 5.943
+"t": 8.411
 },
 {
 "k": "call",
@@ -1406,7 +1406,7 @@
 "async": true,
 "task": "main",
 "i": 27,
-"t": 6.094
+"t": 8.623
 },
 {
 "k": "call",
@@ -1468,7 +1468,7 @@
 },
 "task": "main",
 "i": 28,
-"t": 6.276
+"t": 8.844
 },
 {
 "k": "call",
@@ -1482,7 +1482,7 @@
 {
 "t": "wait_random_exponential",
 "lib": "tenacity",
-"v": "<tenacity.wait.wait_random_exponential object at 0x7a4eaf683230>"
+"v": "<tenacity.wait.wait_random_exponential object at 0x75e488ae1160>"
 }
 ]
 ],
@@ -1497,7 +1497,7 @@
 },
 "task": "main",
 "i": 29,
-"t": 6.725
+"t": 9.656
 },
 {
 "k": "return",
@@ -1518,7 +1518,7 @@
 ],
 "task": "main",
 "i": 30,
-"t": 6.845
+"t": 9.896
 },
 {
 "k": "return",
@@ -1527,7 +1527,7 @@
 "value": {
 "t": "AsyncRetrying",
 "lib": "tenacity",
-"v": "<AsyncRetrying object at 0x7a4eaf6834d0 (stop=<tenacity.stop.stop_after_attempt\u2026"
+"v": "<AsyncRetrying object at 0x75e488ae1400 (stop=<tenacity.stop.stop_after_attempt\u2026"
 },
 "locals": [
 [
@@ -1540,7 +1540,7 @@
 ],
 "task": "main",
 "i": 31,
-"t": 7.028
+"t": 10.199
 },
 {
 "k": "call",
@@ -1583,7 +1583,7 @@
 "async": true,
 "task": "main",
 "i": 32,
-"t": 7.282
+"t": 10.532
 },
 {
 "k": "set",
@@ -1594,7 +1594,7 @@
 "by": "c17",
 "task": "main",
 "i": 33,
-"t": 7.355
+"t": 10.619
 },
 {
 "k": "call",
@@ -1622,7 +1622,7 @@
 },
 "task": "main",
 "i": 34,
-"t": 7.421
+"t": 10.728
 },
 {
 "k": "call",
@@ -1636,7 +1636,7 @@
 {
 "t": "list_iterator",
 "lib": "builtins",
-"v": "<list_iterator object at 0x7a4eb99fa230>"
+"v": "<list_iterator object at 0x75e492dfa260>"
 }
 ]
 ],
@@ -1651,7 +1651,7 @@
 },
 "task": "main",
 "i": 35,
-"t": 7.56
+"t": 10.909
 },
 {
 "k": "pause",
@@ -1664,7 +1664,7 @@
 },
 "task": "main",
 "i": 36,
-"t": 7.654
+"t": 11.062
 },
 {
 "k": "resume",
@@ -1672,7 +1672,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 37,
-"t": 7.659
+"t": 11.069
 },
 {
 "k": "pause",
@@ -1685,7 +1685,7 @@
 },
 "task": "main",
 "i": 38,
-"t": 7.752
+"t": 11.182
 },
 {
 "k": "resume",
@@ -1693,7 +1693,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 39,
-"t": 7.756
+"t": 11.187
 },
 {
 "k": "pause",
@@ -1706,7 +1706,7 @@
 },
 "task": "main",
 "i": 40,
-"t": 7.845
+"t": 11.303
 },
 {
 "k": "resume",
@@ -1714,7 +1714,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 41,
-"t": 7.849
+"t": 11.31
 },
 {
 "k": "return",
@@ -1734,7 +1734,7 @@
 ],
 "task": "main",
 "i": 42,
-"t": 7.938
+"t": 11.473
 },
 {
 "k": "return",
@@ -1747,7 +1747,7 @@
 "locals": [],
 "task": "main",
 "i": 43,
-"t": 8.027
+"t": 11.59
 },
 {
 "k": "call",
@@ -1768,7 +1768,7 @@
 "self": "o2",
 "task": "main",
 "i": 44,
-"t": 8.437
+"t": 12.236
 },
 {
 "k": "return",
@@ -1835,7 +1835,7 @@
 {
 "t": "Random",
 "lib": "random",
-"v": "<random.Random object at 0x3d3725b0>"
+"v": "<random.Random object at 0x8afac70>"
 }
 ],
 [
@@ -1872,7 +1872,7 @@
 "locals": [],
 "task": "main",
 "i": 45,
-"t": 9.105
+"t": 12.408
 },
 {
 "k": "call",
@@ -1908,7 +1908,7 @@
 "async": true,
 "task": "main",
 "i": 46,
-"t": 9.349
+"t": 12.579
 },
 {
 "k": "set",
@@ -1919,7 +1919,7 @@
 "by": "c21",
 "task": "main",
 "i": 47,
-"t": 9.401
+"t": 12.746
 },
 {
 "k": "set",
@@ -1930,7 +1930,7 @@
 "by": "c21",
 "task": "main",
 "i": 48,
-"t": 9.404
+"t": 12.751
 },
 {
 "k": "set",
@@ -1941,7 +1941,7 @@
 "by": "c21",
 "task": "main",
 "i": 49,
-"t": 9.407
+"t": 12.753
 },
 {
 "k": "set",
@@ -1952,7 +1952,7 @@
 "by": "c21",
 "task": "main",
 "i": 50,
-"t": 9.409
+"t": 12.756
 },
 {
 "k": "pause",
@@ -1965,7 +1965,7 @@
 },
 "task": "main",
 "i": 51,
-"t": 9.814
+"t": 13.465
 },
 {
 "k": "pause",
@@ -1978,7 +1978,7 @@
 },
 "task": "main",
 "i": 52,
-"t": 9.937
+"t": 13.622
 },
 {
 "k": "pause",
@@ -1991,7 +1991,7 @@
 },
 "task": "main",
 "i": 53,
-"t": 10.038
+"t": 13.961
 },
 {
 "k": "pause",
@@ -2004,7 +2004,7 @@
 },
 "task": "main",
 "i": 54,
-"t": 10.134
+"t": 14.245
 },
 {
 "k": "pause",
@@ -2017,7 +2017,7 @@
 },
 "task": "main",
 "i": 55,
-"t": 10.26
+"t": 14.437
 },
 {
 "k": "pause",
@@ -2030,7 +2030,7 @@
 },
 "task": "main",
 "i": 56,
-"t": 10.355
+"t": 14.606
 },
 {
 "k": "pause",
@@ -2043,7 +2043,7 @@
 },
 "task": "main",
 "i": 57,
-"t": 10.448
+"t": 14.801
 },
 {
 "k": "pause",
@@ -2056,7 +2056,7 @@
 },
 "task": "main",
 "i": 58,
-"t": 10.544
+"t": 14.963
 },
 {
 "k": "pause",
@@ -2069,7 +2069,7 @@
 },
 "task": "main",
 "i": 59,
-"t": 10.643
+"t": 15.147
 },
 {
 "k": "resume",
@@ -2077,7 +2077,7 @@
 "fn": "test_w06_part4_spans.test_a_call_that_takes_three_attempts_is_one_parent_and_three_child_spans",
 "task": "main",
 "i": 60,
-"t": 10.685
+"t": 15.236
 },
 {
 "k": "resume",
@@ -2085,7 +2085,7 @@
 "fn": "client.timed.<wrapper>",
 "task": "main",
 "i": 61,
-"t": 10.689
+"t": 15.26
 },
 {
 "k": "resume",
@@ -2093,7 +2093,7 @@
 "fn": "client.AiofetchClient.get_json",
 "task": "main",
 "i": 62,
-"t": 10.691
+"t": 15.268
 },
 {
 "k": "resume",
@@ -2101,7 +2101,7 @@
 "fn": "client.AiofetchClient._admitted",
 "task": "main",
 "i": 63,
-"t": 10.694
+"t": 15.275
 },
 {
 "k": "resume",
@@ -2109,7 +2109,7 @@
 "fn": "breaker.CircuitBreaker.call",
 "task": "main",
 "i": 64,
-"t": 10.696
+"t": 15.289
 },
 {
 "k": "resume",
@@ -2117,7 +2117,7 @@
 "fn": "client.AiofetchClient._admitted.<retried_call>",
 "task": "main",
 "i": 65,
-"t": 10.699
+"t": 15.297
 },
 {
 "k": "resume",
@@ -2125,7 +2125,7 @@
 "fn": "client.AiofetchClient._with_retries",
 "task": "main",
 "i": 66,
-"t": 10.701
+"t": 15.303
 },
 {
 "k": "resume",
@@ -2133,7 +2133,7 @@
 "fn": "client.AiofetchClient._attempt",
 "task": "main",
 "i": 67,
-"t": 10.704
+"t": 15.31
 },
 {
 "k": "resume",
@@ -2141,7 +2141,7 @@
 "fn": "flaky.FlakyAPI.get",
 "task": "main",
 "i": 68,
-"t": 10.706
+"t": 15.317
 },
 {
 "k": "call",
@@ -2170,7 +2170,7 @@
 "self": "o1",
 "task": "main",
 "i": 69,
-"t": 10.848
+"t": 15.569
 },
 {
 "k": "set",
@@ -2181,7 +2181,7 @@
 "by": "c22",
 "task": "main",
 "i": 70,
-"t": 10.889
+"t": 15.641
 },
 {
 "k": "return",
@@ -2194,7 +2194,7 @@
 "locals": [],
 "task": "main",
 "i": 71,
-"t": 10.947
+"t": 15.767
 },
 {
 "k": "call",
@@ -2244,7 +2244,7 @@
 },
 "task": "main",
 "i": 72,
-"t": 11.089
+"t": 16.014
 },
 {
 "k": "new",
@@ -2297,7 +2297,7 @@
 "self": "o5",
 "task": "main",
 "i": 73,
-"t": 11.335
+"t": 16.336
 },
 {
 "k": "born",
@@ -2347,7 +2347,7 @@
 },
 "task": "main",
 "i": 74,
-"t": 11.492
+"t": 16.594
 },
 {
 "k": "return",
@@ -2411,7 +2411,7 @@
 ],
 "task": "main",
 "i": 75,
-"t": 11.624
+"t": 16.866
 },
 {
 "k": "set",
@@ -2422,7 +2422,7 @@
 "by": "c21",
 "task": "main",
 "i": 76,
-"t": 11.666
+"t": 16.936
 },
 {
 "k": "return",
@@ -2477,7 +2477,7 @@
 ],
 "task": "main",
 "i": 77,
-"t": 11.758
+"t": 17.108
 },
 {
 "k": "call",
@@ -2546,7 +2546,7 @@
 },
 "task": "main",
 "i": 78,
-"t": 11.954
+"t": 17.474
 },
 {
 "k": "call",
@@ -2581,7 +2581,7 @@
 },
 "task": "main",
 "i": 79,
-"t": 12.417
+"t": 18.567
 },
 {
 "k": "return",
@@ -2594,7 +2594,7 @@
 "locals": [],
 "task": "main",
 "i": 80,
-"t": 12.553
+"t": 18.837
 },
 {
 "k": "call",
@@ -2621,7 +2621,7 @@
 },
 "task": "main",
 "i": 81,
-"t": 12.697
+"t": 19.116
 },
 {
 "k": "return",
@@ -2641,7 +2641,7 @@
 ],
 "task": "main",
 "i": 82,
-"t": 12.81
+"t": 19.301
 },
 {
 "k": "new",
@@ -2683,7 +2683,7 @@
 "self": "o6",
 "task": "main",
 "i": 83,
-"t": 12.982
+"t": 19.59
 },
 {
 "k": "born",
@@ -2730,7 +2730,7 @@
 },
 "task": "main",
 "i": 84,
-"t": 13.302
+"t": 20.122
 },
 {
 "k": "return",
@@ -2788,7 +2788,7 @@
 ],
 "task": "main",
 "i": 85,
-"t": 13.433
+"t": 20.365
 },
 {
 "k": "throw",
@@ -2836,7 +2836,7 @@
 },
 "task": "main",
 "i": 86,
-"t": 13.482
+"t": 20.446
 },
 {
 "k": "catch",
@@ -2884,7 +2884,7 @@
 },
 "task": "main",
 "i": 87,
-"t": 13.518
+"t": 20.503
 },
 {
 "k": "catch",
@@ -2932,7 +2932,7 @@
 },
 "task": "main",
 "i": 88,
-"t": 15.531
+"t": 24.509
 },
 {
 "k": "catch",
@@ -2980,7 +2980,7 @@
 },
 "task": "main",
 "i": 89,
-"t": 15.582
+"t": 24.579
 },
 {
 "k": "raise",
@@ -3057,7 +3057,7 @@
 {
 "t": "_Span",
 "lib": "opentelemetry",
-"v": "_Span(name=\"GET /items/{id}\", context=SpanContext(trace_id=0x5a1bd8574943d7373d\u2026"
+"v": "_Span(name=\"GET /items/{id}\", context=SpanContext(trace_id=0xea9a4a6867b9407d2a\u2026"
 }
 ],
 [
@@ -3095,7 +3095,7 @@
 ],
 "task": "main",
 "i": 90,
-"t": 15.838
+"t": 25.03
 },
 {
 "k": "throw",
@@ -3143,7 +3143,7 @@
 },
 "task": "main",
 "i": 91,
-"t": 15.881
+"t": 25.102
 },
 {
 "k": "catch",
@@ -3191,7 +3191,7 @@
 },
 "task": "main",
 "i": 92,
-"t": 15.911
+"t": 25.143
 },
 {
 "k": "call",
@@ -3250,7 +3250,7 @@
 },
 "task": "main",
 "i": 93,
-"t": 16.251
+"t": 25.594
 },
 {
 "k": "return",
@@ -3263,7 +3263,7 @@
 "locals": [],
 "task": "main",
 "i": 94,
-"t": 16.375
+"t": 25.85
 },
 {
 "k": "call",
@@ -3277,7 +3277,7 @@
 {
 "t": "RetryCallState",
 "lib": "tenacity",
-"v": "<RetryCallState 134478368880160: attempt #1; slept for 0.0; last result: failed\u2026"
+"v": "<RetryCallState 129624406103376: attempt #1; slept for 0.0; last result: failed\u2026"
 }
 ]
 ],
@@ -3292,7 +3292,7 @@
 },
 "task": "main",
 "i": 95,
-"t": 16.606
+"t": 26.203
 },
 {
 "k": "return",
@@ -3300,7 +3300,7 @@
 "fn": "retry.wait_with_retry_after.<wait>",
 "value": {
 "t": "float",
-"v": 0.331381
+"v": 0.489352
 },
 "locals": [
 [
@@ -3346,13 +3346,13 @@
 {
 "t": "wait_random_exponential",
 "lib": "tenacity",
-"v": "<tenacity.wait.wait_random_exponential object at 0x7a4eaf683230>"
+"v": "<tenacity.wait.wait_random_exponential object at 0x75e488ae1160>"
 }
 ]
 ],
 "task": "main",
 "i": 96,
-"t": 16.79
+"t": 26.429
 },
 {
 "k": "call",
@@ -3366,7 +3366,7 @@
 {
 "t": "RetryCallState",
 "lib": "tenacity",
-"v": "<RetryCallState 134478368880160: attempt #1; slept for 0.33; last result: faile\u2026"
+"v": "<RetryCallState 129624406103376: attempt #1; slept for 0.49; last result: faile\u2026"
 }
 ]
 ],
@@ -3381,7 +3381,7 @@
 },
 "task": "main",
 "i": 97,
-"t": 17.03
+"t": 26.749
 },
 {
 "k": "call",
@@ -3395,7 +3395,7 @@
 {
 "t": "RetryCallState",
 "lib": "tenacity",
-"v": "<RetryCallState 134478368880160: attempt #1; slept for 0.33; last result: faile\u2026"
+"v": "<RetryCallState 129624406103376: attempt #1; slept for 0.49; last result: faile\u2026"
 }
 ]
 ],
@@ -3411,7 +3411,7 @@
 "self": "o2",
 "task": "main",
 "i": 98,
-"t": 17.232
+"t": 26.975
 },
 {
 "k": "set",
@@ -3422,7 +3422,7 @@
 "by": "c33",
 "task": "main",
 "i": 99,
-"t": 17.293
+"t": 27.081
 },
 {
 "k": "return",
@@ -3434,7 +3434,7 @@
 "locals": [],
 "task": "main",
 "i": 100,
-"t": 17.355
+"t": 27.159
 },
 {
 "k": "log",
@@ -3442,7 +3442,7 @@
 "msg": "retrying after /items/7: 503 Service Unavailable",
 "task": "main",
 "i": 101,
-"t": 17.564
+"t": 27.489
 },
 {
 "k": "return",
@@ -3456,7 +3456,7 @@
 "delay",
 {
 "t": "float",
-"v": 0.331381
+"v": 0.489352
 }
 ],
 [
@@ -3515,7 +3515,7 @@
 "request_id",
 {
 "t": "str",
-"v": "62a9b485-27ca-4795-bae2-b784a05bca83"
+"v": "8cb5860e-b10d-476c-9bd2-fa8c11d420e8"
 }
 ],
 [
@@ -3529,7 +3529,7 @@
 "delay",
 {
 "t": "float",
-"v": 0.331
+"v": 0.489
 }
 ]
 ]
@@ -3553,7 +3553,7 @@
 ],
 "task": "main",
 "i": 102,
-"t": 17.858
+"t": 27.925
 },
 {
 "k": "call",
@@ -3567,7 +3567,7 @@
 {
 "t": "DoSleep",
 "lib": "tenacity",
-"v": "0.33138060552877296"
+"v": "0.4893518865486185"
 }
 ]
 ],
@@ -3583,7 +3583,7 @@
 "async": true,
 "task": "main",
 "i": 103,
-"t": 18.039
+"t": 28.195
 },
 {
 "k": "return",
@@ -3595,7 +3595,7 @@
 "locals": [],
 "task": "main",
 "i": 104,
-"t": 18.188
+"t": 28.335
 },
 {
 "k": "call",
@@ -3638,7 +3638,7 @@
 "async": true,
 "task": "main",
 "i": 105,
-"t": 18.38
+"t": 28.574
 },
 {
 "k": "set",
@@ -3649,7 +3649,7 @@
 "by": "c35",
 "task": "main",
 "i": 106,
-"t": 18.455
+"t": 28.663
 },
 {
 "k": "call",
@@ -3677,7 +3677,7 @@
 },
 "task": "main",
 "i": 107,
-"t": 18.536
+"t": 28.801
 },
 {
 "k": "call",
@@ -3691,7 +3691,7 @@
 {
 "t": "list_iterator",
 "lib": "builtins",
-"v": "<list_iterator object at 0x7a4eb99fa290>"
+"v": "<list_iterator object at 0x75e492dfa2c0>"
 }
 ]
 ],
@@ -3706,7 +3706,7 @@
 },
 "task": "main",
 "i": 108,
-"t": 18.682
+"t": 29.01
 },
 {
 "k": "pause",
@@ -3719,7 +3719,7 @@
 },
 "task": "main",
 "i": 109,
-"t": 18.799
+"t": 29.177
 },
 {
 "k": "resume",
@@ -3727,7 +3727,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 110,
-"t": 18.805
+"t": 29.184
 },
 {
 "k": "pause",
@@ -3740,7 +3740,7 @@
 },
 "task": "main",
 "i": 111,
-"t": 18.915
+"t": 29.327
 },
 {
 "k": "resume",
@@ -3748,7 +3748,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 112,
-"t": 18.919
+"t": 29.331
 },
 {
 "k": "pause",
@@ -3761,7 +3761,7 @@
 },
 "task": "main",
 "i": 113,
-"t": 19.028
+"t": 29.463
 },
 {
 "k": "resume",
@@ -3769,7 +3769,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 114,
-"t": 19.031
+"t": 29.467
 },
 {
 "k": "return",
@@ -3789,7 +3789,7 @@
 ],
 "task": "main",
 "i": 115,
-"t": 19.137
+"t": 29.602
 },
 {
 "k": "return",
@@ -3802,7 +3802,7 @@
 "locals": [],
 "task": "main",
 "i": 116,
-"t": 19.274
+"t": 29.784
 },
 {
 "k": "call",
@@ -3823,7 +3823,7 @@
 "self": "o2",
 "task": "main",
 "i": 117,
-"t": 19.984
+"t": 30.462
 },
 {
 "k": "return",
@@ -3890,7 +3890,7 @@
 {
 "t": "Random",
 "lib": "random",
-"v": "<random.Random object at 0x3d3725b0>"
+"v": "<random.Random object at 0x8afac70>"
 }
 ],
 [
@@ -3935,7 +3935,7 @@
 "locals": [],
 "task": "main",
 "i": 118,
-"t": 20.166
+"t": 30.758
 },
 {
 "k": "call",
@@ -3971,7 +3971,7 @@
 "async": true,
 "task": "main",
 "i": 119,
-"t": 20.338
+"t": 31.089
 },
 {
 "k": "set",
@@ -3982,7 +3982,7 @@
 "by": "c39",
 "task": "main",
 "i": 120,
-"t": 20.392
+"t": 31.197
 },
 {
 "k": "set",
@@ -3993,7 +3993,7 @@
 "by": "c39",
 "task": "main",
 "i": 121,
-"t": 20.395
+"t": 31.203
 },
 {
 "k": "set",
@@ -4004,7 +4004,7 @@
 "by": "c39",
 "task": "main",
 "i": 122,
-"t": 20.397
+"t": 31.207
 },
 {
 "k": "pause",
@@ -4017,7 +4017,7 @@
 },
 "task": "main",
 "i": 123,
-"t": 20.479
+"t": 31.366
 },
 {
 "k": "pause",
@@ -4030,7 +4030,7 @@
 },
 "task": "main",
 "i": 124,
-"t": 20.589
+"t": 31.588
 },
 {
 "k": "pause",
@@ -4043,7 +4043,7 @@
 },
 "task": "main",
 "i": 125,
-"t": 20.699
+"t": 31.83
 },
 {
 "k": "pause",
@@ -4056,7 +4056,7 @@
 },
 "task": "main",
 "i": 126,
-"t": 20.802
+"t": 32.016
 },
 {
 "k": "pause",
@@ -4069,7 +4069,7 @@
 },
 "task": "main",
 "i": 127,
-"t": 20.906
+"t": 32.156
 },
 {
 "k": "pause",
@@ -4082,7 +4082,7 @@
 },
 "task": "main",
 "i": 128,
-"t": 21.011
+"t": 32.286
 },
 {
 "k": "pause",
@@ -4095,7 +4095,7 @@
 },
 "task": "main",
 "i": 129,
-"t": 21.121
+"t": 32.436
 },
 {
 "k": "pause",
@@ -4108,7 +4108,7 @@
 },
 "task": "main",
 "i": 130,
-"t": 21.25
+"t": 32.571
 },
 {
 "k": "pause",
@@ -4121,7 +4121,7 @@
 },
 "task": "main",
 "i": 131,
-"t": 21.358
+"t": 32.721
 },
 {
 "k": "resume",
@@ -4129,7 +4129,7 @@
 "fn": "test_w06_part4_spans.test_a_call_that_takes_three_attempts_is_one_parent_and_three_child_spans",
 "task": "main",
 "i": 132,
-"t": 21.396
+"t": 32.796
 },
 {
 "k": "resume",
@@ -4137,7 +4137,7 @@
 "fn": "client.timed.<wrapper>",
 "task": "main",
 "i": 133,
-"t": 21.4
+"t": 32.802
 },
 {
 "k": "resume",
@@ -4145,7 +4145,7 @@
 "fn": "client.AiofetchClient.get_json",
 "task": "main",
 "i": 134,
-"t": 21.403
+"t": 32.805
 },
 {
 "k": "resume",
@@ -4153,7 +4153,7 @@
 "fn": "client.AiofetchClient._admitted",
 "task": "main",
 "i": 135,
-"t": 21.405
+"t": 32.808
 },
 {
 "k": "resume",
@@ -4161,7 +4161,7 @@
 "fn": "breaker.CircuitBreaker.call",
 "task": "main",
 "i": 136,
-"t": 21.408
+"t": 32.812
 },
 {
 "k": "resume",
@@ -4169,7 +4169,7 @@
 "fn": "client.AiofetchClient._admitted.<retried_call>",
 "task": "main",
 "i": 137,
-"t": 21.41
+"t": 32.815
 },
 {
 "k": "resume",
@@ -4177,7 +4177,7 @@
 "fn": "client.AiofetchClient._with_retries",
 "task": "main",
 "i": 138,
-"t": 21.412
+"t": 32.818
 },
 {
 "k": "resume",
@@ -4185,7 +4185,7 @@
 "fn": "client.AiofetchClient._attempt",
 "task": "main",
 "i": 139,
-"t": 21.415
+"t": 32.821
 },
 {
 "k": "resume",
@@ -4193,7 +4193,7 @@
 "fn": "flaky.FlakyAPI.get",
 "task": "main",
 "i": 140,
-"t": 21.417
+"t": 32.825
 },
 {
 "k": "call",
@@ -4222,7 +4222,7 @@
 "self": "o1",
 "task": "main",
 "i": 141,
-"t": 21.583
+"t": 33.067
 },
 {
 "k": "set",
@@ -4233,7 +4233,7 @@
 "by": "c40",
 "task": "main",
 "i": 142,
-"t": 21.625
+"t": 33.122
 },
 {
 "k": "return",
@@ -4246,7 +4246,7 @@
 "locals": [],
 "task": "main",
 "i": 143,
-"t": 21.701
+"t": 33.213
 },
 {
 "k": "call",
@@ -4296,7 +4296,7 @@
 },
 "task": "main",
 "i": 144,
-"t": 21.854
+"t": 33.402
 },
 {
 "k": "new",
@@ -4349,7 +4349,7 @@
 "self": "o8",
 "task": "main",
 "i": 145,
-"t": 22.063
+"t": 33.664
 },
 {
 "k": "born",
@@ -4399,7 +4399,7 @@
 },
 "task": "main",
 "i": 146,
-"t": 22.224
+"t": 33.869
 },
 {
 "k": "return",
@@ -4463,7 +4463,7 @@
 ],
 "task": "main",
 "i": 147,
-"t": 22.4
+"t": 34.04
 },
 {
 "k": "set",
@@ -4474,7 +4474,7 @@
 "by": "c39",
 "task": "main",
 "i": 148,
-"t": 22.807
+"t": 34.091
 },
 {
 "k": "return",
@@ -4529,7 +4529,7 @@
 ],
 "task": "main",
 "i": 149,
-"t": 23.334
+"t": 34.194
 },
 {
 "k": "call",
@@ -4598,7 +4598,7 @@
 },
 "task": "main",
 "i": 150,
-"t": 23.567
+"t": 34.456
 },
 {
 "k": "call",
@@ -4633,7 +4633,7 @@
 },
 "task": "main",
 "i": 151,
-"t": 23.72
+"t": 35.324
 },
 {
 "k": "return",
@@ -4646,7 +4646,7 @@
 "locals": [],
 "task": "main",
 "i": 152,
-"t": 23.832
+"t": 35.469
 },
 {
 "k": "call",
@@ -4673,7 +4673,7 @@
 },
 "task": "main",
 "i": 153,
-"t": 23.966
+"t": 35.641
 },
 {
 "k": "return",
@@ -4693,7 +4693,7 @@
 ],
 "task": "main",
 "i": 154,
-"t": 24.075
+"t": 35.803
 },
 {
 "k": "new",
@@ -4735,7 +4735,7 @@
 "self": "o9",
 "task": "main",
 "i": 155,
-"t": 24.278
+"t": 36.036
 },
 {
 "k": "born",
@@ -4782,7 +4782,7 @@
 },
 "task": "main",
 "i": 156,
-"t": 24.55
+"t": 36.37
 },
 {
 "k": "return",
@@ -4840,7 +4840,7 @@
 ],
 "task": "main",
 "i": 157,
-"t": 24.677
+"t": 36.526
 },
 {
 "k": "throw",
@@ -4888,7 +4888,7 @@
 },
 "task": "main",
 "i": 158,
-"t": 24.717
+"t": 36.573
 },
 {
 "k": "catch",
@@ -4936,7 +4936,7 @@
 },
 "task": "main",
 "i": 159,
-"t": 24.748
+"t": 36.614
 },
 {
 "k": "catch",
@@ -4984,7 +4984,7 @@
 },
 "task": "main",
 "i": 160,
-"t": 25.807
+"t": 38.233
 },
 {
 "k": "catch",
@@ -5032,7 +5032,7 @@
 },
 "task": "main",
 "i": 161,
-"t": 25.848
+"t": 38.286
 },
 {
 "k": "raise",
@@ -5116,7 +5116,7 @@
 {
 "t": "_Span",
 "lib": "opentelemetry",
-"v": "_Span(name=\"GET /items/{id}\", context=SpanContext(trace_id=0x5a1bd8574943d7373d\u2026"
+"v": "_Span(name=\"GET /items/{id}\", context=SpanContext(trace_id=0xea9a4a6867b9407d2a\u2026"
 }
 ],
 [
@@ -5154,7 +5154,7 @@
 ],
 "task": "main",
 "i": 162,
-"t": 26.091
+"t": 38.602
 },
 {
 "k": "throw",
@@ -5202,7 +5202,7 @@
 },
 "task": "main",
 "i": 163,
-"t": 26.138
+"t": 38.666
 },
 {
 "k": "catch",
@@ -5250,7 +5250,7 @@
 },
 "task": "main",
 "i": 164,
-"t": 26.201
+"t": 38.728
 },
 {
 "k": "call",
@@ -5309,7 +5309,7 @@
 },
 "task": "main",
 "i": 165,
-"t": 26.479
+"t": 39.125
 },
 {
 "k": "return",
@@ -5322,7 +5322,7 @@
 "locals": [],
 "task": "main",
 "i": 166,
-"t": 26.594
+"t": 39.288
 },
 {
 "k": "call",
@@ -5336,7 +5336,7 @@
 {
 "t": "RetryCallState",
 "lib": "tenacity",
-"v": "<RetryCallState 134478368880160: attempt #2; slept for 0.33; last result: faile\u2026"
+"v": "<RetryCallState 129624406103376: attempt #2; slept for 0.49; last result: faile\u2026"
 }
 ]
 ],
@@ -5351,7 +5351,7 @@
 },
 "task": "main",
 "i": 167,
-"t": 26.809
+"t": 39.583
 },
 {
 "k": "return",
@@ -5359,7 +5359,7 @@
 "fn": "retry.wait_with_retry_after.<wait>",
 "value": {
 "t": "float",
-"v": 0.473621
+"v": 0.445833
 },
 "locals": [
 [
@@ -5405,13 +5405,13 @@
 {
 "t": "wait_random_exponential",
 "lib": "tenacity",
-"v": "<tenacity.wait.wait_random_exponential object at 0x7a4eaf683230>"
+"v": "<tenacity.wait.wait_random_exponential object at 0x75e488ae1160>"
 }
 ]
 ],
 "task": "main",
 "i": 168,
-"t": 26.991
+"t": 39.945
 },
 {
 "k": "call",
@@ -5425,7 +5425,7 @@
 {
 "t": "RetryCallState",
 "lib": "tenacity",
-"v": "<RetryCallState 134478368880160: attempt #2; slept for 0.81; last result: faile\u2026"
+"v": "<RetryCallState 129624406103376: attempt #2; slept for 0.94; last result: faile\u2026"
 }
 ]
 ],
@@ -5440,7 +5440,7 @@
 },
 "task": "main",
 "i": 169,
-"t": 27.249
+"t": 40.494
 },
 {
 "k": "call",
@@ -5454,7 +5454,7 @@
 {
 "t": "RetryCallState",
 "lib": "tenacity",
-"v": "<RetryCallState 134478368880160: attempt #2; slept for 0.81; last result: faile\u2026"
+"v": "<RetryCallState 129624406103376: attempt #2; slept for 0.94; last result: faile\u2026"
 }
 ]
 ],
@@ -5470,7 +5470,7 @@
 "self": "o2",
 "task": "main",
 "i": 170,
-"t": 27.418
+"t": 40.883
 },
 {
 "k": "set",
@@ -5481,7 +5481,7 @@
 "by": "c51",
 "task": "main",
 "i": 171,
-"t": 27.472
+"t": 41.022
 },
 {
 "k": "return",
@@ -5493,7 +5493,7 @@
 "locals": [],
 "task": "main",
 "i": 172,
-"t": 27.532
+"t": 41.147
 },
 {
 "k": "log",
@@ -5501,7 +5501,7 @@
 "msg": "retrying after /items/7: 503 Service Unavailable",
 "task": "main",
 "i": 173,
-"t": 27.619
+"t": 41.329
 },
 {
 "k": "return",
@@ -5515,7 +5515,7 @@
 "delay",
 {
 "t": "float",
-"v": 0.473621
+"v": 0.445833
 }
 ],
 [
@@ -5574,7 +5574,7 @@
 "request_id",
 {
 "t": "str",
-"v": "62a9b485-27ca-4795-bae2-b784a05bca83"
+"v": "8cb5860e-b10d-476c-9bd2-fa8c11d420e8"
 }
 ],
 [
@@ -5588,7 +5588,7 @@
 "delay",
 {
 "t": "float",
-"v": 0.474
+"v": 0.446
 }
 ]
 ]
@@ -5612,7 +5612,7 @@
 ],
 "task": "main",
 "i": 174,
-"t": 27.86
+"t": 41.816
 },
 {
 "k": "call",
@@ -5626,7 +5626,7 @@
 {
 "t": "DoSleep",
 "lib": "tenacity",
-"v": "0.4736207050143677"
+"v": "0.4458328825440423"
 }
 ]
 ],
@@ -5642,7 +5642,7 @@
 "async": true,
 "task": "main",
 "i": 175,
-"t": 28.037
+"t": 42.111
 },
 {
 "k": "return",
@@ -5654,7 +5654,7 @@
 "locals": [],
 "task": "main",
 "i": 176,
-"t": 28.172
+"t": 42.252
 },
 {
 "k": "call",
@@ -5697,7 +5697,7 @@
 "async": true,
 "task": "main",
 "i": 177,
-"t": 28.358
+"t": 42.5
 },
 {
 "k": "set",
@@ -5708,7 +5708,7 @@
 "by": "c53",
 "task": "main",
 "i": 178,
-"t": 28.426
+"t": 42.588
 },
 {
 "k": "call",
@@ -5736,7 +5736,7 @@
 },
 "task": "main",
 "i": 179,
-"t": 28.507
+"t": 42.708
 },
 {
 "k": "call",
@@ -5750,7 +5750,7 @@
 {
 "t": "list_iterator",
 "lib": "builtins",
-"v": "<list_iterator object at 0x7a4eb9533250>"
+"v": "<list_iterator object at 0x75e492933220>"
 }
 ]
 ],
@@ -5765,7 +5765,7 @@
 },
 "task": "main",
 "i": 180,
-"t": 28.662
+"t": 42.899
 },
 {
 "k": "pause",
@@ -5778,7 +5778,7 @@
 },
 "task": "main",
 "i": 181,
-"t": 28.777
+"t": 43.078
 },
 {
 "k": "resume",
@@ -5786,7 +5786,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 182,
-"t": 28.782
+"t": 43.086
 },
 {
 "k": "pause",
@@ -5799,7 +5799,7 @@
 },
 "task": "main",
 "i": 183,
-"t": 28.888
+"t": 43.217
 },
 {
 "k": "resume",
@@ -5807,7 +5807,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 184,
-"t": 28.891
+"t": 43.221
 },
 {
 "k": "pause",
@@ -5820,7 +5820,7 @@
 },
 "task": "main",
 "i": 185,
-"t": 29.0
+"t": 43.35
 },
 {
 "k": "resume",
@@ -5828,7 +5828,7 @@
 "fn": "telemetry.route_of.<<genexpr>>",
 "task": "main",
 "i": 186,
-"t": 29.004
+"t": 43.353
 },
 {
 "k": "return",
@@ -5848,7 +5848,7 @@
 ],
 "task": "main",
 "i": 187,
-"t": 29.108
+"t": 43.484
 },
 {
 "k": "return",
@@ -5861,7 +5861,7 @@
 "locals": [],
 "task": "main",
 "i": 188,
-"t": 29.24
+"t": 43.614
 },
 {
 "k": "call",
@@ -5882,7 +5882,7 @@
 "self": "o2",
 "task": "main",
 "i": 189,
-"t": 29.521
+"t": 44.052
 },
 {
 "k": "return",
@@ -5949,7 +5949,7 @@
 {
 "t": "Random",
 "lib": "random",
-"v": "<random.Random object at 0x3d3725b0>"
+"v": "<random.Random object at 0x8afac70>"
 }
 ],
 [
@@ -5994,7 +5994,7 @@
 "locals": [],
 "task": "main",
 "i": 190,
-"t": 29.658
+"t": 44.222
 },
 {
 "k": "call",
@@ -6030,7 +6030,7 @@
 "async": true,
 "task": "main",
 "i": 191,
-"t": 29.825
+"t": 44.413
 },
 {
 "k": "set",
@@ -6041,7 +6041,7 @@
 "by": "c57",
 "task": "main",
 "i": 192,
-"t": 29.876
+"t": 44.471
 },
 {
 "k": "set",
@@ -6052,7 +6052,7 @@
 "by": "c57",
 "task": "main",
 "i": 193,
-"t": 29.879
+"t": 44.475
 },
 {
 "k": "set",
@@ -6063,7 +6063,7 @@
 "by": "c57",
 "task": "main",
 "i": 194,
-"t": 29.881
+"t": 44.477
 },
 {
 "k": "pause",
@@ -6076,7 +6076,7 @@
 },
 "task": "main",
 "i": 195,
-"t": 29.961
+"t": 44.574
 },
 {
 "k": "pause",
@@ -6089,7 +6089,7 @@
 },
 "task": "main",
 "i": 196,
-"t": 30.068
+"t": 44.723
 },
 {
 "k": "pause",
@@ -6102,7 +6102,7 @@
 },
 "task": "main",
 "i": 197,
-"t": 30.196
+"t": 44.858
 },
 {
 "k": "pause",
@@ -6115,7 +6115,7 @@
 },
 "task": "main",
 "i": 198,
-"t": 30.303
+"t": 44.996
 },
 {
 "k": "pause",
@@ -6128,7 +6128,7 @@
 },
 "task": "main",
 "i": 199,
-"t": 30.412
+"t": 45.139
 },
 {
 "k": "pause",
@@ -6141,7 +6141,7 @@
 },
 "task": "main",
 "i": 200,
-"t": 30.519
+"t": 45.273
 },
 {
 "k": "pause",
@@ -6154,7 +6154,7 @@
 },
 "task": "main",
 "i": 201,
-"t": 30.624
+"t": 45.408
 },
 {
 "k": "pause",
@@ -6167,7 +6167,7 @@
 },
 "task": "main",
 "i": 202,
-"t": 30.729
+"t": 45.539
 },
 {
 "k": "pause",
@@ -6180,7 +6180,7 @@
 },
 "task": "main",
 "i": 203,
-"t": 30.834
+"t": 45.67
 },
 {
 "k": "resume",
@@ -6188,7 +6188,7 @@
 "fn": "test_w06_part4_spans.test_a_call_that_takes_three_attempts_is_one_parent_and_three_child_spans",
 "task": "main",
 "i": 204,
-"t": 30.865
+"t": 45.736
 },
 {
 "k": "resume",
@@ -6196,7 +6196,7 @@
 "fn": "client.timed.<wrapper>",
 "task": "main",
 "i": 205,
-"t": 30.869
+"t": 45.741
 },
 {
 "k": "resume",
@@ -6204,7 +6204,7 @@
 "fn": "client.AiofetchClient.get_json",
 "task": "main",
 "i": 206,
-"t": 30.872
+"t": 45.744
 },
 {
 "k": "resume",
@@ -6212,7 +6212,7 @@
 "fn": "client.AiofetchClient._admitted",
 "task": "main",
 "i": 207,
-"t": 30.874
+"t": 45.747
 },
 {
 "k": "resume",
@@ -6220,7 +6220,7 @@
 "fn": "breaker.CircuitBreaker.call",
 "task": "main",
 "i": 208,
-"t": 30.877
+"t": 45.75
 },
 {
 "k": "resume",
@@ -6228,7 +6228,7 @@
 "fn": "client.AiofetchClient._admitted.<retried_call>",
 "task": "main",
 "i": 209,
-"t": 30.879
+"t": 45.753
 },
 {
 "k": "resume",
@@ -6236,7 +6236,7 @@
 "fn": "client.AiofetchClient._with_retries",
 "task": "main",
 "i": 210,
-"t": 30.881
+"t": 45.756
 },
 {
 "k": "resume",
@@ -6244,7 +6244,7 @@
 "fn": "client.AiofetchClient._attempt",
 "task": "main",
 "i": 211,
-"t": 30.887
+"t": 45.76
 },
 {
 "k": "resume",
@@ -6252,7 +6252,7 @@
 "fn": "flaky.FlakyAPI.get",
 "task": "main",
 "i": 212,
-"t": 30.889
+"t": 45.762
 },
 {
 "k": "call",
@@ -6281,7 +6281,7 @@
 "self": "o1",
 "task": "main",
 "i": 213,
-"t": 31.042
+"t": 45.953
 },
 {
 "k": "set",
@@ -6292,7 +6292,7 @@
 "by": "c58",
 "task": "main",
 "i": 214,
-"t": 31.083
+"t": 46.016
 },
 {
 "k": "return",
@@ -6305,7 +6305,7 @@
 "locals": [],
 "task": "main",
 "i": 215,
-"t": 31.173
+"t": 46.108
 },
 {
 "k": "call",
@@ -6333,7 +6333,7 @@
 },
 "task": "main",
 "i": 216,
-"t": 31.319
+"t": 46.286
 },
 {
 "k": "return",
@@ -6377,7 +6377,7 @@
 ],
 "task": "main",
 "i": 217,
-"t": 31.446
+"t": 46.439
 },
 {
 "k": "call",
@@ -6434,7 +6434,7 @@
 },
 "task": "main",
 "i": 218,
-"t": 31.59
+"t": 46.621
 },
 {
 "k": "new",
@@ -6487,7 +6487,7 @@
 "self": "o10",
 "task": "main",
 "i": 219,
-"t": 31.784
+"t": 46.888
 },
 {
 "k": "born",
@@ -6537,7 +6537,7 @@
 },
 "task": "main",
 "i": 220,
-"t": 31.938
+"t": 47.084
 },
 {
 "k": "return",
@@ -6601,7 +6601,7 @@
 ],
 "task": "main",
 "i": 221,
-"t": 32.088
+"t": 47.254
 },
 {
 "k": "set",
@@ -6612,7 +6612,7 @@
 "by": "c57",
 "task": "main",
 "i": 222,
-"t": 32.129
+"t": 47.3
 },
 {
 "k": "return",
@@ -6667,7 +6667,7 @@
 ],
 "task": "main",
 "i": 223,
-"t": 32.26
+"t": 47.418
 },
 {
 "k": "call",
@@ -6688,7 +6688,7 @@
 "self": "o10",
 "task": "main",
 "i": 224,
-"t": 32.445
+"t": 47.616
 },
 {
 "k": "return",
@@ -6741,7 +6741,7 @@
 ],
 "task": "main",
 "i": 225,
-"t": 32.61
+"t": 47.812
 },
 {
 "k": "return",
@@ -6810,7 +6810,7 @@
 {
 "t": "_Span",
 "lib": "opentelemetry",
-"v": "_Span(name=\"GET /items/{id}\", context=SpanContext(trace_id=0x5a1bd8574943d7373d\u2026"
+"v": "_Span(name=\"GET /items/{id}\", context=SpanContext(trace_id=0xea9a4a6867b9407d2a\u2026"
 }
 ],
 [
@@ -6848,7 +6848,7 @@
 ],
 "task": "main",
 "i": 226,
-"t": 32.872
+"t": 48.113
 },
 {
 "k": "return",
@@ -6880,7 +6880,7 @@
 {
 "t": "AsyncRetrying",
 "lib": "tenacity",
-"v": "<AsyncRetrying object at 0x7a4eaf6834d0 (stop=<tenacity.stop.stop_after_attempt\u2026"
+"v": "<AsyncRetrying object at 0x75e488ae1400 (stop=<tenacity.stop.stop_after_attempt\u2026"
 }
 ],
 [
@@ -6888,13 +6888,13 @@
 {
 "t": "AttemptManager",
 "lib": "tenacity",
-"v": "<tenacity.AttemptManager object at 0x7a4eaf7ae350>"
+"v": "<tenacity.AttemptManager object at 0x75e488ad4b90>"
 }
 ]
 ],
 "task": "main",
 "i": 227,
-"t": 33.101
+"t": 48.391
 },
 {
 "k": "return",
@@ -6937,7 +6937,7 @@
 ],
 "task": "main",
 "i": 228,
-"t": 33.26
+"t": 48.54
 },
 {
 "k": "call",
@@ -6958,7 +6958,7 @@
 "self": "o4",
 "task": "main",
 "i": 229,
-"t": 33.421
+"t": 48.751
 },
 {
 "k": "return",
@@ -6970,7 +6970,7 @@
 "locals": [],
 "task": "main",
 "i": 230,
-"t": 33.543
+"t": 48.89
 },
 {
 "k": "return",
@@ -7023,7 +7023,7 @@
 ],
 "task": "main",
 "i": 231,
-"t": 33.675
+"t": 49.049
 },
 {
 "k": "set",
@@ -7034,7 +7034,7 @@
 "by": "c11",
 "task": "main",
 "i": 232,
-"t": 33.772
+"t": 49.168
 },
 {
 "k": "return",
@@ -7071,7 +7071,7 @@
 ],
 "task": "main",
 "i": 233,
-"t": 33.824
+"t": 49.225
 },
 {
 "k": "return",
@@ -7102,7 +7102,7 @@
 "rid",
 {
 "t": "str",
-"v": "62a9b485-27ca-4795-bae2-b784a05bca83"
+"v": "8cb5860e-b10d-476c-9bd2-fa8c11d420e8"
 }
 ],
 [
@@ -7110,7 +7110,7 @@
 {
 "t": "Token",
 "lib": "_contextvars",
-"v": "<Token used var=<ContextVar name='aiofetch_request_id' default=None at 0x7a4eb8\u2026"
+"v": "<Token used var=<ContextVar name='aiofetch_request_id' default=None at 0x75e491\u2026"
 }
 ],
 [
@@ -7161,18 +7161,18 @@
 ],
 "task": "main",
 "i": 234,
-"t": 34.572
+"t": 50.994
 },
 {
 "k": "set",
 "obj": "o3",
 "field": "seconds",
 "old": "[]",
-"new": "[0.031191434001812013]",
+"new": "[0.0464172820065869]",
 "by": "c7",
 "task": "main",
 "i": 235,
-"t": 34.639
+"t": 51.19
 },
 {
 "k": "return",
@@ -7203,7 +7203,7 @@
 "start",
 {
 "t": "float",
-"v": 20383.373247
+"v": 88435.759917
 }
 ],
 [
@@ -7216,7 +7216,7 @@
 ],
 "task": "main",
 "i": 236,
-"t": 34.73
+"t": 51.394
 },
 {
 "k": "call",
@@ -7257,7 +7257,7 @@
 "async": true,
 "task": "main",
 "i": 237,
-"t": 34.918
+"t": 51.886
 },
 {
 "k": "call",
@@ -7278,7 +7278,7 @@
 "self": "o2",
 "task": "main",
 "i": 238,
-"t": 35.079
+"t": 52.302
 },
 {
 "k": "return",
@@ -7345,7 +7345,7 @@
 {
 "t": "Random",
 "lib": "random",
-"v": "<random.Random object at 0x3d3725b0>"
+"v": "<random.Random object at 0x8afac70>"
 }
 ],
 [
@@ -7390,7 +7390,7 @@
 "locals": [],
 "task": "main",
 "i": 239,
-"t": 35.265
+"t": 52.638
 },
 {
 "k": "call",
@@ -7412,7 +7412,7 @@
 "async": true,
 "task": "main",
 "i": 240,
-"t": 35.422
+"t": 53.012
 },
 {
 "k": "return",
@@ -7424,7 +7424,7 @@
 "locals": [],
 "task": "main",
 "i": 241,
-"t": 35.545
+"t": 53.267
 },
 {
 "k": "return",
@@ -7436,7 +7436,7 @@
 "locals": [],
 "task": "main",
 "i": 242,
-"t": 35.67
+"t": 53.527
 },
 {
 "k": "return",
@@ -7510,7 +7510,7 @@
 {
 "t": "Random",
 "lib": "random",
-"v": "<random.Random object at 0x3d3725b0>"
+"v": "<random.Random object at 0x8afac70>"
 }
 ],
 [
@@ -7650,7 +7650,7 @@
 "items": [
 {
 "t": "float",
-"v": 0.031191
+"v": 0.046417
 }
 ]
 }
@@ -7736,22 +7736,22 @@
 {
 "t": "ReadableSpan",
 "lib": "opentelemetry",
-"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x7a4eaf683b60>"
+"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x75e488ae1a90>"
 },
 {
 "t": "ReadableSpan",
 "lib": "opentelemetry",
-"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x7a4eaf7af250>"
+"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x75e488ad5a90>"
 },
 {
 "t": "ReadableSpan",
 "lib": "opentelemetry",
-"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x7a4eaf7af610>"
+"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x75e488ad5e50>"
 },
 {
 "t": "ReadableSpan",
 "lib": "opentelemetry",
-"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x7a4eaf6710f0>"
+"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x75e488a7e190>"
 }
 ]
 }
@@ -7765,7 +7765,7 @@
 {
 "t": "ReadableSpan",
 "lib": "opentelemetry",
-"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x7a4eaf6710f0>"
+"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x75e488a7e190>"
 }
 ]
 }
@@ -7779,17 +7779,17 @@
 {
 "t": "ReadableSpan",
 "lib": "opentelemetry",
-"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x7a4eaf683b60>"
+"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x75e488ae1a90>"
 },
 {
 "t": "ReadableSpan",
 "lib": "opentelemetry",
-"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x7a4eaf7af250>"
+"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x75e488ad5a90>"
 },
 {
 "t": "ReadableSpan",
 "lib": "opentelemetry",
-"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x7a4eaf7af610>"
+"v": "<opentelemetry.sdk.trace.ReadableSpan object at 0x75e488ad5e50>"
 }
 ]
 }
@@ -7797,7 +7797,7 @@
 ],
 "task": "main",
 "i": 243,
-"t": 36.011
+"t": 54.332
 }
 ],
 "objects": {

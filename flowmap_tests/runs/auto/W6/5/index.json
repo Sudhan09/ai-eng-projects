@@ -1,0 +1,28 @@
+{
+ "commit": "85f444c",
+ "recorder": 7,
+ "picked": [
+  {
+   "file": "auto/W6/5/unit__test_w06_part5_client_cache__test_a_repeated_call_is_answered_from_the_cache.json",
+   "test": "tests/unit/test_w06_part5_client_cache.py",
+   "name": "test_a_repeated_call_is_answered_from_the_cache",
+   "fn": "test_a_repeated_call_is_answered_from_the_cache",
+   "title": "A repeated call is answered from the cache",
+   "score": 30
+  },
+  {
+   "file": "auto/W6/5/unit__test_w06_part5_cache__test_the_least_recently_used_entry_goes_first.json",
+   "test": "tests/unit/test_w06_part5_cache.py",
+   "name": "test_the_least_recently_used_entry_goes_first",
+   "fn": "test_the_least_recently_used_entry_goes_first",
+   "title": "The least recently used entry goes first",
+   "score": 3
+  }
+ ],
+ "skipped": [
+  [
+   "tests/unit/test_w06_part5_client_cache.py::test_three_hundred_distinct_paths_never_grow_the_cache_past_its_size",
+   "too long (20000 events)"
+  ]
+ ]
+}

@@ -10,6 +10,7 @@ Reusable checklists from each Part's "Reuse it" (checked against the video scrip
 - [[#Part 2 template - Unit tests (every async client)]]
 - [[#Part 3 template - Test pyramid (every project's test layers)]]
 - [[#Part 4 template - Telemetry and the gate (every service I instrument)]]
+- [[#Part 5 template - Measured, bounded and flat (every long-running client)]]
 
 ---
 
@@ -163,6 +164,30 @@ The blanks, as Part 4 fills them for aiofetch:
 3. The CI command: `uv run pre-commit run --all-files` (a commit can skip hooks with `--no-verify`, CI can't).
 
 The video's "your turn": a teammate wants the user's email on every span. No: an email is personal data, and spans get copied to vendors and dashboards. Use the request ID, and keep the user-to-ID link inside your own service. `get_json` already puts that ID on its span (`aiofetch.request_id`), so nothing to write.
+
+---
+
+### Part 5 template - Measured, bounded and flat (every long-running client)
+
+**Takeaway:** every cache has both limits (size and age) and stores the answer after the await; anything kept per call gets a limit; a seeded 10,000-call harness proves memory stays flat.
+
+```text
+cache     TTLCache(maxsize, ttl): both required; store after the await   <- blank 1: the key
+lists     anything appended per call has a bound: deque(maxlen=N)
+harness   N seeded calls; snapshot every N/10; gc.collect() first
+leak      a line that grows at every checkpoint, by more than T           <- blank 2: T
+report    RSS beside traced memory, so fragmentation shows                <- blank 3: the file
+```
+
+The blanks, as Part 5 fills them for aiofetch:
+
+1. The key: the path plus its parameters as sorted pairs, so the same parameters in any order make one key (a tuple, because a dict can't be hashed).
+2. T: `GROWTH = 10 * 1024` bytes overall. The cache's line grows then stops at maxsize, so it isn't a leak.
+3. The file: `perf/rss.csv`, for the graph in PERF.md.
+
+The planned mistake: Week 4's `timed` decorator appended every call's time to `Stats.seconds`, a list nothing emptied. Fix: `deque(maxlen=1000)`.
+
+The video's "your turn": a teammate adds `self.seen.add(path)` to get_json. The set grows with every new path, so its line grows at every checkpoint and the run exits 1. Fix: count route templates with a `Counter` instead; 10,000 paths make one key.
 
 ---
 

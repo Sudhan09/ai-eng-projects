@@ -1,0 +1,694 @@
+{
+"run": "tests/unit/test_w06_part5_cache.py::test_the_least_recently_used_entry_goes_first",
+"status": "passed",
+"events": [
+{
+"k": "call",
+"id": "c1",
+"fn": "test_w06_part5_cache.test_the_least_recently_used_entry_goes_first",
+"parent": null,
+"via": null,
+"args": [],
+"site": null,
+"def": {
+"file": "tests/unit/test_w06_part5_cache.py",
+"line": 4
+},
+"task": "sync",
+"i": 0,
+"t": 0.254
+},
+{
+"k": "new",
+"id": "c2",
+"fn": "cache.TTLCache",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"maxsize",
+{
+"t": "int",
+"v": 2
+}
+],
+[
+"ttl",
+{
+"t": "int",
+"v": 60
+}
+],
+[
+"clock",
+{
+"t": "function",
+"v": "monotonic"
+}
+]
+],
+"site": {
+"file": "tests/unit/test_w06_part5_cache.py",
+"line": 5,
+"text": "cache: TTLCache[str, int] = TTLCache(2, ttl=60)"
+},
+"def": {
+"file": "src/aiofetch/cache.py",
+"line": 11
+},
+"self": "o1",
+"task": "sync",
+"i": 1,
+"t": 0.82
+},
+{
+"k": "born",
+"id": "c2",
+"fn": "cache.TTLCache",
+"value": {
+"t": "None"
+},
+"locals": [],
+"obj": {
+"t": "TTLCache",
+"obj": "o1",
+"name": "TTLCache#1",
+"fields": [
+[
+"maxsize",
+{
+"t": "int",
+"v": 2
+}
+],
+[
+"ttl",
+{
+"t": "int",
+"v": 60
+}
+],
+[
+"data",
+{
+"t": "OrderedDict",
+"lib": "collections",
+"v": "OrderedDict()"
+}
+],
+[
+"hits",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"misses",
+{
+"t": "int",
+"v": 0
+}
+],
+[
+"evictions",
+{
+"t": "int",
+"v": 0
+}
+]
+]
+},
+"task": "sync",
+"i": 2,
+"t": 1.001
+},
+{
+"k": "call",
+"id": "c3",
+"fn": "cache.TTLCache.put",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"key",
+{
+"t": "str",
+"v": "a"
+}
+],
+[
+"value",
+{
+"t": "int",
+"v": 1
+}
+]
+],
+"site": {
+"file": "tests/unit/test_w06_part5_cache.py",
+"line": 6,
+"text": "cache.put(\"a\", 1)"
+},
+"def": {
+"file": "src/aiofetch/cache.py",
+"line": 38
+},
+"self": "o1",
+"task": "sync",
+"i": 3,
+"t": 1.122
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "data",
+"old": "OrderedDict()",
+"new": "OrderedDict({'a': (91362.517867917, 1)})",
+"by": "c3",
+"task": "sync",
+"i": 4,
+"t": 1.18
+},
+{
+"k": "return",
+"id": "c3",
+"fn": "cache.TTLCache.put",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "sync",
+"i": 5,
+"t": 1.194
+},
+{
+"k": "call",
+"id": "c4",
+"fn": "cache.TTLCache.put",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"key",
+{
+"t": "str",
+"v": "b"
+}
+],
+[
+"value",
+{
+"t": "int",
+"v": 2
+}
+]
+],
+"site": {
+"file": "tests/unit/test_w06_part5_cache.py",
+"line": 7,
+"text": "cache.put(\"b\", 2)"
+},
+"def": {
+"file": "src/aiofetch/cache.py",
+"line": 38
+},
+"self": "o1",
+"task": "sync",
+"i": 6,
+"t": 1.306
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "data",
+"old": "OrderedDict({'a': (91362.517867917, 1)})",
+"new": "OrderedDict({'a': (91362.517867917, 1), 'b': (91362.518051753, 2)})",
+"by": "c4",
+"task": "sync",
+"i": 7,
+"t": 1.357
+},
+{
+"k": "return",
+"id": "c4",
+"fn": "cache.TTLCache.put",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "sync",
+"i": 8,
+"t": 1.368
+},
+{
+"k": "call",
+"id": "c5",
+"fn": "cache.TTLCache.get",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"key",
+{
+"t": "str",
+"v": "a"
+}
+]
+],
+"site": {
+"file": "tests/unit/test_w06_part5_cache.py",
+"line": 8,
+"text": "cache.get(\"a\")  # a is now the most recently used"
+},
+"def": {
+"file": "src/aiofetch/cache.py",
+"line": 27
+},
+"self": "o1",
+"task": "sync",
+"i": 9,
+"t": 1.455
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "data",
+"old": "OrderedDict({'a': (91362.517867917, 1), 'b': (91362.518051753, 2)})",
+"new": "OrderedDict({'b': (91362.518051753, 2), 'a': (91362.517867917, 1)})",
+"by": "c5",
+"task": "sync",
+"i": 10,
+"t": 1.499
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "hits",
+"old": "0",
+"new": "1",
+"by": "c5",
+"task": "sync",
+"i": 11,
+"t": 1.503
+},
+{
+"k": "return",
+"id": "c5",
+"fn": "cache.TTLCache.get",
+"value": {
+"t": "int",
+"v": 1
+},
+"locals": [
+[
+"entry",
+{
+"t": "tuple",
+"n": 2,
+"items": [
+{
+"t": "float",
+"v": 91362.517868
+},
+{
+"t": "int",
+"v": 1
+}
+]
+}
+]
+],
+"task": "sync",
+"i": 12,
+"t": 1.523
+},
+{
+"k": "call",
+"id": "c6",
+"fn": "cache.TTLCache.put",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"key",
+{
+"t": "str",
+"v": "c"
+}
+],
+[
+"value",
+{
+"t": "int",
+"v": 3
+}
+]
+],
+"site": {
+"file": "tests/unit/test_w06_part5_cache.py",
+"line": 9,
+"text": "cache.put(\"c\", 3)"
+},
+"def": {
+"file": "src/aiofetch/cache.py",
+"line": 38
+},
+"self": "o1",
+"task": "sync",
+"i": 13,
+"t": 1.604
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "data",
+"old": "OrderedDict({'b': (91362.518051753, 2), 'a': (91362.517867917, 1)})",
+"new": "OrderedDict({'a': (91362.517867917, 1), 'c': (91362.518348421, 3)})",
+"by": "c6",
+"task": "sync",
+"i": 14,
+"t": 1.673
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "evictions",
+"old": "0",
+"new": "1",
+"by": "c6",
+"task": "sync",
+"i": 15,
+"t": 1.679
+},
+{
+"k": "return",
+"id": "c6",
+"fn": "cache.TTLCache.put",
+"value": {
+"t": "None"
+},
+"locals": [],
+"task": "sync",
+"i": 16,
+"t": 1.689
+},
+{
+"k": "call",
+"id": "c7",
+"fn": "cache.TTLCache.get",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"key",
+{
+"t": "str",
+"v": "a"
+}
+]
+],
+"site": {
+"file": "tests/unit/test_w06_part5_cache.py",
+"line": 10,
+"text": "assert (cache.get(\"a\"), cache.get(\"b\"), cache.get(\"c\")) == (1, None, 3)"
+},
+"def": {
+"file": "src/aiofetch/cache.py",
+"line": 27
+},
+"self": "o1",
+"task": "sync",
+"i": 17,
+"t": 1.77
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "data",
+"old": "OrderedDict({'a': (91362.517867917, 1), 'c': (91362.518348421, 3)})",
+"new": "OrderedDict({'c': (91362.518348421, 3), 'a': (91362.517867917, 1)})",
+"by": "c7",
+"task": "sync",
+"i": 18,
+"t": 1.812
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "hits",
+"old": "1",
+"new": "2",
+"by": "c7",
+"task": "sync",
+"i": 19,
+"t": 1.816
+},
+{
+"k": "return",
+"id": "c7",
+"fn": "cache.TTLCache.get",
+"value": {
+"t": "int",
+"v": 1
+},
+"locals": [
+[
+"entry",
+{
+"t": "tuple",
+"n": 2,
+"items": [
+{
+"t": "float",
+"v": 91362.517868
+},
+{
+"t": "int",
+"v": 1
+}
+]
+}
+]
+],
+"task": "sync",
+"i": 20,
+"t": 1.833
+},
+{
+"k": "call",
+"id": "c8",
+"fn": "cache.TTLCache.get",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"key",
+{
+"t": "str",
+"v": "b"
+}
+]
+],
+"site": {
+"file": "tests/unit/test_w06_part5_cache.py",
+"line": 10,
+"text": "assert (cache.get(\"a\"), cache.get(\"b\"), cache.get(\"c\")) == (1, None, 3)"
+},
+"def": {
+"file": "src/aiofetch/cache.py",
+"line": 27
+},
+"self": "o1",
+"task": "sync",
+"i": 21,
+"t": 1.908
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "misses",
+"old": "0",
+"new": "1",
+"by": "c8",
+"task": "sync",
+"i": 22,
+"t": 1.946
+},
+{
+"k": "return",
+"id": "c8",
+"fn": "cache.TTLCache.get",
+"value": {
+"t": "None"
+},
+"locals": [
+[
+"entry",
+{
+"t": "None"
+}
+]
+],
+"task": "sync",
+"i": 23,
+"t": 1.957
+},
+{
+"k": "call",
+"id": "c9",
+"fn": "cache.TTLCache.get",
+"parent": "c1",
+"via": null,
+"args": [
+[
+"key",
+{
+"t": "str",
+"v": "c"
+}
+]
+],
+"site": {
+"file": "tests/unit/test_w06_part5_cache.py",
+"line": 10,
+"text": "assert (cache.get(\"a\"), cache.get(\"b\"), cache.get(\"c\")) == (1, None, 3)"
+},
+"def": {
+"file": "src/aiofetch/cache.py",
+"line": 27
+},
+"self": "o1",
+"task": "sync",
+"i": 24,
+"t": 2.029
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "data",
+"old": "OrderedDict({'c': (91362.518348421, 3), 'a': (91362.517867917, 1)})",
+"new": "OrderedDict({'a': (91362.517867917, 1), 'c': (91362.518348421, 3)})",
+"by": "c9",
+"task": "sync",
+"i": 25,
+"t": 2.079
+},
+{
+"k": "set",
+"obj": "o1",
+"field": "hits",
+"old": "2",
+"new": "3",
+"by": "c9",
+"task": "sync",
+"i": 26,
+"t": 2.084
+},
+{
+"k": "return",
+"id": "c9",
+"fn": "cache.TTLCache.get",
+"value": {
+"t": "int",
+"v": 3
+},
+"locals": [
+[
+"entry",
+{
+"t": "tuple",
+"n": 2,
+"items": [
+{
+"t": "float",
+"v": 91362.518348
+},
+{
+"t": "int",
+"v": 3
+}
+]
+}
+]
+],
+"task": "sync",
+"i": 27,
+"t": 2.098
+},
+{
+"k": "return",
+"id": "c1",
+"fn": "test_w06_part5_cache.test_the_least_recently_used_entry_goes_first",
+"value": {
+"t": "None"
+},
+"locals": [
+[
+"cache",
+{
+"t": "TTLCache",
+"obj": "o1",
+"name": "TTLCache#1",
+"fields": [
+[
+"maxsize",
+{
+"t": "int",
+"v": 2
+}
+],
+[
+"ttl",
+{
+"t": "int",
+"v": 60
+}
+],
+[
+"data",
+{
+"t": "OrderedDict",
+"lib": "collections",
+"v": "OrderedDict({'a': (91362.517867917, 1), 'c': (91362.518348421, 3)})"
+}
+],
+[
+"hits",
+{
+"t": "int",
+"v": 3
+}
+],
+[
+"misses",
+{
+"t": "int",
+"v": 1
+}
+],
+[
+"evictions",
+{
+"t": "int",
+"v": 1
+}
+]
+]
+}
+]
+],
+"task": "sync",
+"i": 28,
+"t": 2.174
+}
+],
+"objects": {
+"o1": {
+"cls": "cache.TTLCache",
+"name": "TTLCache#1",
+"born": "c1"
+}
+},
+"tasks": []
+}

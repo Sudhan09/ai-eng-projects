@@ -1,65 +1,188 @@
 # Week 6 - Theory notes
 
-One takeaway per concept. Practical templates and interview notes: [[w06_practical]].
+One takeaway per concept, in short numbered points. Practical templates and interview notes: [[w06_practical]].
 
 ---
 
-- **C1. One file declares the package:** pyproject.toml is the package's label: name, Python version, dependencies. Hatchling only packs the code. The version lives in one place, _version.py.
+### C1. One file declares the package
+
+1. **The label:** pyproject.toml holds the name, the Python version and the dependencies. PEP 621 sets the rules for this project table.
+2. **The packer:** the build-system table names hatchling. It only packs the code, so it never goes in dependencies.
+3. **One version:** the version lives only in `_version.py`. Hatchling and aiofetch both read it, so one edit updates both.
 
 ---
 
-- **C2. Ranges, lockfile, SemVer:** Give every dependency a floor and a ceiling, stopping before the next major (httpx>=0.28,<1). Commit uv.lock so laptop and CI install the same versions.
+### C2. Ranges, the lockfile and SemVer
+
+1. **Floor and ceiling:** give every dependency both, stopping before the next major: `httpx>=0.28,<1`.
+2. **SemVer:** MAJOR.MINOR.PATCH. Patch fixes bugs, minor adds features, major may break code.
+3. **Below 1.0:** SemVer promises nothing there, so only uv.lock keeps you safe.
+4. **uv.lock:** pins exact versions, so laptop and CI install the same. It's only for your repo; outside users only see your range.
 
 ---
 
-- **C3. What ships, and proving it:** Keep optional libraries in an extra like [ml]. Before uploading: build, twine check, then a fresh install that imports every module, with and without the extra.
+### C3. What ships, and proving it
+
+1. **Extras:** heavy optional libraries go in an extra like `[ml]`, so plain users stay light.
+2. **Console script and py.typed:** `[project.scripts]` makes the `aiofetch` command; `py.typed` lets type checkers read your hints.
+3. **Before upload:** build, then `twine check`, then a fresh install. Uploads can't be undone.
+4. **Fresh install:** import every module, with and without the extra. `import aiofetch` alone never touches the other modules.
 
 ---
 
-- **C4. Environments and workspaces:** Each project gets its own .venv. uv run --with is for one-off tries only. A workspace links aiofetch live into stream-svc. Pin private packages to your own index.
+### C4. Environments, one-off runs, workspaces and indexes
+
+1. **.venv:** each project gets its own, so versions never clash.
+2. **Editable install:** links .venv to your src folder, so edits work with no reinstall. uv does it for you.
+3. **One-off runs:** `uv run --with` tries a library once. Real code puts it in pyproject.toml and uv.lock.
+4. **Workspace:** aiofetch and stream-svc under one root with one uv.lock; `{ workspace = true }` uses the live aiofetch.
+5. **Pin the index:** a private package comes only from your index (`explicit = true`), so a fake on PyPI can't sneak in.
 
 ---
 
-- **C5. Fixtures:** Write setup and cleanup once in a yield fixture; cleanup runs even when the test fails. Keep the default scope. Passes alone, fails with others? Suspect a shared object.
+### C5. Fixtures
+
+1. **Setup once:** a fixture builds what a test needs; pytest hands it over by name.
+2. **Cleanup always:** code after `yield` runs even when the test fails.
+3. **Scope:** keep the default, a fresh one per test. Wide scopes share one object, so use them only for things nothing changes.
+4. **Scripts:** with no pytest, `ExitStack` does the cleanup, in reverse order.
 
 ---
 
-- **C6. Parametrize and markers:** One test, a table of cases; each row is its own test, so every broken case shows. Keep --strict-markers on so a marker typo fails loudly.
+### C6. One test, many cases
+
+1. **Parametrize:** one test runs once per table row, like `(503, True)`.
+2. **Every case shows:** each row is its own test, so every broken case appears. A for loop stops at the first.
+3. **Markers:** label tests like `integration`; `pytest -m "not integration"` skips them.
+4. **Strict markers:** list them in pyproject.toml with `--strict-markers`, so a typo stops the run.
 
 ---
 
-- **C7. Async tests and mocks:** If code awaits it, fake it with AsyncMock, not MagicMock. Check await_count to prove it really ran.
+### C7. Async tests and async mocks
+
+1. **Async tests:** pytest-asyncio plus `@pytest.mark.asyncio` runs them on one event loop.
+2. **AsyncMock:** fakes anything your code awaits. You set what it returns, and it records every await.
+3. **MagicMock:** only for normal (sync) functions. On awaited code it crashes, or passes while nothing ran.
+4. **Check awaits:** `await_count == 2` or `assert_awaited_once_with(7.0)`, not just calls.
 
 ---
 
-- **C8. Mock the network, not your code:** Fake only the transport, so retry, breaker and limiter really run. Patch a name where your code uses it (aiofetch.client.uuid4), not where it was born. Use respx only when the code uses httpx; for the requests library use responses, or pass your own fake transport (like FlakyAPI).
+### C8. Mock the network, not your code
+
+1. **Fake the bottom:** fake only the transport, so retry, breaker and limiter really run.
+2. **Patch where it's used:** `aiofetch.client.uuid4`, not `uuid.uuid4`. The client keeps its own copy.
+3. **Which tool:** respx fakes httpx only; for requests use responses, or pass your own fake transport like FlakyAPI.
+4. **ID makers:** `secrets.token_urlsafe` for keys, never `random`; uuid4 for fresh IDs, uuid5 for the same ID from the same name.
 
 ---
 
-- **C9. Test pyramid and coverage:** Many fast unit tests, fewer integration tests, a few evals on top; each catches what the others miss. Use branch coverage: line coverage can say 100% while an if's false path never ran.
+### C9. The test pyramid and coverage
+
+1. **Three layers:** many fast unit tests, fewer integration tests, a few evals on top. Each catches what the others miss.
+2. **Evals:** score a property, not exact text, over 3 or more seeded runs.
+3. **Branch coverage:** line coverage can say 100% while an `if`'s false path never ran. Branch coverage catches it.
+4. **The gate:** `fail_under = 90` blocks untested code in CI.
 
 ---
 
-- **C10. VCR cassettes:** Record the real API once, then replay it offline. Scrub your key and IP before saving. Match strictly on method, URL and body, so a changed call fails instead of getting an old answer.
+### C10. Record the real API once: VCR
+
+1. **Record once:** save the real exchange in a cassette, then replay it offline.
+2. **Scrub:** remove the key and your IP before saving.
+3. **Strict matching:** match method, URL and body, so a changed call fails instead of getting an old answer.
+4. **Refresh:** delete the stale cassette, record once, read the diff, commit.
 
 ---
 
-- **C11. Hypothesis:** Write a property (a rule true for every input, like "never crashes"), a strategy feeds it odd inputs, and Hypothesis shrinks any failure to the smallest case (a long string down to just "²"), so the bug is easy to see. Turn on derandomize so CI is repeatable. Use it where a clear rule must always hold and inputs vary wildly (parsers, maths, data cleaning, trading numbers); plain example tests stay the default.
+### C11. Hypothesis makes up the inputs
+
+1. **Property:** a rule true for every input, like "never crashes".
+2. **Strategy:** describes the inputs Hypothesis invents.
+3. **Shrinking:** a failure gets cut down to the smallest case, like a long string down to just "²".
+4. **Derandomize:** CI tries the same inputs every run.
+5. **When to use it:** a clear rule and wildly different inputs: parsers, maths, data cleaning, trading numbers. Example tests stay the default.
 
 ---
 
-- **C12. Structured logs:** Log JSON lines with named fields; every line of one call carries the same request_id, kept in a ContextVar (each task its own slot; a global gets overwritten at an await). No double prints: the library adds only a NullHandler (prints nothing, keeps it quiet by default); the app sets up one real handler at the root, once. Don't turn propagate off in the library: its lines would skip the app's handler, so the app loses control of format and levels. Use StrEnum for event names: a fixed menu (a typo crashes at once), and each item is a real string, so it equals "retry" and goes into JSON; a plain Enum does neither.
+### C12. Structured logs
+
+1. **Named fields:** log JSON lines with fields like event and attempt, not plain prints.
+2. **One ID per call:** every line of a call carries the same `request_id`, kept in a ContextVar. A global gets overwritten at an await.
+3. **No double prints:** the library adds only a NullHandler; the app sets up one real handler at the root, once.
+4. **Keep propagation on:** turning it off makes library lines skip the app's handler, so the app loses control.
+5. **StrEnum:** a fixed menu of event names, each a real string, so it equals "retry" and goes into JSON.
 
 ---
 
-- **C13. Spans and traces:** One total time says a call was slow, not why. A span times one piece (name, start, end, attributes); each attempt is a child span inside the get_json span, and the tree is a trace. Read it: one long attempt blames the service; many short attempts with gaps blame retries and backoff. The library uses only the OpenTelemetry API (spans are no-ops until the app installs the SDK). The traceparent header carries the trace ID (same for every attempt) and the span ID (one per attempt) to the server; that's propagation, not the logging one from C12.
+### C13. Spans and traces
+
+1. **Why spans:** one total time says slow, not why.
+2. **Span and trace:** a span times one piece; each attempt is a child of the get_json span, and the tree is a trace.
+3. **Reading it:** one long attempt blames the service; many short attempts with gaps blame retries and backoff.
+4. **API only:** the library uses the OpenTelemetry API; spans do nothing until the app installs the SDK.
+5. **traceparent:** carries the trace ID (same for every attempt) and the span ID (one per attempt) to the server.
 
 ---
 
-- **C14. Nothing secret, nothing unbounded:** Mask secrets and personal data (keys, emails, names, IPs) before they reach logs, spans, metrics or cassettes: redact keeps the header but swaps its value, and aiofetch logs URL templates, never full URLs. A counter keeps one time series per set of labels, so label only with small fixed sets (status code, "/items/{id}"); a label with endless values (full path, user ID, email, request ID) is high cardinality: memory and cost grow with no limit. Put each ID in logs or spans instead.
+### C14. Nothing secret, nothing unbounded
+
+1. **Mask before it leaves:** keys and personal data (emails, names, IPs) never reach logs, spans, metrics or cassettes.
+2. **redact:** keeps the header, swaps its value. Log URL templates, never full URLs.
+3. **Time series:** a counter keeps one series per set of labels.
+4. **Safe labels:** small fixed sets, like a status code or `/items/{id}`.
+5. **High cardinality:** a label with endless values (full path, user ID, email, request ID) grows memory and cost forever. IDs go in logs or spans.
 
 ---
 
-- **C15. The quality gate:** Machines catch simple mistakes in seconds, before a reviewer. ruff flags style and risky code (like keys made with random); mypy --strict checks types (what each function takes and returns) without running the code. pre-commit runs every hook on each git commit and blocks it if one fails, so you fix it on your laptop; detect-secrets stops keys and a size check stops big files before they enter git history. CI runs the same gate on every push, because --no-verify can skip the hooks. mypy is a local hook (uv run mypy), because it must see installed libraries like httpx; ruff reads each file alone, so its own isolated install is fine.
+### C15. The quality gate
+
+1. **ruff:** style and small mistakes, plus risky code like a key made with `random`.
+2. **mypy --strict:** checks what each function takes and returns, without running the code.
+3. **pre-commit:** runs every hook on each commit and blocks it if one fails, so you fix it on your laptop.
+4. **Secrets and big files:** detect-secrets and a size check stop them before they enter git history.
+5. **CI too:** `--no-verify` can skip the hooks, so CI runs the same gate on every push.
+6. **Local mypy hook:** it must see installed libraries like httpx; ruff reads each file alone.
+
+---
+
+### C16. Measure first: two profilers
+
+1. **Measure, don't guess:** guesses about time are usually wrong.
+2. **cProfile:** deterministic, records every call; too slow for production.
+3. **Reading the table:** tottime = time inside the function, cumtime = plus what it calls. Sort by tottime to find the real worker.
+4. **py-spy:** sampling, snapshots from outside, safe on a live server, draws a flamegraph. Add `--idle`, or it leaves out waiting.
+5. **The fix:** I/O-bound (aiofetch: 91% waiting) means overlap the waits. CPU work like parsing big JSON needs a faster parser, smaller answers or more processes.
+
+---
+
+### C17. Caches and lazy generators
+
+1. **Size limit:** when full, evict the least recently used.
+2. **Age limit:** a time to live (TTL), so changing data expires. Tests move the clock instead of sleeping.
+3. **Async trap:** await first and cache the answer, never the coroutine. A coroutine works once, like a torn ticket.
+4. **Generators:** make each value only when asked (a million items: 208 bytes, not 8 MB).
+5. **Windows:** aiofetch reads paths in batches, so only one window of results sits in memory.
+
+---
+
+### C18. How Python frees memory, and how memory grows
+
+1. **Reference count:** an object is freed the moment nothing points at it.
+2. **Cycles:** objects pointing at each other; the garbage collector frees them on its own.
+3. **gc.garbage:** stays empty unless `gc.set_debug(gc.DEBUG_SAVEALL)` keeps what it collects, to inspect.
+4. **Two kinds of growth:** a retention leak (something holds objects) or fragmentation (freed, but not handed back). Both raise RSS.
+5. **Find it:** tracemalloc shows which line grows (climbs = leak; flat while RSS climbs = fragmentation); `gc.get_referrers` shows who holds it.
+6. **The harness:** 10,000 calls, a snapshot every 1,000. A bounded cache levels off; a leak keeps growing.
+7. **Hold less:** `__slots__` fixes the fields (96 bytes down to 56); a WeakValueDictionary points without keeping objects alive.
+
+---
+
+### C19. Looking inside: pdb and py-spy dump
+
+1. **Don't rerun:** the crash already knows where it happened.
+2. **pdb post-mortem:** opens at the crash; print values, `up` goes to the caller, `down` comes back.
+3. **breakpoint():** pauses at a line you pick. `PYTHONBREAKPOINT=0` switches them all off, so a live server never freezes.
+4. **py-spy dump:** shows the line each thread of a hung live server is stuck on, without stopping it.
+5. **Permission:** ptrace needs an admin (sudo), the parent process, or `SYS_PTRACE` in a container.
 
 ---
