@@ -5,7 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "aiofetch==0.2.0",
+    "aiofetch>=1.0,<2",
     "fastapi>=0.162.0",
     "pydantic-settings>=2.16.2",
     "sse-starlette>=3.6.0",
