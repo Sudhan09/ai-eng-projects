@@ -186,3 +186,39 @@ One takeaway per concept, in short numbered points. Practical templates and inte
 5. **Permission:** ptrace needs an admin (sudo), the parent process, or `SYS_PTRACE` in a container.
 
 ---
+
+### C20. Identity is not equality, and names can hide builtins
+
+1. **is vs ==:** `is` asks "same object?", `==` asks "same value?". Twins are equal, but two people.
+2. **Interning:** CPython shares small ints (-5 to 256), so `200 is 200` works by chance and `404 is 404` can be False. Never rely on it.
+3. **When to use is:** only for one-of-a-kind values: None, True, False, your own sentinels. `x is None` is the everyday one.
+4. **Shadowing:** a variable named `list` hides the builtin in that function, so `list(...)` fails. Ruff flags it.
+
+---
+
+### C21. Floats need a tolerance; money needs Decimal
+
+1. **Why floats drift:** they're binary fractions, so 0.1 is stored a hair off; `0.1 + 0.2 == 0.3` is False.
+2. **Compare with a tolerance:** check the gap is tiny, or use `math.isclose`. Pick the tolerance from the problem.
+3. **Money as whole cents:** integers never drift (price_cents from Week 4).
+4. **Decimal from strings:** `Decimal("0.10")`, never from a float; round with `quantize(..., ROUND_HALF_UP)` like a receipt.
+5. **In a database:** a numeric column with two places, never a float type.
+
+---
+
+### C22. Importing a module runs it
+
+1. **Import side effects:** importing runs the whole top level, so a print or network call there runs for every importer.
+2. **The main guard:** `if __name__ == "__main__":` keeps script-only code quiet when imported.
+3. **Import time:** `python -X importtime` shows each module's cost.
+4. **Settings on first use:** read config inside a function (aiofetch's get_settings), so a missing value fails where it's needed, not on import.
+
+---
+
+### C23. The coroutine nobody awaited, and the except that caught too much
+
+1. **Missing await:** calling an async function without `await` never runs it; the coroutine object counts as True, so a check always "passes". Only a warning shows it.
+2. **Bare except:** `except:` catches BaseException, including CancelledError, so a cancelled task keeps running and shutdown hangs.
+3. **The fix:** catch `Exception`; if you must catch everything, clean up and raise again (aiofetch's breaker does).
+
+---
