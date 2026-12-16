@@ -1,0 +1,2 @@
+# the same line endings on Windows and Linux, so Bash scripts and checksums work on both
+* text=auto eol=lf
