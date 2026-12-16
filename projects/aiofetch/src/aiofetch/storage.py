@@ -7,7 +7,7 @@ from typing import TypeIs
 
 def encode(value: object) -> object:
     if isinstance(value, Path):
-        return str(value)
+        return value.as_posix()  # the same text on Windows and Linux
     if is_dataclass(value) and not isinstance(value, type):
         return asdict(value)
     raise TypeError(f"can't encode {type(value).__name__} as JSON")
@@ -15,7 +15,7 @@ def encode(value: object) -> object:
 
 def write_jsonl(path: Path, records: Iterable[Mapping[str, object]]) -> int:
     count = 0
-    with path.open("w") as sink:
+    with path.open("w", encoding="utf-8") as sink:
         for record in records:
             sink.write(json.dumps(record, default=encode) + "\n")
             count += 1
@@ -40,7 +40,7 @@ def is_json_object(value: object) -> TypeIs[dict[str, object]]:
 def read_jsonl(path: Path, stats: ReadStats | None = None) -> Iterator[dict[str, object]]:
     if stats is None:
         stats = ReadStats()
-    with path.open() as source:
+    with path.open(encoding="utf-8") as source:
         for line in source:
             line = line.strip()
             if not line:
