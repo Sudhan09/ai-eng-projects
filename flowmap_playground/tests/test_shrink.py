@@ -3,7 +3,7 @@
 (lab.main(requests=5) goes down to load). A change is kept for that week until you press Clear. Your code and the map's
 copies of it are never changed: only the run's own copy, in memory.
 
-Everything runs in a throwaway folder (never your runs/). run: python3 -m unittest flowmap_playground/tests/test_shrink.py
+Everything runs in a throwaway folder (never your runs/). run: .venv/Scripts/python.exe -m unittest flowmap_playground/tests/test_shrink.py
 """
 
 import hashlib
@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(PLAYGROUND, "src", "flowmap_playground"))
 import server  # noqa: E402
 import pickruns  # noqa: E402
 
-BROWSER = bool(shutil.which("google-chrome") and shutil.which("node"))
+BROWSER = bool(server.machine.chrome() and shutil.which("node"))
 SKIP = {".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"}
 
 
@@ -140,7 +140,7 @@ class Shrink(unittest.TestCase):
         server.follow("W5", self.w5, log=lambda *a: None)
         saved = server.saved_runs("W5")[-1]
         self.assertEqual(saved["export"], now)
-        run = json.load(open(os.path.join(self.home, "runs", "W5", saved["file"])))
+        run = json.load(open(os.path.join(self.home, "runs", "W5", saved["file"]), encoding="utf-8"))
         self.assertEqual([x["requests"] for x in loads(run)], [20, 20])
 
     def test_a_function_reached_through_your_code_traces_back_through_it(self):
@@ -183,7 +183,7 @@ class ShrinkInPage(unittest.TestCase):
 
     def test_too_long_then_the_suggestion_then_clear(self):
         r = subprocess.run(["node", os.path.join(HERE, "shrink_in_page.mjs"), f"http://127.0.0.1:{self.srv.server_port}/", "W5", "lab.main()"],
-                           capture_output=True, text=True, timeout=600)
+                           capture_output=True, encoding="utf-8", timeout=600)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-800:])
         too_long, ran, cleared = json.loads(r.stdout)["steps"]
         self.assertIn("too long to step through", too_long["said"])

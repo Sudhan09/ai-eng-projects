@@ -12,11 +12,12 @@ Open `build/flowmap.html` in a browser. Refresh it after a rebuild. To type your
 
 | Week | Project | Repo | Parts | Updates by itself |
 |---|---|---|---|---|
-| W1 | logparse | `projects/logparse` | 1–5, set by hand in `cfg/w1.py` (its commits don't name their Part) | No hook: the week is finished |
+| W1 | logparse | `projects/logparse` | 1–5, set by hand in `cfg/w1.py` (its commits don't name their Part) | It has the hook, but its Parts change only in `cfg/w1.py` |
 | W2 | async-batch-fetcher | `projects/async-batch-fetcher` | 1–5, from its `Week 2 Part N` commits | Yes (hook) |
 | W3 | aiofetch | `projects/aiofetch` | 1–5, from `Week 3 Part N` commits | Yes (hook) |
 | W4 | aiofetch | `projects/aiofetch` (same repo as W3) | W3 (where Week 3 ended), then 1–5 | Yes (the same hook) |
-| W5 | stream-svc | `projects/stream-svc` | From its `feat(w5pN)` commits (in progress) | Yes (hook) |
+| W5 | stream-svc | `projects/stream-svc` | 1–5, from its `feat(w5pN)` commits | Yes (hook) |
+| W6 | aiofetch | `projects/aiofetch` (same repo as W3 and W4) | W4 (where Week 4 ended), then 1–5 | Yes (the same hook) |
 
 Pick the week in the project menu (top left), then a Part in the top bar.
 
@@ -76,16 +77,18 @@ Pick the week in the project menu (top left), then a Part in the top bar.
 
 ## Using it
 
-| Command (run from anywhere) | What it does |
+Run these from the workspace folder, in Git Bash or PowerShell. On Linux, type `python3` in place of `.venv/Scripts/python.exe`.
+
+| Command | What it does |
 |---|---|
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py build` | Rebuild everything: export each Part's code, record runs where needed, build the page |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py build --check` | Same, then check every Part and run in a browser, compare with the saved map, and run the tool tests if the tools changed (see [Checks](#checks)) |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py build --accept` | Same as `--check`, then save this map as the expected one: for when an old week changed on purpose |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py hook W4` | Repair the git hooks in that project's repo (after each commit and after each `git pull`). `init` installs them; this rewrites one that points at an old folder |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py update` | What the hook runs in the background after each commit: build and check, quietly, then bring the playground up to the same commit (`flowmap_playground/src/flowmap_playground/server.py --refresh`) |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py note` | The one line the hook prints after a commit |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py init W5 projects/x --week 5 --practical w05_plan.md` | Start a map for a new project, and install its git hooks (`--week PF1` for the production bridge) |
-| `python3 -m unittest discover -s flowmap_tests/tests` | The tool tests by hand (a rebuild runs them whenever the tools change) |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py build` | Rebuild everything: export each Part's code, record runs where needed, build the page |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py build --check` | Same, then check every Part and run in a browser, compare with the saved map, and run the tool tests if the tools changed (see [Checks](#checks)) |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py build --accept` | Same as `--check`, then save this map as the expected one: for when an old week changed on purpose |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py hook W4` | Repair the git hooks in that project's repo (after each commit and after each `git pull`). `init` installs them; this rewrites one that points at an old folder |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py update` | What the hook runs in the background after each commit: build and check, quietly, then bring the playground up to the same commit (`flowmap_playground/src/flowmap_playground/server.py --refresh`) |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py note` | The one line the hook prints after a commit |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py init W7 projects/ci-template --week 7 --practical ../curriculum-packages/ai_eng/W07/practical.md` | Start a map for a new project, and install its git hooks (`--week PF1` for the production bridge) |
+| `.venv/Scripts/python.exe -m unittest discover -s flowmap_tests/tests` | The tool tests by hand (a rebuild runs them whenever the tools change) |
 
 ## How the map stays up to date
 
@@ -93,7 +96,7 @@ Pick the week in the project menu (top left), then a Part in the top bar.
 
 | When | You do | Why |
 |---|---|---|
-| **Once per week's project** | Run `init` for the week yourself (see the table below). It also installs the git hooks, and Claude isn't allowed to install them | The map only knows the weeks that have a settings file in `cfg/`. The hooks rebuild the map (and the playground) after each commit and each `git pull` |
+| **Once per week's project** | Run `init` for the week, or let Claude run it (see the table below). It also installs the git hooks | The map only knows the weeks that have a settings file in `cfg/`. The hooks rebuild the map (and the playground) after each commit and each `git pull` |
 | **Every commit** | Name the Part in the message: `feat(w5p1): what it adds`. Any type works (`fix(w5p1)`, `test(w5p1)`, `docs(w5p1)`); a Stage is `(w16s2)`, the production bridge `(pf1p2)`. The old `Week 5 Part 1: …` still works | The Part is found from this message. A commit that names no Part joins the Part before it |
 | **Every Part** | Add tests for what the Part builds, anywhere under `tests/` (`tests/unit/test_x.py` too). Fixtures, `async def` tests and parametrize all work | The tests a Part adds become its runs on the map |
 | **When a Part is finished** | Merge it into `main`. When it is merged on GitHub (from Week 7), `git pull` it | The newest Part counts as *in progress* (a dashed pill) until `main` contains it. The pull hook updates the map |
@@ -136,19 +139,19 @@ Each new week takes one command, done once. After that, every commit updates the
 
 | Where the week's code lives | Run once (from `ai_eng_workspace/`) | After that |
 |---|---|---|
-| The same repo as an earlier week (W4 carried on in `aiofetch`) | `python3 flowmap_tests/src/flowmap_tests/flowmap.py init W5 projects/aiofetch --week 5 --practical w05_plan.md` | That repo's hook is already installed, so every commit updates the map |
+| The same repo as an earlier week (W6 carried on in `aiofetch`) | `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py init W6 projects/aiofetch --week 6 --practical ../curriculum-packages/ai_eng/W06/practical.md` | That repo's hook is already installed, so every commit updates the map |
 | A new repo | The same `init`: it installs that repo's hooks too | The same |
 | Several repos in one week (W18 builds `llm-client-kit` and changes `aiofetch`) | One `init` per repo, each with its own key: `init W18-llm projects/llm-client-kit --week 18` and `init W18-aiofetch projects/aiofetch --week 18` | Each is its own entry in the project menu (`W18 · aiofetch`). A W18 commit in `aiofetch` never changes W3 or W4 |
 
 - **What `init` works out:** the Parts come from your commits, and their titles from the `--practical` plan's `Part N - …` or `Stage N - …` headings (or the commit messages without one). Columns, runs, START and END are worked out too, and the week is checked. It then appears in the project menu.
-- **Hooks installed:** `aiofetch` (W3, W4), `async-batch-fetcher` (W2) and `stream-svc` (W5), each with both hooks (after a commit and after a `git pull`). `logparse` (W1) is finished and has none. Each new week's `init` adds its repo.
+- **Hooks installed:** `logparse` (W1), `async-batch-fetcher` (W2), `aiofetch` (W3, W4, W6) and `stream-svc` (W5), each with both hooks (after a commit and after a `git pull`). Hooks aren't in git: on a new machine, run `hook` once per repo (W1, W2, W4, W5). Each new week's `init` adds its repo.
 
 ### What does not update by itself
 
 - **The claude.ai link:** ask Claude to republish it.
 - **A new week before `init` has run for it:** its commits don't show on the map. A hooked repo doesn't create a new week's settings by itself.
-- **A repo without a hook:** run `python3 flowmap_tests/src/flowmap_tests/flowmap.py build --check` after committing, or install the hook.
-- **The check on a machine without `google-chrome`:** the map still rebuilds, but nothing is checked.
+- **A repo without a hook:** run `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py build --check` after committing, or install the hook.
+- **The check on a machine without Chrome:** the map still rebuilds, but nothing is checked.
 
 ## Adding a project
 
@@ -204,12 +207,13 @@ The playground shares these steps: `trace.py` also records a playground driver's
 | Path | What it is |
 |---|---|
 | `page/flowmap.html` | The page source: one file, HTML + CSS + JS (d3) |
-| `pyproject.toml`, `uv.lock`, `.python-version` | A uv project on Python 3.14 with no packages: the tools run with `python3` by their path, from the hooks too |
-| `src/flowmap_tests/` | The steps above; `flowmap.py` is the only one you run |
+| `pyproject.toml`, `uv.lock`, `.python-version` | A uv project on Python 3.14 with no packages: the tools run by their path (the workspace's `.venv` on Windows, `python3` on Linux), from the hooks too |
+| `src/flowmap_tests/` | The steps above; `flowmap.py` is the only one you run. `machine.py` holds what differs between Linux and Windows |
 | `cfg/` | One settings file per project |
 | `runs/` | Recorded runs (`runs/auto/` is made by the run picker) |
-| `checks/` | Browser checks: `smoke.js` (every rebuild), plus real-mouse and real-keyboard checks `clicks.mjs`, `follow.mjs`, `stack.mjs`, `resize.mjs` (resizing the details box), `keys.mjs` (→ / ← step from anywhere) (by hand: `node flowmap_tests/checks/clicks.mjs file:///…/build/flowmap.html#W4`) |
+| `checks/` | Browser checks: `smoke.js` (every rebuild), plus real-mouse and real-keyboard checks `clicks.mjs`, `follow.mjs`, `stack.mjs`, `resize.mjs` (resizing the details box), `keys.mjs` (→ / ← step from anywhere) (by hand: `node flowmap_tests/checks/clicks.mjs flowmap_tests/build/flowmap.html#W4`) |
 | `tests/` | The tool tests, and `tests/sample/`: a tiny project with one example of everything the recorder must handle (`tests/sample_driver.py` is its playground driver) |
+| `tools/remote_shell.sh` | Only for the old Linux setup |
 | `exports/` | Read-only copies of each Part's code (not in git, made again on build) |
 | `build/` | The built page, data, logs and check result; `scan/` (each commit's scan), `pyc/` (compiled files) and `check_cache.json` (each week's last check). Not in git: delete it any time, it's made again |
 
@@ -221,7 +225,7 @@ The playground shares these steps: `trace.py` also records a playground driver's
 - **Every run:** it shows at least half of the functions of yours it really ran. This catches the "Part 4 has only 5 steps" kind of bug.
 - **Every run:** every step shows something, and a step looks the same reached forward, backward or by jumping.
 - **Every Part:** no words on top of each other, no line through a card, no card under a panel.
-- **Every page:** no local paths (`/home/…`, `/tmp/…`), no numbered objects (`ReadStats#1`) and no "your code" text.
+- **Every page:** no local paths (`/home/…`, `/tmp/…`, `C:\Users\…`), no numbered objects (`ReadStats#1`) and no "your code" text.
 - **Every Part:** it has a run, or a `note:` saying why not.
 - **Old weeks don't change by themselves:** each Part's summary (cards, lines, each run's START, END, steps and calls) is saved in `build/expected.json`. A Part whose commit is the same but whose map changed is a problem: a tool change did it. If you meant it, run `build --accept`.
 - **The tool tests** (`tests/`) run whenever the tools, the page or the checks changed since they last passed. One of them builds a whole sample week (Week 4 and Week 5 Parts in `feat(w5p1)` commits) through the real pipeline.
@@ -247,7 +251,7 @@ The playground shares these steps: `trace.py` also records a playground driver's
 | "NOT ON MAP" in the check output | Generator expressions and library internals have no card | Nothing: they play as quiet events |
 | The claude.ai link shows an old map | It is a copy | Ask Claude to republish `build/flowmap.html` |
 | The hook's check says "problems" | A check failed (see [Checks](#checks)) | Look at `build/check.txt`, then ask for a fix |
-| No check runs | `google-chrome` is missing | Install Chrome, or skip `--check` |
+| `check.txt` says "the page did not load" | Chrome is missing | Install Chrome, or skip `--check` |
 | A commit prints "can't open file …/tools/flowmap.py" | The hook still points at an old folder (`flowmap/tools/` or `flowmap_tests/tools/`; the code is in `src/` now) | Run `hook` again: it replaces the old lines and keeps any others in the hook |
 | A test tries the real network or a paid API | While recording, every connection that isn't to this machine is refused, `*_API_KEY` / `*_TOKEN` are removed and every proxy points at a closed port. Such a test fails rather than spend money. Local Postgres or Ollama still work | Keep tests on fakes |
 | Real data in `runs/` | Recordings hold the real values your tests use | Don't record tests that read secrets or private files |

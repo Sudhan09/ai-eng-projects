@@ -6,10 +6,11 @@ import { mkdtempSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const url = process.argv[2];
+import { CHROME, pageUrl } from './chrome.mjs';
+const url = pageUrl(process.argv[2]);
 const port = 9900 + Math.floor(Math.random() * 90);
 const profile = mkdtempSync(join(tmpdir(), 'flowmap-keys-'));
-const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
 process.on('exit', () => chrome.kill());  // even when a check crashes, its browser closes
 const close = async code => {  // the browser closes, then its storage is deleted (a leftover never fails the check)
   chrome.kill();

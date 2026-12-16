@@ -17,7 +17,7 @@ import sys
 REPO, RUNS, OUT, CFG = sys.argv[1:5]
 PLAY_DIR = sys.argv[5] if len(sys.argv) > 5 else None  # flowmap_playground's runs: your inputs, kept apart from the tests' runs
 C = {}
-exec(open(CFG).read(), C)
+exec(open(CFG, encoding="utf-8").read(), C)
 if C.get("PRACTICAL"):  # relative to the workspace, like REPO (which flowmap.py hands over already joined)
     C["PRACTICAL"] = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(CFG))), "..", C["PRACTICAL"])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +26,7 @@ import scan  # noqa: E402  (the static scan of a commit's code, shared with flow
 
 
 def git0(*args):
-    return subprocess.run(["git", "-C", REPO, *args], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["git", "-C", REPO, *args], capture_output=True, encoding="utf-8", check=True).stdout
 
 
 PART_META = {}
@@ -54,7 +54,7 @@ SCAN_STAMP = hashlib.md5(open(scan.__file__, "rb").read() + json.dumps([C.get("P
 
 def kept(commit, what):
     try:
-        return json.load(open(f"{SCAN_DIR}/{commit}_{SCAN_STAMP}.json"))[what]
+        return json.load(open(f"{SCAN_DIR}/{commit}_{SCAN_STAMP}.json", encoding="utf-8"))[what]
     except (OSError, ValueError, KeyError):
         return None
 
@@ -62,11 +62,11 @@ def kept(commit, what):
 def keep(commit, **values):
     path = f"{SCAN_DIR}/{commit}_{SCAN_STAMP}.json"
     try:
-        saved = json.load(open(path))
+        saved = json.load(open(path, encoding="utf-8"))
     except (OSError, ValueError):
         saved = {}
     os.makedirs(SCAN_DIR, exist_ok=True)
-    json.dump({**saved, **values}, open(path + ".tmp", "w"))
+    json.dump({**saved, **values}, open(path + ".tmp", "w", encoding="utf-8"))
     os.replace(path + ".tmp", path)
 
 
@@ -219,7 +219,7 @@ def tidy(v):
 
 
 def clean_run(path, meta):
-    d = json.load(open(path))
+    d = json.load(open(path, encoding="utf-8"))
     ev = [tidy(e) for e in d["events"]]
     for e in ev:
         if e.get("fn", "").endswith(".__init__"):
@@ -259,7 +259,7 @@ def clean_run(path, meta):
                     i += 1
                     continue
                 seen_catch.add(key)
-        if k == "call" and (e.get("via") or "").startswith("/"):
+        if k == "call" and re.match(r"/|[A-Za-z]:", e.get("via") or ""):
             e["via"] = None
         out.append(e)
         i += 1
@@ -296,7 +296,7 @@ def end_vars(meta, events):
         ret = next(e for e in events if e["k"] == "return" and e["fn"] == meta["end_fn"])
         return [[meta["end_fn"].split(".")[-1] + "() ↩", ret["value"]]]
     # END = the values the test checks: every name used in its assert lines, with its value when the test finished
-    src = open(f"{meta.get('export', C['EXPORT'])}/{meta['test']}").read()
+    src = open(f"{meta.get('export', C['EXPORT'])}/{meta['test']}", encoding="utf-8").read()
     fn = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == meta["fn"])
     names = []
     for node in ast.walk(fn):
@@ -326,7 +326,7 @@ def end_vars(meta, events):
 
 def expects(meta):
     """What the test says should happen: its assert lines, as written."""
-    src = open(f"{meta.get('export', C['EXPORT'])}/{meta['test']}").read()
+    src = open(f"{meta.get('export', C['EXPORT'])}/{meta['test']}", encoding="utf-8").read()
     fn = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == meta["fn"])
     lines = [ast.unparse(n.test) for n in ast.walk(fn) if isinstance(n, ast.Assert)]
     return [x if len(x) <= 96 else x[:95] + "…" for x in lines[:6]]
@@ -338,14 +338,14 @@ for commit, label, title in PARTS:
     idx = f"{RUNS}/auto/{C['KEY']}/{label}/index.json"
     if label in _have or not os.path.exists(idx):
         continue
-    saved = json.load(open(idx))
+    saved = json.load(open(idx, encoding="utf-8"))
     if saved.get("commit") != commit:
         continue
     for n, pk in enumerate(saved["picked"]):
         RUN_META.append((pk["file"], {"key": f"auto_{label}_{n}", "part": label, "export": f"exports/{commit}", "title": pk["title"], "test": pk["test"], "fn": pk["fn"]}))
 runs = [clean_run(f"{RUNS}/{f}", m) for f, m in RUN_META]
 # your playground runs, listed in PLAY_DIR/index.json; they never feed the map's own guesses (fakes, checks, columns)
-play = [clean_run(f"{PLAY_DIR}/{m['file']}", {**m, "play": True}) for m in json.load(open(f"{PLAY_DIR}/index.json"))] \
+play = [clean_run(f"{PLAY_DIR}/{m['file']}", {**m, "play": True}) for m in json.load(open(f"{PLAY_DIR}/index.json", encoding="utf-8"))] \
     if PLAY_DIR and os.path.exists(f"{PLAY_DIR}/index.json") else []
 TEST_CODE = {e["fn"] for r in runs for e in r["events"] if e["k"] in ("call", "new") and ((e.get("def") or {}).get("file") or "").startswith("tests/")}
 
@@ -493,7 +493,7 @@ def tidy_conds(raw, labels):
     return out
 
 
-conds = tidy_conds(json.load(open(C["CONDS_JSON"])), LABELS)
+conds = tidy_conds(json.load(open(C["CONDS_JSON"], encoding="utf-8")), LABELS)
 conds_of = {}  # each code copy's conditions, worked out once however many runs use it (and kept with its commit's scan)
 CONDS_STAMP = hashlib.md5(open("src/flowmap_tests/conds.py", "rb").read() + json.dumps(CODE_DIRS).encode()).hexdigest()[:10]
 for r in runs + play:
@@ -507,7 +507,7 @@ for r in runs + play:
             else:
                 tmp = f"build/.conds_{exp.replace('/', '_')}.json"
                 subprocess.run([sys.executable, "src/flowmap_tests/conds.py", exp, tmp, *CODE_DIRS], check=True, capture_output=True)
-                raw = json.load(open(tmp))
+                raw = json.load(open(tmp, encoding="utf-8"))
                 keep(commit, conds={"stamp": CONDS_STAMP, "raw": raw})
             conds_of[exp] = tidy_conds(raw, {})
         r["conds"] = conds_of[exp]
@@ -625,7 +625,7 @@ if MAP:
     dup = sorted({x for x in placed if placed.count(x) > 1})
     every = {n for prt in parts for n in prt["nodes"]} - set(MAP.get("ignore", []))
     print("map: placed", len(placed), "| not placed (any part):", sorted(every - set(placed)), "| twice:", dup, "| fakes:", MAP["wiring"], "| assert-only:", MAP["checks"])
-open(OUT, "w").write(json.dumps(data, separators=(",", ":"), default=list))
+open(OUT, "w", encoding="utf-8").write(json.dumps(data, separators=(",", ":"), default=list))
 js = json.dumps(data)
 print("nodes", len(all_nodes), "| parts", [(p["label"], len(p["nodes"]), len(p["edges"]), len(p["added"]), len(p["changed"])) for p in parts])
 print("run events", [(r["key"], len(r["events"]), r["status"]) for r in runs], "| bytes", len(js))

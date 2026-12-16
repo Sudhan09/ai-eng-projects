@@ -3,6 +3,7 @@
 import atexit
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -12,23 +13,31 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import gitparts  # noqa: E402
 
 
+def remove_repo(folder):
+    """Delete a throwaway repo: git makes its objects read-only, which stops Windows from deleting them."""
+    def unlock(remove, path, _):
+        os.chmod(path, stat.S_IWRITE)
+        remove(path)
+    shutil.rmtree(folder, onexc=unlock)
+
+
 class Repo:
     """A throwaway git repo: commit(msg) adds one file per commit."""
 
     def __init__(self):
         self.dir = tempfile.mkdtemp(prefix="flowmap-parts-")
-        atexit.register(shutil.rmtree, self.dir, True)  # gone when the tests end
+        atexit.register(remove_repo, self.dir)  # gone when the tests end
         self.git("init", "-q", "-b", "main")
         self.n = 0
 
     def git(self, *args):
         env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
                "GIT_AUTHOR_DATE": f"2026-01-01T00:{self.n if hasattr(self, 'n') else 0:02d}:00", "GIT_COMMITTER_DATE": f"2026-01-01T00:{getattr(self, 'n', 0):02d}:00"}
-        return subprocess.run(["git", "-C", self.dir, *args], capture_output=True, text=True, check=True, env=env).stdout.strip()
+        return subprocess.run(["git", "-C", self.dir, *args], capture_output=True, encoding="utf-8", check=True, env=env).stdout.strip()
 
     def commit(self, msg):
         self.n += 1
-        open(os.path.join(self.dir, f"f{self.n}.txt"), "w").write(msg)
+        open(os.path.join(self.dir, f"f{self.n}.txt"), "w", encoding="utf-8").write(msg)
         self.git("add", ".")
         self.git("commit", "-q", "-m", msg)
         return self.git("rev-parse", "--short", "HEAD")
@@ -67,10 +76,16 @@ class ConventionalCommits(unittest.TestCase):
         r.commit("feat(w16s1): profile the raw tables")
         r.commit("feat(w16s2): load them")
         doc = os.path.join(r.dir, "practical.md")
-        open(doc, "w").write("## Gate 0 - Setup\n## Stage 1 - Profile the data\n## Stage 2 - Load the raw tables\n## Stage 3 - Model\n")
+        open(doc, "w", encoding="utf-8").write("## Gate 0 - Setup\n## Stage 1 - Profile the data\n## Stage 2 - Load the raw tables\n## Stage 3 - Model\n")
         ps, up, _ = labels(r, 16, doc)
         self.assertEqual([(p[0], p[1]) for p in ps], [("S1", "Profile the data"), ("S2", "Load the raw tables")])
         self.assertEqual(up, [("S3", "not started")])
+
+    def test_a_practical_that_isnt_on_this_machine_leaves_the_commits_titles(self):
+        r = Repo()
+        r.commit("feat(w7p1): add the stream endpoint")
+        ps, up, _ = labels(r, 7, os.path.join(r.dir, "nowhere.md"))
+        self.assertEqual(([(p[0], p[1]) for p in ps], up), ([("1", "Add the stream endpoint")], []))
 
     def test_the_production_bridge_is_its_own_week(self):
         r = Repo()

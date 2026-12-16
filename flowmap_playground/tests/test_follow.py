@@ -1,7 +1,7 @@
 """The playground follows your commits, as the tests map does: your saved runs move to a Part's new code, a page load
 after a commit rebuilds what changed, and the Try: suggestions come from that Part's own tests.
 
-Everything runs in a throwaway folder (never your runs/). run: python3 -m unittest flowmap_playground/tests/test_follow.py
+Everything runs in a throwaway folder (never your runs/). run: .venv/Scripts/python.exe -m unittest flowmap_playground/tests/test_follow.py
 """
 
 import json
@@ -24,7 +24,7 @@ import flowmap  # noqa: E402  (flowmap_tests/src/flowmap_tests, put on the path 
 
 
 def git(repo, *args):
-    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, encoding="utf-8", check=True).stdout.strip()
 
 
 class Home(unittest.TestCase):
@@ -44,7 +44,7 @@ class Home(unittest.TestCase):
         shutil.rmtree(cls.home, ignore_errors=True)
 
     def index(self):
-        return json.load(open(os.path.join(self.home, "runs", "W4", "index.json")))
+        return json.load(open(os.path.join(self.home, "runs", "W4", "index.json"), encoding="utf-8"))
 
     def older(self):
         """A commit just before Part 5's, that no Part (and no run of the tests map) uses: the code a run was recorded on
@@ -61,7 +61,7 @@ class Home(unittest.TestCase):
         server.record("W4", self.w4, "5", entry, text)
         runs = self.index()
         runs[-1]["export"] = f"exports/{commit}"
-        json.dump(runs, open(os.path.join(self.home, "runs", "W4", "index.json"), "w"))
+        json.dump(runs, open(os.path.join(self.home, "runs", "W4", "index.json"), "w", encoding="utf-8"))
         return runs[-1]
 
 
@@ -90,7 +90,7 @@ class SavedRuns(Home):
         after = self.index()[-1]
         self.assertEqual(after["export"], f"exports/{self.parts['5']}")
         self.assertEqual((after["file"], after["input"], after["part"]), (before["file"], before["input"], "5"))
-        events = json.load(open(os.path.join(self.home, "runs", "W4", after["file"])))["events"]
+        events = json.load(open(os.path.join(self.home, "runs", "W4", after["file"]), encoding="utf-8"))["events"]
         self.assertTrue(any(e["k"] == "call" and e["fn"].endswith(".get_item") for e in events))
 
     def test_a_run_that_no_longer_runs_stays_on_its_old_code(self):
@@ -98,7 +98,7 @@ class SavedRuns(Home):
         self.saved_run_on(old, "get_item", "7")
         runs = self.index()
         runs[-1]["entry"] = "gone_entry"  # as if the driver dropped the entry it was made with
-        json.dump(runs, open(os.path.join(self.home, "runs", "W4", "index.json"), "w"))
+        json.dump(runs, open(os.path.join(self.home, "runs", "W4", "index.json"), "w", encoding="utf-8"))
         said = []
         server.follow("W4", self.w4, log=said.append)
         self.assertEqual(self.index()[-1]["export"], f"exports/{old}")

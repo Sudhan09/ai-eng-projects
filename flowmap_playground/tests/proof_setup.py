@@ -2,7 +2,7 @@
 the playground sets it up (as typed, 1 a test, 2 your code that calls it, 3 built, 4 asks you), and whether the run
 really starts at that function. Measured, in a throwaway folder (your runs/ are never touched).
 
-usage: python3 flowmap_playground/tests/proof_setup.py [W4 ...]      prints one line per function and a table
+usage: .venv/Scripts/python.exe flowmap_playground/tests/proof_setup.py [W4 ...]      prints one line per function and a table
 """
 
 import collections

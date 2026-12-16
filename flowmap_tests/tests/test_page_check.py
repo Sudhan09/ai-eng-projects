@@ -37,7 +37,7 @@ class PageCheck(unittest.TestCase):
         self.outs = []
         for k in ("W1", "W2"):
             out = f"build/proj_{k}.json"
-            json.dump({"key": k, "parts": []}, open(os.path.join(self.dir, out), "w"))
+            json.dump({"key": k, "parts": []}, open(os.path.join(self.dir, out), "w", encoding="utf-8"))
             self.outs.append(out)
         self.cwd = os.getcwd()
         os.chdir(self.dir)
@@ -47,11 +47,11 @@ class PageCheck(unittest.TestCase):
 
         def run(*cmd, quiet=False):  # combine.py: note which weeks the check page holds
             if cmd[1] == "src/flowmap_tests/combine.py":
-                self.combined.append(sorted(json.load(open(o))["key"] for o in cmd[3:]))
+                self.combined.append(sorted(json.load(open(o, encoding="utf-8"))["key"] for o in cmd[3:]))
             return ""
 
         def sp(cmd, *a, **k):  # the browser: answers as smoke.js would for the weeks combined last
-            if any("google-chrome" in str(x) for x in cmd):
+            if "--dump-dom" in cmd:
                 self.browsers += 1
                 return subprocess.CompletedProcess(cmd, 0, smoke(self.combined[-1], self.bad), "")
             return real_sp(cmd, *a, **k)
@@ -72,7 +72,7 @@ class PageCheck(unittest.TestCase):
 
     def test_a_changed_week_alone_is_checked_and_the_others_keep_theirs(self):
         flowmap.page_check(self.outs)
-        json.dump({"key": "W2", "parts": [1]}, open("build/proj_W2.json", "w"))  # a commit changed W2's map
+        json.dump({"key": "W2", "parts": [1]}, open("build/proj_W2.json", "w", encoding="utf-8"))  # a commit changed W2's map
         text, summary = flowmap.page_check(self.outs)
         self.assertEqual(self.combined[-1], ["W2"])
         self.assertIn("W1 Part 1: columns", text)
@@ -81,7 +81,7 @@ class PageCheck(unittest.TestCase):
 
     def test_a_change_to_the_page_checks_every_week_again(self):
         flowmap.page_check(self.outs)
-        open("page/flowmap.html", "a").write("<!-- changed -->")
+        open("page/flowmap.html", "a", encoding="utf-8").write("<!-- changed -->")
         flowmap.page_check(self.outs)
         self.assertEqual(self.combined[-1], ["W1", "W2"])
 

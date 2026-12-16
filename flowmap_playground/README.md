@@ -5,10 +5,10 @@
 Type an input, press Run, and watch that exact input travel from START to END on the week's map. It isn't a test's run: it's your own.
 
 ```
-python3 flowmap_playground/src/flowmap_playground/server.py
+.venv/Scripts/python.exe flowmap_playground/src/flowmap_playground/server.py
 ```
 
-Open the link it prints (`http://127.0.0.1:8765/`).
+Run it from the workspace folder, in Git Bash or PowerShell (on Linux, type `python3` in place of `.venv/Scripts/python.exe`). Open the link it prints: `http://127.0.0.1:8765/`, or the next free port when another program has 8765. Stop it with Ctrl+C.
 
 1. Pick the week in the project menu, and a Part in the top bar. The box always runs that Part's code.
 2. Pick a suggestion from **Try:** (it fills the box), or pick what to run and type your own.
@@ -133,7 +133,7 @@ A running server notices on the next page load: reload the page. If the hook was
 
 | Path | What it is |
 |---|---|
-| `pyproject.toml`, `uv.lock`, `.python-version` | A uv project on Python 3.14 with no packages: the server runs with `python3` by its path |
+| `pyproject.toml`, `uv.lock`, `.python-version` | A uv project on Python 3.14 with no packages: the server runs by its path, with the workspace's `.venv` on Windows and `python3` on Linux |
 | `src/flowmap_playground/server.py` | The local server: the page, the Run button, recording, keeping the last 20 runs per week; `--refresh` brings every week up to its newest commit |
 | `src/flowmap_playground/harvest.py` | Runs a Part's tests once and notes what they pass into your code (and which test calls it directly) |
 | `src/flowmap_playground/index.py` | Reads a Part's code: who calls whom, the loops around each call, what makes each class. Shrink and the setup steps use it |
@@ -142,10 +142,10 @@ A running server notices on the next page load: reload the page. If the hook was
 | `drivers/w1.py` … `w4.py` | How your input reaches each week's code: `PARTS`, per Part, its entries (label, hint, the function that runs it, its `from` rule) and its hand-written suggestions |
 | `drivers/_input.py` | Reads `path=answers` words and `name=value` settings, writes them back from a test's values, and the call entry (`run_call`) |
 | `tests/` | `test_scenarios.py` (every hand-written suggestion of every Part, on that Part's code: each one runs, a good one doesn't raise, and together they reach every component; and every Part gets suggestions from its tests), `test_follow.py` (saved runs follow a commit, a page load after a commit, a new week without a driver, suggestions from tests, the call entry), `test_playground.py` (a server in a throwaway folder: Parts, two servers, the page in Chrome, every page guard), `test_shrink.py` (Shrink and Clear, on W2 and W5, and in the page), `test_setup.py` (every setup step, on `sample_setup/`, a tiny shop with each awkward case, on W4 and W5, and in the page), `run_in_page.mjs`, `shrink_in_page.mjs` and `ask_in_page.mjs` (use the real page). Not tests, run by hand: `proof_setup.py` (every public function of every Part, typed with nothing given: which way it was set up) and `bench.py` (how long each step takes) |
-| `runs/`, `build/` | Your runs and the page: on your machine only, not in git and not synced. `runs/<week>/changes.json` holds that week's Shrink changes and answers until Clear |
+| `runs/`, `build/` | Your runs and each week's map data: on your machine only, not in git and not synced. `runs/<week>/changes.json` holds that week's Shrink changes and answers until Clear |
 | `PLAN.md` | The checklist this was built from |
 
-Run the tests with `python3 -m unittest discover -s flowmap_playground/tests` (about six minutes; needs Chrome and node for the page tests).
+Run the tests with `.venv/Scripts/python.exe -m unittest discover -s flowmap_playground/tests` (about six minutes; needs Chrome and node for the page tests).
 
 ## A new week
 
@@ -181,10 +181,10 @@ Then `tests/test_scenarios.py` must pass: every suggestion runs, each Part's sug
 | "X needs y: … Give it below" | No test reaches it, no code of yours gets there, and nothing makes it | Type a value, or a call of yours (`models.get_settings()`), in the Shrink box. It's kept until Clear |
 | "X() runs none of your code" | The class has no code of its own (a pydantic model, an exception, an enum) | Nothing to step through. Call a function that uses it |
 | "get_item takes item ids" | The input didn't fit the entry | Type what the box's hint shows |
-| A new commit isn't in the playground | The page is from before it | Reload the page. Still missing: `python3 flowmap_tests/src/flowmap_tests/flowmap.py update` (the hook may have been skipped) |
+| A new commit isn't in the playground | The page is from before it | Reload the page. Still missing: `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py update` (the hook may have been skipped) |
 | "reload the page" after Run | A commit came in after the page loaded | Reload it |
 | "Nothing to run at W3" | No row for that Part, nor for any Part before it | Add one, with its suggestions, and run `tests/test_scenarios.py` |
 | "there's no function record.x in your code" (the call entry) | Only your package's functions can be called, and not a name starting with `_` | Type the map's name (`module.function`). A function hidden by a module of the same name (W5's `main()` in `__init__.py`, next to `main.py`) can't be reached |
 | A `test_z_…_untouched` test fails, naming a file of your project | You (or another session) changed that file while the tests ran: the check sees every change, not only the playground's | Run it again when you're not editing |
-| The link doesn't open | The server isn't running, or another program has the port | `python3 flowmap_playground/src/flowmap_playground/server.py --port 8767` (8766 is the LeetCode playground's) |
+| The link doesn't open | The server isn't running, or it printed another port | Start it again and open the link it prints |
 | The claude.ai map has no input box | That copy can't run Python | Use the local page |

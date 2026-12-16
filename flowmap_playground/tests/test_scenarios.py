@@ -4,7 +4,7 @@ together they reach every component (map column) that Part has. Fails naming the
 A component nothing can reach yet (starter code a later Part starts using) is left out only when the Part's row says
 why, under "not yet". The note must stay true: the test fails if that component isn't in the Part, or is reached.
 
-run: python3 -m unittest discover -s flowmap_playground/tests -p "test_scenarios.py"   (a few minutes)
+run: .venv/Scripts/python.exe -m unittest discover -s flowmap_playground/tests -p "test_scenarios.py"   (a few minutes)
 """
 
 import atexit
@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PLAYGROUND = os.path.dirname(HERE)
 DRIVERS = os.path.join(PLAYGROUND, "drivers")
 TESTS_MAP = os.path.join(os.path.dirname(PLAYGROUND), "flowmap_tests")
-sys.path[:0] = [DRIVERS, os.path.join(TESTS_MAP, "src", "flowmap_tests")]
+sys.path[:0] = [DRIVERS, os.path.join(PLAYGROUND, "src", "flowmap_playground"), os.path.join(TESTS_MAP, "src", "flowmap_tests")]
 import flowmap  # noqa: E402
 import pickruns  # noqa: E402
 
@@ -44,18 +44,18 @@ def record(c, driver, part, commit, scenario):
     os.chdir(TESTS_MAP)
     export = os.path.abspath(flowmap.export(c["REPO"], commit))
     out = os.path.join(OUT, f"{c['KEY']}_{part}_{abs(hash(scenario))}.json")
-    python = c.get("PYTHON") or os.path.join(c["REPO"], ".venv", "bin", "python")
+    python = flowmap.machine.project_python(c)
     path = os.path.join(DRIVERS, c["KEY"].lower() + ".py")  # the real file (another test may have imported it elsewhere)
     subprocess.run([python, os.path.join(TESTS_MAP, "src", "flowmap_tests", "trace.py"), export, f"play:{path}:{part}:{entry}", out, text],
-                   capture_output=True, text=True, timeout=120, env=pickruns.safe_env())
-    return json.load(open(out)) if os.path.exists(out) else None
+                   capture_output=True, encoding="utf-8", timeout=120, env=pickruns.safe_env())
+    return json.load(open(out, encoding="utf-8")) if os.path.exists(out) else None
 
 
 class EveryPart(unittest.TestCase):
     def test_every_scenario_runs_and_together_they_reach_every_component(self):
         jobs = []
         for key, c, driver in weeks():
-            data = json.load(open(os.path.join(TESTS_MAP, "build", f"proj_{key}.json")))
+            data = json.load(open(os.path.join(TESTS_MAP, "build", f"proj_{key}.json"), encoding="utf-8"))
             column = {card: col["name"].strip() for col in data["map"]["columns"] if col["name"] not in ("START", "END") for card in col["cards"]}
             commits = {p["label"]: p["commit"] for p in flowmap.part_list(c)}
             for part, block in driver.PARTS.items():

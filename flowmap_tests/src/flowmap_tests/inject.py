@@ -1,14 +1,12 @@
 """Put the map data into the page (and, for local checks only, a test hook)."""
 import re, sys
+from combine import fill
 src, data, out = sys.argv[1:4]
 smoke = len(sys.argv) > 4 and sys.argv[4] in ("--smoke", "--hook")
 live = len(sys.argv) > 4 and sys.argv[4] == "--hook-live"  # a hook, but the page keeps its own autoplay
-page = open(src).read()
-js = open(data).read().replace("</", "<\\/")
-assert page.count("/*__W3_DATA__*/") == 1 and page.count("/*__DEBUG_HOOK__*/") == 1
-page = page.replace("/*__W3_DATA__*/", js)
+page = fill(open(src, encoding="utf-8").read(), open(data, encoding="utf-8").read())
 if live:
-    page = page.replace("/*__DEBUG_HOOK__*/", open(sys.argv[5]).read())
+    page = page.replace("/*__DEBUG_HOOK__*/", open(sys.argv[5], encoding="utf-8").read())
 HOOK = r"""
 window.__smoke = async () => {
   const errs = [], notes = [];
@@ -55,7 +53,7 @@ window.addEventListener('load', () => setTimeout(() => window.__smoke(), 300));
 """
 if smoke:
     if sys.argv[4] == "--hook":
-        HOOK = open(sys.argv[5]).read()
+        HOOK = open(sys.argv[5], encoding="utf-8").read()
     page = page.replace("/*__DEBUG_HOOK__*/", HOOK)
     auto = re.search(r"if \(!reduceMotion[^)]*\) setTimeout\(\(\) => \{ if \(!playing && idx [^)]*\)?\) play\(\); \}, [^;]+\);", page).group(0)
     assert page.count(auto) == 1
@@ -63,7 +61,7 @@ if smoke:
     page = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>' + page + "</body></html>"
 else:
     page = page.replace("/*__DEBUG_HOOK__*/", "")
-open(out, "w").write(page)
+open(out, "w", encoding="utf-8").write(page)
 scripts = re.findall(r"<script>(.*?)</script>", page, re.S)
-open(out + ".app.js", "w").write(scripts[-1])
+open(out + ".app.js", "w", encoding="utf-8").write(scripts[-1])
 print(len(page), "bytes;", len(scripts), "inline scripts")

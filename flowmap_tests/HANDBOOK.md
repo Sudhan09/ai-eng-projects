@@ -4,12 +4,14 @@ Everything needed to keep the flow maps working, week after week: what to do, wh
 
 The details behind each part are in [`README.md`](README.md) (the tests map) and [`../flowmap_playground/README.md`](../flowmap_playground/README.md) (the playground).
 
+**Run every command here from the workspace folder** (`ai_eng_workspace`). They're written for Windows and work the same in Git Bash and PowerShell, except `sync.sh`, which needs Git Bash. On Linux, type `python3` in place of `.venv/Scripts/python.exe`.
+
 ## 1. The two maps
 
 | | Tests map (`flowmap_tests/`) | Playground (`flowmap_playground/`) |
 |---|---|---|
 | Shows | Each Part's code, and runs recorded from the tests that Part added | The same map, with runs of inputs you type |
-| Open it | `flowmap_tests/build/flowmap.html` in a browser | `python3 flowmap_playground/src/flowmap_playground/server.py`, then the link it prints (`http://127.0.0.1:8765/`) |
+| Open it | `flowmap_tests/build/flowmap.html` in a browser | `.venv/Scripts/python.exe flowmap_playground/src/flowmap_playground/server.py`, then the link it prints (`http://127.0.0.1:8765/`, or the next free port) |
 | Updates | By itself after each commit and each `git pull` (git hooks) | By itself too, from the same hook: your saved runs are played again on the new code, and each Part's **Try:** suggestions are made again from its tests. Reload the page |
 | Shared copy | https://claude.ai/artifact/9riLY9Q6oGWwu4yECNCq3X (only when Claude republishes it) | None: it needs Python on your machine |
 | Holds the shared code | Yes: the recorder, the scanner and the page live here | No: it uses `flowmap_tests`' code |
@@ -24,24 +26,24 @@ Both read your project repos only through `git archive` copies. They never chang
 2. **A new repo needs this layout:**
    - the code in `src/<package>/` with an `__init__.py`;
    - the tests anywhere under `tests/`;
-   - its own `.venv` with Python 3.12 or newer and pytest. Add pytest-asyncio if the tests are `async def`.
+   - its own `.venv` (`uv sync` in the repo makes it) with Python 3.12 or newer and pytest. Add pytest-asyncio if the tests are `async def`.
    - **its name in `ai-eng-projects/sync.sh`,** on the `for name in …` line (W5 added `stream-svc`). Otherwise the end-of-week sync never publishes it. Claude can add it.
 
 ### Part 1
 
 3. **Commit Part 1** with the Part in the message: `feat(w5p1): add the stream endpoint`.
-4. **Add the week to the map** (once per week). Hari or Claude runs it; it also installs the git hooks. From Claude's remote shell, wrap it in `tools/remote_shell.sh` (see step 12):
+4. **Add the week to the map** (once per week). Hari or Claude runs it; it also installs the git hooks. For Week 7, which starts `ci-template`:
 
    ```
-   python3 flowmap_tests/src/flowmap_tests/flowmap.py init W5 projects/stream-svc --week 5 --practical <the week's practical .md>
+   .venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py init W7 projects/ci-template --week 7 --practical ../curriculum-packages/ai_eng/W07/practical.md
    ```
 
    - It needs at least one commit that names a Part (step 3), or it stops and says so.
-   - The practical gives the Parts their titles (`### Part 2 - …`) and lists the Parts not started yet.
+   - The practical gives the Parts their titles (`### Part 2 - …`) and lists the Parts not started yet. If the file goes missing later, the titles come from the commits, and `check.txt` has a `note:`.
 5. **The git hooks come with `init`:** the hook for after a commit and the hook for after a `git pull`. Claude may install, repair and edit hooks too (Hari's rule since Dec 2026). To repair one later (for example, one that points at an old folder), run this. Running it again is always safe:
 
    ```
-   python3 flowmap_tests/src/flowmap_tests/flowmap.py hook W5
+   .venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py hook W5
    ```
 6. **The playground gets the week by itself:** on the next page load (no restart), every Part has "a function of yours", and its Try: suggestions come from its tests (`drivers/_auto.py`). When the week's code has an entry point worth typing into (an endpoint, a command), Claude writes `flowmap_playground/drivers/w5.py`. Its `PARTS` table lists, for each Part:
    - its entries: how your input reaches that Part's code, with its fake. Each entry also has a `from` rule: which of your functions it feeds, and how a test's values become the words you'd type (`client.AiofetchClient.get_item(1500)` → `1500`);
@@ -49,7 +51,7 @@ Both read your project repos only through `git archive` copies. They never chang
 
    `flowmap_playground/tests/test_scenarios.py` must pass. A component that no input can reach yet (starter code a later Part starts using) needs a `"not yet"` note with its reason in that Part's row, and only Hari decides when a note is OK.
    - **A new Part without a row** borrows the row before it (its entries), and its suggestions still come from its own tests. It needs its own row only when it adds a new kind of entry (like `jsonl` in W4 Part 4).
-7. **Check once:** `python3 flowmap_tests/src/flowmap_tests/flowmap.py build --check` should end with `ok` in `flowmap_tests/build/check.txt`. Then open the map and look at Part 1: START should be your first call, and END what it gave back.
+7. **Check once:** `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py build --check` should end with `ok` in `flowmap_tests/build/check.txt`. Then open the map and look at Part 1: START should be your first call, and END what it gave back.
 
 ### Every Part
 
@@ -68,13 +70,13 @@ Both read your project repos only through `git archive` copies. They never chang
     - `last check: 2 problems (see flowmap_tests/build/check.txt)`: read that file. Section 6 says what each problem means.
     - `the map was behind for W5`: an earlier update didn't run. This one catches up.
     - When it's done, `flowmap_tests/build/update.log` ends with `map rebuilt in … s` and `playground: playground up to date (…)`: both maps follow the commit.
-12. **A commit made from a sandboxed session (like a Claude session) may skip the hooks.** Then run this right after committing. Claude does this itself from its remote shell with `sh flowmap_tests/tools/remote_shell.sh /home/sudhan/ai_eng_workspace/flowmap_tests python3 src/flowmap_tests/flowmap.py update` (it maps the folders back to `/home/sudhan/...` and uses Hari's Python 3.14; it needs `~/.local/share/uv/python` connected). The remote shell has no Chrome, so there the browser check reports "the page did not load"; that one line is expected, and Hari's own update runs it:
+12. **A commit made from a sandboxed session (like a Claude session) may skip the hooks.** Then run this right after committing:
 
     ```
-    python3 flowmap_tests/src/flowmap_tests/flowmap.py update
+    .venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py update
     ```
 
-    Use `update`, not `build`: only `update` (and `build --check`) runs the checks.
+    Use `update`, not `build`: only `update` (and `build --check`) runs the checks. (`tools/remote_shell.sh` is only for the old Linux setup.)
 13. **Refresh the page** to see the change, in both maps. They take about a minute to rebuild.
 
 ### At the end of the week
@@ -132,7 +134,7 @@ The log goes to `flowmap_tests/build/update.log`.
 
 ## 4. Keeping the playground up to date
 
-- **Start it:** `python3 flowmap_playground/src/flowmap_playground/server.py`. Stop it with Ctrl+C.
+- **Start it:** `.venv/Scripts/python.exe flowmap_playground/src/flowmap_playground/server.py`. Stop it with Ctrl+C.
 - **What it runs:** the Part selected in the top bar, on that Part's own code, through that Part's entry. **Try:** fills the box with one of that Part's suggestions; you press Run.
 - **After each commit, by itself:** the hook's `update` ends with `server.py --refresh`. It does three things:
   1. plays your saved runs again (the same entry, the same input) on their Part's new code. A run that can't run there any more stays on its old code;
@@ -151,8 +153,8 @@ The log goes to `flowmap_tests/build/update.log`.
 - **Shrink, for a run too long to step through** (over 5,000 events): the Shrink box names the value in your code that made it long, with a suggestion (`lab.load · requests 200 → 20`, the value your test uses). Press Enter to run with it, or type your own; `lab.main(requests=5)` works too. The change is made only in the run's own copy, in memory: your code is never changed. It stays for every run of that week until you press **Clear**.
 - **Your runs:** the last 20 per week are kept in `flowmap_playground/runs/<week>/`. They never go into git, sync or the tests map.
 - **A new week:** it's in the playground from the next page load, without a restart. Until its own driver exists (section 2, step 6), every Part has "a function of yours" and the suggestions its tests give.
-- **An entry point that changes in a later Part** (a renamed function, a new argument): the driver needs that Part's row updated. `python3 -m unittest discover -s flowmap_playground/tests` fails and names the week and Part. Run these tests after any change to a driver or to the shared code.
-- **Two servers at once** (yours on 8765, a check on another port) each keep their own page and secret. Claude uses `--port 8798` for checks and stops only that one.
+- **An entry point that changes in a later Part** (a renamed function, a new argument): the driver needs that Part's row updated. `.venv/Scripts/python.exe -m unittest discover -s flowmap_playground/tests` fails and names the week and Part. Run these tests after any change to a driver or to the shared code.
+- **Two servers at once** (one on 8765, the other on the next free port) each keep their own page and secret. Claude uses `--port 8798` for checks and stops only that one.
 
 **What you can type, for example:**
 
@@ -229,9 +231,9 @@ A Part with no test like that is still on the map, without a run. `check.txt` ha
 - **When `trace.py` records differently**, raise `RECORDER` in `src/flowmap_tests/pickruns.py`. The same tests are then recorded again.
 - **Before finishing a change:**
   - `build --check` says `ok`;
-  - the tool tests pass (`python3 -m unittest discover -s flowmap_tests/tests`);
+  - the tool tests pass (`.venv/Scripts/python.exe -m unittest discover -s flowmap_tests/tests`);
   - if shared code or a driver changed, the playground tests pass too.
-- **Never install git hooks:** Hari runs `hook`, and `init` (it installs them too).
+- **Git hooks:** Hari or Claude runs `hook`, and `init` (it installs them too).
 - **Never edit Hari's project code** for the map. Drivers and flowmap code live in flowmap.
 - **Commit or push only when asked:**
   - branch first, then commit, merge into `main` with `--ff-only`, push, and delete the branch;
@@ -278,19 +280,19 @@ These are Hari's look rules. Each one came from his feedback.
 
 | Command (from `ai_eng_workspace/`) | What it does |
 |---|---|
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py build` | Rebuild every map (no checks) |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py build --check` | Rebuild, then run every check |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py build --accept` | The same, then save this map as the expected one |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py update` | What the hooks run: build and check, quietly, then the playground's refresh |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py note` | The one line the hooks print |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py hook W5` | Install or repair the hooks in that week's repo (Hari only) |
-| `python3 flowmap_tests/src/flowmap_tests/flowmap.py init W5 projects/x --week 5 --practical plan.md` | Add a week to the map, and install its hooks (Hari only) |
-| `python3 flowmap_playground/src/flowmap_playground/server.py [--port 8767]` | Start the playground (8765 by default; 8766 is the LeetCode playground's) |
-| `python3 flowmap_playground/src/flowmap_playground/server.py --refresh` | Bring the playground up to the newest commits, then stop (what `update` runs) |
-| `python3 -m unittest discover -s flowmap_tests/tests` | The tool tests (a rebuild also runs them when the tools changed) |
-| `python3 -m unittest discover -s flowmap_playground/tests` | The playground tests: every suggestion of every Part, the suggestions made from tests, following commits, the server, Shrink and Clear, setting up any function, the page (about six minutes; needs Chrome and node) |
-| `python3 flowmap_playground/tests/proof_setup.py [W4]` | Every public function of every Part, typed with nothing given: how each was set up, and each run too long with Shrink's suggestion (about seven minutes for all weeks) |
-| `node flowmap_tests/checks/clicks.mjs file://$PWD/flowmap_tests/build/flowmap.html#W4` | Real mouse clicks on every column of a week. The same for `resize.mjs` (resizing the details box) and `keys.mjs` (→ / ← step from anywhere) |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py build` | Rebuild every map (no checks) |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py build --check` | Rebuild, then run every check |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py build --accept` | The same, then save this map as the expected one |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py update` | What the hooks run: build and check, quietly, then the playground's refresh |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py note` | The one line the hooks print |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py hook W5` | Install or repair the hooks in that week's repo |
+| `.venv/Scripts/python.exe flowmap_tests/src/flowmap_tests/flowmap.py init W7 projects/ci-template --week 7 --practical ../curriculum-packages/ai_eng/W07/practical.md` | Add a week to the map, and install its hooks |
+| `.venv/Scripts/python.exe flowmap_playground/src/flowmap_playground/server.py [--port 8770]` | Start the playground (on 8765, or the next free port; 8766 is the LeetCode playground's) |
+| `.venv/Scripts/python.exe flowmap_playground/src/flowmap_playground/server.py --refresh` | Bring the playground up to the newest commits, then stop (what `update` runs) |
+| `.venv/Scripts/python.exe -m unittest discover -s flowmap_tests/tests` | The tool tests (a rebuild also runs them when the tools changed) |
+| `.venv/Scripts/python.exe -m unittest discover -s flowmap_playground/tests` | The playground tests: every suggestion of every Part, the suggestions made from tests, following commits, the server, Shrink and Clear, setting up any function, the page (about six minutes; needs Chrome and node) |
+| `.venv/Scripts/python.exe flowmap_playground/tests/proof_setup.py [W4]` | Every public function of every Part, typed with nothing given: how each was set up, and each run too long with Shrink's suggestion (about seven minutes for all weeks) |
+| `node flowmap_tests/checks/clicks.mjs flowmap_tests/build/flowmap.html#W4` | Real mouse clicks on every column of a week. The same for `resize.mjs` (resizing the details box) and `keys.mjs` (→ / ← step from anywhere) |
 
 ## 8. A week's settings file (`flowmap_tests/cfg/<key>.py`)
 
@@ -301,7 +303,7 @@ These are Hari's look rules. Each one came from his feedback.
 | `KEY, NAME, WEEK` | The map's key (`W5`, `W18-aiofetch`), the project's name, the week (`W5`, `PF1`) |
 | `REPO` | The repo, relative to the workspace (`projects/aiofetch`) |
 | `WEEK_NUM, PRACTICAL` | The week (5, or `"PF1"`) and the practical's path (titles and Parts not started yet) |
-| `PYTHON` | A Python other than the repo's `.venv/bin/python` |
+| `PYTHON` | A Python other than the repo's own `.venv` |
 | `CODE_DIRS` | Your Python outside `src/`: `["scripts"]` |
 | `FAKES` | Test fakes whose name doesn't say so: `["flaky.FlakyAPI"]` |
 | `EXTRA_DESC` | Card summaries for functions without a docstring |
@@ -315,7 +317,7 @@ These are Hari's look rules. Each one came from his feedback.
 
 | Path | What it is |
 |---|---|
-| `flowmap_tests/src/flowmap_tests/` | `flowmap.py` (the only command you run), `trace.py` (the recorder), `pickruns.py` (picks each Part's runs), `build_project.py` (the map data), `scan.py` (the scanner, shared with the playground), `gitparts.py` (Parts from commits) |
+| `flowmap_tests/src/flowmap_tests/` | `flowmap.py` (the only command you run), `machine.py` (what differs between Linux and Windows), `trace.py` (the recorder), `pickruns.py` (picks each Part's runs), `build_project.py` (the map data), `scan.py` (the scanner, shared with the playground), `gitparts.py` (Parts from commits) |
 | `flowmap_tests/page/flowmap.html` | The page both maps use |
 | `flowmap_tests/cfg/` | One settings file per week |
 | `flowmap_tests/runs/` | Recorded test runs (in git) |
@@ -326,7 +328,7 @@ These are Hari's look rules. Each one came from his feedback.
 | `flowmap_playground/src/flowmap_playground/server.py`, `drivers/` | The playground and how your input reaches each week |
 | `flowmap_playground/src/flowmap_playground/harvest.py`, `suggest.py` | What your tests pass into your code, and the Try: suggestions made from it |
 | `flowmap_playground/src/flowmap_playground/index.py` | Reads a Part's code for Shrink and for setting up any function: who calls whom, the loops, what makes each class |
-| `flowmap_playground/runs/`, `build/` | Your playground runs, each week's Shrink changes (`runs/<week>/changes.json`, until Clear) and its page (not in git, not synced) |
+| `flowmap_playground/runs/`, `build/` | Your playground runs, each week's Shrink changes (`runs/<week>/changes.json`, until Clear) and its map data (not in git, not synced) |
 
 ## 10. When something goes wrong
 
@@ -334,6 +336,7 @@ These are Hari's look rules. Each one came from his feedback.
 |---|---|---|
 | A new Part isn't on the map | The hook didn't run (a sandboxed session), or the message doesn't name the Part | Run `flowmap.py update`; check the message format |
 | A new week isn't in the menu | `init` hasn't run for it | Run `init` |
+| A commit prints `python3: not found`, or no `flowmap:` line at all | The repo has no hook, or one from another machine | Run `hook <week>`: it puts this machine's Python in the hook |
 | A commit prints "can't open file …/tools/flowmap.py" | The hook points at an old folder (`flowmap/tools/` or `flowmap_tests/tools/`; the code is in `src/` now) | Run `hook <week>` again |
 | `init` says "no commits like feat(w5p1)" | No commit names a Part yet | Commit Part 1 with `feat(w5p1): …` first |
 | A Part has no run | Its new tests don't qualify (see `check.txt`) | Add a test that goes through 3 or more of your functions |

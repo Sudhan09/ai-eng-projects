@@ -33,7 +33,7 @@ def test_functions(export):
                 inner = [(f"{n.name}::", m) for m in n.body] if isinstance(n, ast.ClassDef) and n.name.startswith("Test") else [("", n)]
                 for prefix, fn in inner:
                     if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and fn.name.startswith("test_"):
-                        out.add((os.path.relpath(path, export), prefix + fn.name))
+                        out.add((os.path.relpath(path, export).replace(os.sep, "/"), prefix + fn.name))
     return out
 
 
@@ -56,7 +56,7 @@ RECORDER = 7  # raise it when trace.py records differently: saved runs are recor
 
 def score(path):
     """(how many of the project's functions the run passes through, its length), or (None, why it can't be used)."""
-    d = json.load(open(path))
+    d = json.load(open(path, encoding="utf-8"))
     if d.get("status") != "passed":
         return None, d.get("status", "failed")[:140]
     if len(d["events"]) > MAX_EVENTS:
@@ -74,7 +74,7 @@ def record(export, f, name, folder, python, code_dirs):
     out = os.path.join(folder, f"{os.path.relpath(f, 'tests')[:-3].replace(os.sep, '__')}__{name.replace('::', '__')}.json")
     env = {**safe_env(), "FLOWMAP_CODE_DIRS": ",".join(code_dirs)}
     try:
-        r = subprocess.run([python, TRACE, export, f"{f}::{name}", out], capture_output=True, text=True, timeout=90, env=env)
+        r = subprocess.run([python, TRACE, export, f"{f}::{name}", out], capture_output=True, encoding="utf-8", timeout=90, env=env)
     except subprocess.TimeoutExpired:
         return None, "took over 90 s", None
     if not os.path.exists(out):
@@ -90,7 +90,7 @@ def pick(project, label, commit, export, prev_export, python, keep=2, limit=40, 
     folder = os.path.join("runs", "auto", project, label)
     index = os.path.join(folder, "index.json")
     if os.path.exists(index):
-        saved = json.load(open(index))
+        saved = json.load(open(index, encoding="utf-8"))
         if saved.get("commit") == commit and saved.get("recorder") == RECORDER:
             return saved
         if saved.get("commit") == commit and saved["picked"]:
@@ -98,7 +98,7 @@ def pick(project, label, commit, export, prev_export, python, keep=2, limit=40, 
             again = [record(export, p["test"], p.get("name", p["fn"]), folder, python, code_dirs) for p in saved["picked"]]
             if all(a[0] for a in again):
                 saved.update(recorder=RECORDER, picked=[{**p, "score": a[0]} for p, a in zip(saved["picked"], again)])
-                json.dump(saved, open(index, "w"), indent=1)
+                json.dump(saved, open(index, "w", encoding="utf-8", newline="\n"), indent=1)
                 log(f"  Part {label}: recorded its {len(again)} runs again")
                 return saved
     os.makedirs(folder, exist_ok=True)
@@ -118,7 +118,7 @@ def pick(project, label, commit, export, prev_export, python, keep=2, limit=40, 
         if len(best) < keep and (not best or r[1] not in {b[1] for b in best}):
             best.append(r)
     best += [r for r in found if r not in best][: keep - len(best)]
-    picked = [{"file": os.path.relpath(out, "runs"), "test": f, "name": name, "fn": name.split("::")[-1], "title": title(name.split("::")[-1]), "score": s}
+    picked = [{"file": os.path.relpath(out, "runs").replace(os.sep, "/"), "test": f, "name": name, "fn": name.split("::")[-1], "title": title(name.split("::")[-1]), "score": s}
               for s, f, name, out, _ in best]
     for r in found:
         if r not in best:
@@ -126,6 +126,6 @@ def pick(project, label, commit, export, prev_export, python, keep=2, limit=40, 
     if not new:
         skipped.append(["", "the Part added no tests"])
     saved = {"commit": commit, "recorder": RECORDER, "picked": picked, "skipped": skipped}
-    json.dump(saved, open(index, "w"), indent=1)
+    json.dump(saved, open(index, "w", encoding="utf-8", newline="\n"), indent=1)
     log(f"  Part {label}: {len(new)} new tests, {len(found)} told a story, kept {len(picked)}")
     return saved

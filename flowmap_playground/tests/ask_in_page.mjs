@@ -2,9 +2,10 @@
 // for it, type your answer into that row and press Enter, see the run play, then press Clear.
 // usage: node ask_in_page.mjs http://127.0.0.1:PORT/ W2 4 "batch.checksum()" '"abc"'   (one JSON line; exit 1 on a problem)
 import { spawn } from 'node:child_process';
+import { CHROME } from '../../flowmap_tests/checks/chrome.mjs';
 const [url, week, part, text, answer] = process.argv.slice(2);
 const port = 9400 + Math.floor(Math.random() * 400);
-const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${port}`, '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${port}`, '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
 process.on('exit', () => chrome.kill());
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const out = { steps: [] };

@@ -49,9 +49,9 @@ NODE = RUN if _file.endswith(".py") else f"tests/{_file}.py::{_name}"  # the old
 # the entry of that Part (PARTS), or of the driver (ENTRIES) when no Part is named. The entry is recorded as the test
 # would be (a hidden "you" frame, so START is your call); the rest of the drivers' code isn't
 PLAY = RUN.startswith("play:")
-_spec = RUN[len("play:"):].split(":") if PLAY else []
-DRIVER = os.path.abspath(_spec[0]) if PLAY else None
-PLAY_PART, ENTRY = (_spec[1], _spec[2]) if len(_spec) == 3 else (None, _spec[1]) if PLAY else (None, None)
+_driver, _, _spec = RUN[len("play:"):].partition(".py:") if PLAY else ("", "", "")  # a Windows path has its own ":"
+DRIVER = os.path.abspath(_driver + ".py") if PLAY else None
+PLAY_PART, ENTRY = [None, *_spec.split(":")][-2:] if PLAY else (None, None)
 DRIVERS = os.path.dirname(DRIVER) + os.sep if PLAY else None  # every driver file (w4.py reuses w3.py's entries)
 
 
@@ -59,7 +59,7 @@ DRIVERS = os.path.dirname(DRIVER) + os.sep if PLAY else None  # every driver fil
 # the run's hidden frame (a driver's entry, or the test that reaches the function); your values go in as it starts; the
 # test (or the caller of yours that reached it) is stopped once it has returned
 FOCUS = json.loads(os.environ.get("FLOWMAP_FOCUS") or "null")  # {"fn": "client.AiofetchClient.get_item", "args": {"item_id": 1500}, "stop": true}
-TEST_FILE = os.path.join(W3, NODE.split("::")[0]) if FOCUS and not PLAY else None
+TEST_FILE = os.path.normpath(os.path.join(W3, NODE.split("::")[0])) if FOCUS and not PLAY else None
 
 
 def driver_code(path):
@@ -249,9 +249,9 @@ def node_of(code, frame):
 def pkg_of(path):
     if "site-packages" in path:
         return path.split("site-packages" + os.sep)[1].split(os.sep)[0]
-    m = re.search(r"python3\.\d+/([^/]+)", path)
+    m = re.search(r"python3\.\d+/([^/]+)|\\Lib\\([^\\]+)", path)  # the standard library, on Linux or Windows
     if m:
-        name = m.group(1)
+        name = m.group(1) or m.group(2)
         return name[:-3] if name.endswith(".py") else name
     return path
 
@@ -286,12 +286,12 @@ def obj_rec(v, born_by=None):
 
 
 # a value's text never carries a local path: "running at /home/me/x/src/pkg/batch.py:80" becomes "running at batch.py:80"
-LOCAL_PATH = re.compile(r"(?:[A-Za-z]:)?(?:[/\\][^\s'\"<>:/\\]+)+[/\\]([^\s'\"<>:/\\]+\.py)")
+LOCAL_PATH = re.compile(r"(?:[A-Za-z]:)?(?:[/\\]+[^\s'\"<>:/\\]+)+[/\\]+([^\s'\"<>:/\\]+\.py)")
 
 
 # and a file or folder on this machine keeps only its name: "/tmp/pytest-of-me/pytest-3/test_a0/rows.jsonl" -> "…/rows.jsonl",
 # "/tmp/flowmap-play-x1/" -> "…/flowmap-play-x1"
-MACHINE_PATH = re.compile(r"(?<![\w/:.])(?:/tmp|/home|/Users|/var|/private|[A-Za-z]:\\)[^\s'\"<>]*?([^\s'\"<>/\\]+)[/\\]?(?=[\s'\"<>]|$)")
+MACHINE_PATH = re.compile(r"(?<![\w/:.])(?:/tmp|/home|/Users|/var|/private|[A-Za-z]:[/\\])[^\s'\"<>]*?([^\s'\"<>/\\]+)[/\\]?(?=[\s'\"<>]|$)")
 
 
 def short(s, n=70):
@@ -454,7 +454,7 @@ def rel(path):
     """A file as the map names it: relative to the project; a playground driver counts as the test."""
     if path.startswith("<"):  # "<string>": the __init__ a dataclass writes is no file (relpath would add the folder we're in)
         return path
-    return "tests/playground.py" if driver_code(path) else os.path.relpath(path, W3)
+    return "tests/playground.py" if driver_code(path) else os.path.relpath(path, W3).replace(os.sep, "/")
 
 
 def call_line(frame):
@@ -773,6 +773,15 @@ def connect_ex(self, addr):
 
 
 socket.socket.connect, socket.socket.connect_ex = connect, connect_ex
+if sys.platform == "win32":  # asyncio's loop there connects without socket.connect
+    from asyncio.windows_events import IocpProactor
+    _iocp = IocpProactor.connect
+
+    def iocp_connect(self, conn, address):
+        local_only(address)
+        return _iocp(self, conn, address)
+
+    IocpProactor.connect = iocp_connect
 
 
 class Capture(logging.Handler):
@@ -933,7 +942,7 @@ out = {
     "tasks": sorted(set(tasks.values()) | set(threads.values())),
     **played,
 }
-json.dump(out, open(OUT, "w"), indent=0, default=str)
+json.dump(out, open(OUT, "w", encoding="utf-8", newline="\n"), indent=0, default=str)
 if PLAY:
     os.chdir(os.path.dirname(OUT))
     shutil.rmtree(WORK, ignore_errors=True)

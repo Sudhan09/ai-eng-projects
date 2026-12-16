@@ -64,6 +64,10 @@ def fetch_remote():
     socket.create_connection(("192.0.2.1", 80), timeout=1)  # a documentation-only address; must be refused first
 
 
+async def fetch_remote_async():
+    await asyncio.open_connection("192.0.2.1", 80)  # the same through asyncio, which skips socket.connect on Windows
+
+
 def ping_local(port):
     with socket.create_connection(("127.0.0.1", port), timeout=1):
         return True

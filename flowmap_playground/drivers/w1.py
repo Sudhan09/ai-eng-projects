@@ -121,7 +121,7 @@ def argv_typed(stdin):
         argv = a.get("argv")
         if not isinstance(argv, list) or not all(isinstance(x, str) for x in argv) or ("-" in argv) != stdin:
             return None
-        flags = [x for x in argv if x != "-" and "/" not in x and not x.endswith((".log", ".txt", ".jsonl"))]
+        flags = [x for x in argv if x != "-" and not set("/\\") & set(x) and not x.endswith((".log", ".txt", ".jsonl"))]
         return shlex.join(flags) if flags else None
     return typed
 

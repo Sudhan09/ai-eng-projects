@@ -22,7 +22,7 @@ def project_python(*libs):
     """A project's own Python that has pytest (the recorder runs tests with it) and these libraries, or None."""
     for cfg in sorted(glob.glob(os.path.join(ROOT, "cfg", "*.py"))):
         c = flowmap.load(cfg)
-        py = c.get("PYTHON") or os.path.join(c["REPO"], ".venv", "bin", "python")
+        py = flowmap.machine.project_python(c)
         if os.path.exists(py) and subprocess.run([py, "-c", "; ".join(f"import {x}" for x in ("pytest", *libs))], capture_output=True).returncode == 0:
             return py
     return None
@@ -37,9 +37,9 @@ atexit.register(shutil.rmtree, OUT, True)  # gone when the tests end
 def record(name, file="tests/unit/test_core.py", py=None, project=SAMPLE):
     out = os.path.join(OUT, name.replace("::", "__") + ".json")
     subprocess.run([py or PY, os.path.join(ROOT, "src", "flowmap_tests", "trace.py"), project, f"{file}::{name}", out],
-                   capture_output=True, text=True, timeout=90, env=pickruns.safe_env())
-    d = json.load(open(out))
-    d["text"] = open(out).read()
+                   capture_output=True, encoding="utf-8", timeout=90, env=pickruns.safe_env())
+    d = json.load(open(out, encoding="utf-8"))
+    d["text"] = open(out, encoding="utf-8").read()
     d["calls"] = [e for e in d["events"] if e["k"] in ("call", "new")]
     return d
 
@@ -53,9 +53,9 @@ def play(entry, text, part=None):
     out = os.path.join(OUT, f"play_{entry}.json")
     spec = f"play:{os.path.join(ROOT, 'tests', 'sample_driver.py')}:" + (f"{part}:{entry}" if part else entry)
     subprocess.run([PY, os.path.join(ROOT, "src", "flowmap_tests", "trace.py"), SAMPLE, spec, out, text],
-                   capture_output=True, text=True, timeout=90, env=pickruns.safe_env())
-    d = json.load(open(out))
-    d["text"] = open(out).read()
+                   capture_output=True, encoding="utf-8", timeout=90, env=pickruns.safe_env())
+    d = json.load(open(out, encoding="utf-8"))
+    d["text"] = open(out, encoding="utf-8").read()
     d["calls"] = [e for e in d["events"] if e["k"] in ("call", "new")]
     return d
 
@@ -99,7 +99,7 @@ class Playground(unittest.TestCase):
         self.assertEqual(fns(play("main_late", "x"))[1:3], ["__main__.main", "core.make"])
 
     def test_no_local_path_in_a_playground_run(self):
-        for bad in ("/home/", "/tmp/", "sample_driver.py:"):
+        for bad in ("/home/", "/tmp/", "AppData", "sample_driver.py:"):
             self.assertNotIn(bad, play("sizes", "a")["text"].replace('"play:sample_driver.py:sizes"', ""))
 
 
@@ -115,9 +115,9 @@ class Speed(unittest.TestCase):
     def run_test(self, project, name="test_fixture"):
         out = os.path.join(OUT, "speed.json")
         r = subprocess.run([PY, os.path.join(ROOT, "src", "flowmap_tests", "trace.py"), project, f"tests/unit/test_core.py::{name}", out],
-                           capture_output=True, text=True, timeout=90, env={**pickruns.safe_env(), "FLOWMAP_PYC": self.pyc})
+                           capture_output=True, encoding="utf-8", timeout=90, env={**pickruns.safe_env(), "FLOWMAP_PYC": self.pyc})
         self.assertEqual(r.returncode, 0, r.stderr[-800:])
-        d = json.load(open(out))
+        d = json.load(open(out, encoding="utf-8"))
         return d, [(e["fn"], e["def"]["file"]) for e in d["events"] if e["k"] in ("call", "new")]
 
     def cached(self):
@@ -211,13 +211,14 @@ class Recorder(unittest.TestCase):
 
     def test_the_network_is_refused_but_this_machine_is_not(self):
         self.assertEqual(record("test_network_refused")["status"], "passed")  # passes only while recording
+        self.assertEqual(record("test_network_refused_async")["status"], "passed")
         self.assertEqual(record("test_local_connection_works")["status"], "passed")
 
     def test_values_never_carry_a_local_path(self):
         for name in ("test_tmp_path", "test_folder"):  # a file, and a folder ending in "/"
             d = record(name)
             self.assertEqual(d["status"], "passed")
-            for bad in ("/tmp/", "/home/", "pytest-of-"):
+            for bad in ("/tmp/", "/home/", "AppData", "pytest-of-"):
                 self.assertNotIn(bad, d["text"], name)
 
     def test_a_test_file_skipped_at_import_is_skipped(self):

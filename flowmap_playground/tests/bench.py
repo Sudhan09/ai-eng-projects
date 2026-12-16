@@ -1,8 +1,8 @@
 """How long the playground's steps take, measured (never estimated). Runs in a throwaway folder: your runs/ are copied,
 never changed.
 
-usage: python3 flowmap_playground/tests/bench.py            the playground's steps
-       python3 flowmap_playground/tests/bench.py --hook     also the tests map's rebuild, phase by phase (as your
+usage: .venv/Scripts/python.exe flowmap_playground/tests/bench.py            the playground's steps
+       .venv/Scripts/python.exe flowmap_playground/tests/bench.py --hook     also the tests map's rebuild, phase by phase (as your
                                                             commit hook runs it; it rebuilds flowmap_tests/build)
 """
 
@@ -101,7 +101,7 @@ def hook():
     flowmap.run = wrap(lambda a: os.path.basename(a[1]) if len(a) > 1 and a[1].endswith(".py") else os.path.basename(a[0]), run)
     flowmap.tool_tests = wrap("tool tests", flowmap.tool_tests)
     pickruns.pick = wrap("recording tests (pickruns)", pickruns.pick)
-    subprocess.run = lambda cmd, *a, **k: (wrap("chrome page check", sp) if any("google-chrome" in str(x) for x in cmd) else sp)(cmd, *a, **k)
+    subprocess.run = lambda cmd, *a, **k: (wrap("chrome page check", sp) if "--dump-dom" in cmd else sp)(cmd, *a, **k)
     try:
         t = time.perf_counter()
         flowmap.build(check=True, quiet=True, log=lambda m: None)
@@ -110,7 +110,7 @@ def hook():
         flowmap.run, subprocess.run = run, sp
     for k, v in sorted(spent.items(), key=lambda x: -x[1]):
         print(f"{v:7.2f} s  {k} ({count[k]}×)")
-    print(f"{total:7.2f} s  tests map rebuild, total · check: {open(os.path.join(server.TESTS_MAP, 'build', 'check.txt')).readline().strip()}")
+    print(f"{total:7.2f} s  tests map rebuild, total · check: {open(os.path.join(server.TESTS_MAP, 'build', 'check.txt'), encoding="utf-8").readline().strip()}")
 
 
 if __name__ == "__main__":

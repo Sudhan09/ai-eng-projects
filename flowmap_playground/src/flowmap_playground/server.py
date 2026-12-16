@@ -1,7 +1,8 @@
 """The flowmap playground: type an input on the page, press Run, and watch it travel START → END.
 
-usage: python3 flowmap_playground/src/flowmap_playground/server.py [--port 8765]
-       python3 flowmap_playground/src/flowmap_playground/server.py --refresh     bring every week up to its newest commit, then stop
+usage (from the workspace folder; on Linux, python3 in place of .venv/Scripts/python.exe):
+  .venv/Scripts/python.exe flowmap_playground/src/flowmap_playground/server.py [--port 8765]
+  .venv/Scripts/python.exe flowmap_playground/src/flowmap_playground/server.py --refresh     bring every week up to its newest commit, then stop
                                                            (flowmap_tests' update runs it after each commit)
 
 It serves a page on this machine only (127.0.0.1). A run records your input with flowmap_tests' recorder on the code of
@@ -20,7 +21,6 @@ import ast
 import collections
 import concurrent.futures
 import contextlib
-import fcntl
 import glob
 import hashlib
 import importlib
@@ -38,7 +38,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))  # this folder: runs/, build/, drivers/
 TESTS_MAP = os.path.join(os.path.dirname(HERE), "flowmap_tests")
 sys.path.insert(0, os.path.join(TESTS_MAP, "src", "flowmap_tests"))
-import flowmap  # noqa: E402  (flowmap_tests/src/flowmap_tests: settings, Parts, exports)
+import combine  # noqa: E402  (flowmap_tests/src/flowmap_tests: the page and its data)
+import flowmap  # noqa: E402  (settings, Parts, exports)
+import machine  # noqa: E402  (what differs on Windows)
 import pickruns  # noqa: E402  (the recording environment and the length cap)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -85,6 +87,9 @@ def projects(only=None):
     for cfg, c in flowmap.projects():
         if only and c["KEY"] not in only:
             continue
+        if not os.path.exists(machine.project_python(c)):  # one week without its .venv must not stop the others
+            print(f"{c['KEY']} left out: no .venv in {c['REPO']}. Run uv sync there.", file=sys.stderr, flush=True)
+            continue
         driver = os.path.join(HERE, "drivers", c["KEY"].lower() + ".py")
         if not os.path.exists(driver):
             driver = os.path.join(HERE, "drivers", "_auto.py")
@@ -100,8 +105,8 @@ def projects(only=None):
 def build_lock():
     """One writer of runs/ and build/ at a time: this server, another one, or the refresh after a commit."""
     os.makedirs(os.path.join(HERE, "build"), exist_ok=True)
-    with open(os.path.join(HERE, "build", ".lock"), "w") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
+    with open(os.path.join(HERE, "build", ".lock"), "w", encoding="utf-8") as f:
+        machine.lock(f)
         yield
 
 
@@ -118,23 +123,23 @@ def code_copy(c, commit):
 
 def saved_runs(key):
     path = os.path.join(HERE, "runs", key, "index.json")
-    return json.load(open(path)) if os.path.exists(path) else []
+    return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []
 
 
 def save_runs(key, runs):
-    json.dump(runs, open(os.path.join(HERE, "runs", key, "index.json"), "w"), indent=1, ensure_ascii=False)
+    json.dump(runs, open(os.path.join(HERE, "runs", key, "index.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 
 
 # ---------------------------------------------------------------- your changes (Shrink), kept per week until Clear
 def week_changes(key):
     """The week's changes: [{"fn": "lab.load", "name": "requests", "value": 20}], used by every run of the week."""
     path = os.path.join(HERE, "runs", key, "changes.json")
-    return json.load(open(path)) if os.path.exists(path) else []
+    return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []
 
 
 def save_changes(key, kept):
     os.makedirs(os.path.join(HERE, "runs", key), exist_ok=True)
-    json.dump(kept, open(os.path.join(HERE, "runs", key, "changes.json"), "w"), indent=1, ensure_ascii=False)
+    json.dump(kept, open(os.path.join(HERE, "runs", key, "changes.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 
 
 def clear(key):
@@ -425,7 +430,7 @@ def build(key, p, log=say):
     out = os.path.join(HERE, "build", f"proj_{key}.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     r = subprocess.run([sys.executable, "src/flowmap_tests/build_project.py", c["REPO"], "runs", out, p["cfg"], os.path.join(HERE, "runs", key)],
-                       capture_output=True, text=True)
+                       capture_output=True, encoding="utf-8")
     if r.returncode:
         raise RuntimeError(f"building the {key} map failed: " + (r.stderr.strip().splitlines() or ["?"])[-1])
     return out
@@ -455,25 +460,24 @@ def with_suggestions(parts, made):
     return {part: {**block, "scenarios": made.get(part) or block["scenarios"]} for part, block in parts.items()}
 
 
-def page(all_projects, token):
-    """The playground page: flowmap_tests' page with every week's map, your runs, and each Part's entries and suggested
-    inputs. Returned for the server to keep: a second server writing build/ never changes the page this one serves."""
-    os.chdir(TESTS_MAP)
-    outs = [os.path.join(HERE, "build", f"proj_{k}.json") for k in all_projects]
-    data = os.path.join(HERE, "build", "data.js")
-    subprocess.run([sys.executable, "src/flowmap_tests/combine.py", data, *outs], check=True)
+def page_data(all_projects, token):
+    """The page's data: every week's map, your runs, and each Part's entries and suggested inputs."""
     parts = {}
     for k, p in all_projects.items():
         try:
-            made = {part: v["scenarios"] for part, v in json.load(open(os.path.join(HERE, "build", f"suggest_{k}.json"))).items()}
+            made = {part: v["scenarios"] for part, v in json.load(open(os.path.join(HERE, "build", f"suggest_{k}.json"), encoding="utf-8")).items()}
         except (OSError, ValueError):
             made = {}
         parts[k] = with_suggestions(rows(p), made)
     extra = {"token": token, "parts": parts, "changes": {k: week_changes(k) for k in all_projects}}
-    open(data, "a").write("window.PLAYGROUND = " + json.dumps(extra) + ";\n")
-    out = os.path.join(HERE, "build", "playground.html")
-    subprocess.run([sys.executable, "src/flowmap_tests/inject.py", "page/flowmap.html", data, out], check=True, capture_output=True)
-    return open(out, "rb").read()
+    return combine.combine(os.path.join(HERE, "build", f"proj_{k}.json") for k in all_projects) + "window.PLAYGROUND = " + json.dumps(extra) + ";\n"
+
+
+def page(all_projects, token):
+    """The playground page: flowmap_tests' page with that data. Made in memory, for this server alone: a virus scanner
+    takes seconds over each file this big, and a second server never changes it."""
+    template = open(os.path.join(TESTS_MAP, "page", "flowmap.html"), encoding="utf-8").read()
+    return combine.fill(template, page_data(all_projects, token)).replace("/*__DEBUG_HOOK__*/", "").encode()
 
 
 def play(p, part, entry, text, out=None, changes=()):
@@ -495,7 +499,7 @@ def play(p, part, entry, text, out=None, changes=()):
         fd, out = tempfile.mkstemp(prefix="flowmap-try-", suffix=".json")
         os.close(fd)
         os.remove(out)
-    python = c.get("PYTHON") or os.path.join(c["REPO"], ".venv", "bin", "python")
+    python = machine.project_python(c)
     ix = index_of(export)
     typed, routed = route(ix, text) if entry == "call" else (text, [])
     kept = merged([{**x, "value": value_of(x)} for x in changes], routed)
@@ -536,7 +540,7 @@ def run_plans(export, python, spec, typed, plans, env, out):
         else:
             cmd = [python, os.path.join(TESTS_MAP, "src", "flowmap_tests", "trace.py"), export, spec, out, plan["text"] if plan else typed]
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=90, env={**env, **({"FLOWMAP_FOCUS": json.dumps(plan["focus"])} if plan and plan["focus"] else {})})
+            r = subprocess.run(cmd, capture_output=True, encoding="utf-8", timeout=90, env={**env, **({"FLOWMAP_FOCUS": json.dumps(plan["focus"])} if plan and plan["focus"] else {})})
         except subprocess.TimeoutExpired:
             if last and not long:
                 raise ValueError("it ran for over 90 seconds; try a smaller input") from None
@@ -545,7 +549,7 @@ def run_plans(export, python, spec, typed, plans, env, out):
             if last and not long:
                 raise ValueError("the recorder crashed: " + ((r.stderr.strip().splitlines() or ["no message"])[-1])[:200])
             continue
-        d = json.load(open(out))
+        d = json.load(open(out, encoding="utf-8"))
         yours = [e for e in d["events"] if e["k"] in ("call", "new") and not e["fn"].startswith("test_playground.")]
         if yours and len(d["events"]) > pickruns.MAX_EVENTS and not last:
             if long is None:
@@ -585,7 +589,7 @@ def record(key, p, part, entry, text, changes=()):
         if os.path.exists(os.path.join(folder, old["file"])):
             os.remove(os.path.join(folder, old["file"]))
     save_runs(key, runs[-KEEP:])
-    data = json.load(open(build(key, p)))
+    data = json.load(open(build(key, p), encoding="utf-8"))
     you = {k: v for k, v in data["nodes"].items() if k.startswith("test_playground.")}  # the page may not know this entry yet
     return {**data["play"][-1], **({"note": d["note"]} if d["note"] else {})}, you
 
@@ -623,9 +627,9 @@ def harvest(c, commit, log=say):
         if not export:
             return []
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        python = c.get("PYTHON") or os.path.join(c["REPO"], ".venv", "bin", "python")
+        python = machine.project_python(c)
         try:
-            r = subprocess.run([python, HARVEST, os.path.join(TESTS_MAP, export), out + ".tmp"], capture_output=True, text=True,
+            r = subprocess.run([python, HARVEST, os.path.join(TESTS_MAP, export), out + ".tmp"], capture_output=True, encoding="utf-8",
                                timeout=600, env=pickruns.safe_env())
         except subprocess.TimeoutExpired:
             log(f"{c['KEY']}: your tests at {commit} took over 10 minutes; no suggestions from them")
@@ -634,7 +638,7 @@ def harvest(c, commit, log=say):
             log(f"{c['KEY']}: reading your tests at {commit} failed: " + ((r.stderr.strip().splitlines() or ["?"])[-1])[:200])
             return []
         os.replace(out + ".tmp", out)
-    return json.load(open(out))["calls"]
+    return json.load(open(out, encoding="utf-8"))["calls"]
 
 
 def fakes(c):
@@ -650,7 +654,7 @@ def suggestions(key, p, log=say):
     c, driver = p["c"], driver_module(p["driver"])
     path = os.path.join(HERE, "build", f"suggest_{key}.json")
     try:
-        saved = json.load(open(path))
+        saved = json.load(open(path, encoding="utf-8"))
     except (OSError, ValueError):
         saved = {}
     stamp = hashlib.md5(b"".join(open(f, "rb").read() for f in [*sorted(glob.glob(os.path.join(HERE, "drivers", "*.py"))),
@@ -669,7 +673,8 @@ def suggestions(key, p, log=say):
         commits = sorted({x for t in todo for x in t[1:3] if x})
         with concurrent.futures.ThreadPoolExecutor(4) as pool:
             calls = dict(zip(commits, pool.map(lambda x: harvest(c, x, log), commits)))
-        private = [os.path.expanduser("~"), tempfile.gettempdir() + os.sep, TESTS_MAP]  # this machine's folders
+        private = [form for p in (os.path.expanduser("~"), tempfile.gettempdir() + os.sep, TESTS_MAP)  # this machine's folders
+                   for form in (p, machine.posix(p), p.replace("\\", "\\\\"))]  # with / or \\ too, as a typed call writes them
         tries = {label: suggest.candidates(driver.PARTS[row(p, label)], calls[commit], calls[prev] if prev else [],
                                                 fakes(c), private)
                  for label, commit, prev, _ in todo}
@@ -688,7 +693,7 @@ def suggestions(key, p, log=say):
             log(f"{key} Part {label}: {len(picked)} suggestion{'s' if len(picked) != 1 else ''} from your tests" if picked else
                 f"{key} Part {label}: no suggestions from its tests yet")
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        json.dump(out, open(path, "w"), indent=1, ensure_ascii=False)
+        json.dump(out, open(path, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     return {label: v["scenarios"] for label, v in out.items()}
 
 
@@ -715,13 +720,13 @@ def refresh(found, log=say, suggest=True):
             stamp = os.path.join(HERE, "build", f"stamp_{key}.txt")
             proj, listed = os.path.join(HERE, "build", f"proj_{key}.json"), os.path.join(HERE, "runs", key, "index.json")
             fresh = os.path.exists(proj) and os.path.getmtime(proj) >= (os.path.getmtime(listed) if os.path.exists(listed) else 0)
-            if not (suggest and fresh and os.path.exists(stamp) and open(stamp).read() == sig):
+            if not (suggest and fresh and os.path.exists(stamp) and open(stamp, encoding="utf-8").read() == sig):
                 follow(key, p, log)
                 if suggest:
                     suggestions(key, p, log)
                 build(key, p, log)
                 if suggest:
-                    open(stamp, "w").write(sig)
+                    open(stamp, "w", encoding="utf-8").write(sig)
             built[key] = sig
     return built
 
@@ -809,17 +814,32 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Server(ThreadingHTTPServer):
+    allow_reuse_address = not machine.WINDOWS  # there it would let a second server take the same port
+
     def handle_error(self, request, client_address):
-        if isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError)):
+        if isinstance(sys.exc_info()[1], ConnectionError):
             return  # the browser left (a reload, a closed tab): nothing to report
         super().handle_error(request, client_address)
 
 
-def serve(port=8765, only=None, suggest=True):
+PORTS = [8765, *range(8767, 8777)]  # tried in turn (8766 is the LeetCode playground's)
+
+
+def listen(port=None):
+    """The server on `port`, or on the first free one of PORTS: another program can have 8765."""
+    for p in PORTS if port is None else [port]:
+        try:
+            return Server(("127.0.0.1", p), Handler)
+        except OSError:
+            if p in (port, PORTS[-1]):
+                raise
+
+
+def serve(port=None, only=None, suggest=True):
     os.makedirs(os.path.join(HERE, "build"), exist_ok=True)
     found = projects(only)
     built = refresh(found, suggest=suggest)
-    server = Server(("127.0.0.1", port), Handler)
+    server = listen(port)
     server.projects, server.only, server.suggest, server.built = found, only, suggest, built
     server.token = secrets.token_urlsafe(16)  # this server's secret: only its own page may ask for a run
     server.page = page(found, server.token)
@@ -828,7 +848,7 @@ def serve(port=8765, only=None, suggest=True):
 
 def main():
     ap = argparse.ArgumentParser(description="type an input, watch it travel START → END")
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=int, help="8765 when you don't say, or the next free one")
     ap.add_argument("--refresh", action="store_true", help="bring every week up to its newest commit, then stop")
     a = ap.parse_args()
     if not shutil.which("git"):
@@ -839,7 +859,7 @@ def main():
         print(f"playground up to date ({', '.join(found)})", flush=True)
         return
     server = serve(a.port)
-    print(f"flowmap playground: http://127.0.0.1:{a.port}/  ({', '.join(server.projects)}; Ctrl+C stops it)", flush=True)
+    print(f"flowmap playground: http://127.0.0.1:{server.server_port}/  ({', '.join(server.projects)}; Ctrl+C stops it)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

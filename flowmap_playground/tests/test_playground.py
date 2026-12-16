@@ -1,6 +1,6 @@
 """The playground end to end: the server (in a throwaway folder, never your runs/), each week's driver, the page.
 
-run: python3 -m unittest discover -s flowmap_playground/tests
+run: .venv/Scripts/python.exe -m unittest discover -s flowmap_playground/tests
 """
 
 import html
@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(PLAYGROUND, "src", "flowmap_playground"))
 import server  # noqa: E402
 import flowmap  # noqa: E402  (flowmap_tests/src/flowmap_tests, put on the path by server)
 
-BROWSER = bool(shutil.which("google-chrome") and shutil.which("node"))
+BROWSER = bool(server.machine.chrome() and shutil.which("node"))
 
 
 class Playground(unittest.TestCase):
@@ -56,7 +56,7 @@ class Playground(unittest.TestCase):
         return got["run"]
 
     def in_page(self, *args):
-        r = subprocess.run(["node", os.path.join(HERE, "run_in_page.mjs"), self.url, *args], capture_output=True, text=True, timeout=300)
+        r = subprocess.run(["node", os.path.join(HERE, "run_in_page.mjs"), self.url, *args], capture_output=True, encoding="utf-8", timeout=300)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-500:])
         return r.stdout
 
@@ -95,7 +95,7 @@ class Playground(unittest.TestCase):
 
     @unittest.skipUnless(BROWSER, "needs Chrome and node")
     def test_d_arrow_keys_step_the_run_but_the_text_box_keeps_its_own(self):
-        r = subprocess.run(["node", os.path.join(server.TESTS_MAP, "checks", "keys.mjs"), self.url + "#W4"], capture_output=True, text=True, timeout=300)
+        r = subprocess.run(["node", os.path.join(server.TESTS_MAP, "checks", "keys.mjs"), self.url + "#W4"], capture_output=True, encoding="utf-8", timeout=300)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-500:])
         self.assertIn("ok in the playground text box", r.stdout)
 
@@ -174,10 +174,10 @@ class Playground(unittest.TestCase):
     def test_z_every_guard_passes_on_the_playground_page(self):
         build = os.path.join(self.home, "build")
         os.chdir(server.TESTS_MAP)
+        open(os.path.join(build, "data.js"), "w", encoding="utf-8").write(server.page_data(self.srv.projects, self.srv.token))
         subprocess.run([sys.executable, "src/flowmap_tests/inject.py", "page/flowmap.html", os.path.join(build, "data.js"), os.path.join(build, "check.html"),
                         "--hook", "checks/smoke.js"], check=True, capture_output=True)
-        dom = subprocess.run(["timeout", "900", "google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--window-size=1440,900",
-                              "--virtual-time-budget=2500000", "--dump-dom", "file://" + os.path.join(build, "check.html")], capture_output=True, text=True).stdout
+        dom = server.machine.dump_dom(os.path.join(build, "check.html"), 900)
         m = re.search(r'<pre id="smoke">(.*?)</pre>', dom, re.S)
         self.assertTrue(m, "the page check did not run")
         self.assertEqual(flowmap.problems(html.unescape(m.group(1))), [])

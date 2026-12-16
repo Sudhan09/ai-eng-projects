@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from test_parts import Repo  # noqa: E402
-from test_recorder import PY, pickruns  # noqa: E402
+from test_recorder import PY, flowmap, pickruns  # noqa: E402
 
 BETA = '''from demo import core
 
@@ -44,7 +44,7 @@ def test_later_is_built():
 '''
 
 
-@unittest.skipUnless(PY and shutil.which("google-chrome") and shutil.which("node"), "needs a project Python, Chrome and node")
+@unittest.skipUnless(PY and flowmap.machine.chrome() and shutil.which("node"), "needs a project Python, Chrome and node")
 class SampleWeek(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -60,14 +60,14 @@ class SampleWeek(unittest.TestCase):
                             os.path.join(box, "runs", f"{fn}.json")], capture_output=True, timeout=90, env=pickruns.safe_env())
             hand.append((f"{fn}.json", {"key": fn, "part": "1", "export": f"exports/{first}", "title": title,
                                         "test": "tests/unit/test_core.py", "fn": fn}))
-        open(os.path.join(repo.dir, "src/demo/adapters/beta.py"), "w").write(BETA)
-        open(os.path.join(repo.dir, "tests/unit/test_beta.py"), "w").write(TEST_BETA)
+        open(os.path.join(repo.dir, "src/demo/adapters/beta.py"), "w", encoding="utf-8").write(BETA)
+        open(os.path.join(repo.dir, "tests/unit/test_beta.py"), "w", encoding="utf-8").write(TEST_BETA)
         repo.commit("feat(w5p1): a second adapter")
         core = os.path.join(repo.dir, "src/demo/core.py")
-        src = open(core).read().replace('raise NotImplementedError("Stage 1")  # a stub without a TODO: not built yet',
+        src = open(core, encoding="utf-8").read().replace('raise NotImplementedError("Stage 1")  # a stub without a TODO: not built yet',
                                         'return [make("a"), make("bb")]')
-        open(core, "w").write(src)
-        open(os.path.join(repo.dir, "tests/unit/test_later.py"), "w").write(TEST_LATER)
+        open(core, "w", encoding="utf-8").write(src)
+        open(os.path.join(repo.dir, "tests/unit/test_later.py"), "w", encoding="utf-8").write(TEST_LATER)
         repo.commit("feat(w5p2): later is built")
         for d in ("page", "checks"):
             os.symlink(os.path.join(ROOT, d), os.path.join(box, d))
@@ -75,19 +75,18 @@ class SampleWeek(unittest.TestCase):
         os.symlink(os.path.join(ROOT, "src", "flowmap_tests"), os.path.join(box, "src", "flowmap_tests"))
         os.makedirs(os.path.join(box, "cfg"))
         for key, week in (("W4S", 4), ("W5S", 5)):
-            open(os.path.join(box, "cfg", f"{key.lower()}.py"), "w").write(
+            open(os.path.join(box, "cfg", f"{key.lower()}.py"), "w", encoding="utf-8").write(
                 f'KEY, NAME, WEEK = "{key}", "sample", "W{week}"\nREPO = {repo.dir!r}\nWEEK_NUM, PRACTICAL = {week}, None\nPYTHON = {PY!r}\n'
                 + (f"RUN_META = {hand!r}\n" if week == 4 else ""))
         cls.result = subprocess.run([sys.executable, os.path.join(box, "src", "flowmap_tests", "flowmap.py"), "build", "--check"],
-                                    capture_output=True, text=True, timeout=900)
-        cls.check = open(os.path.join(box, "build", "check.txt")).read()
-        cls.data = {k: json.load(open(os.path.join(box, "build", f"proj_{k}.json"))) for k in ("W4S", "W5S")}
-        cls.summary = json.load(open(os.path.join(box, "build", "summary.json")))
+                                    capture_output=True, encoding="utf-8", timeout=900)
+        cls.check = open(os.path.join(box, "build", "check.txt"), encoding="utf-8").read()
+        cls.data = {k: json.load(open(os.path.join(box, "build", f"proj_{k}.json"), encoding="utf-8")) for k in ("W4S", "W5S")}
+        cls.summary = json.load(open(os.path.join(box, "build", "summary.json"), encoding="utf-8"))
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.box, ignore_errors=True)
-        shutil.rmtree(cls.repo.dir, ignore_errors=True)
 
     def part(self, key, label):
         return next(p for p in self.data[key]["parts"] if p["label"] == label)

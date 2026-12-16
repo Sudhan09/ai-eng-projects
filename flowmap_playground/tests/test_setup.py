@@ -4,7 +4,7 @@ it (the shortest way from a function that needs nothing), 3. built from type hin
 4. it asks you, and keeps your answer until Clear.
 
 tests/sample_setup is a tiny shop with each awkward case; the real weeks (W4, W5) are checked too. Everything runs in
-throwaway folders. run: python3 -m unittest flowmap_playground/tests/test_setup.py
+throwaway folders. run: .venv/Scripts/python.exe -m unittest flowmap_playground/tests/test_setup.py
 """
 
 import glob
@@ -35,7 +35,7 @@ def project_python():
     """A project's own Python that has pytest (the sample's tests run with it)."""
     for cfg in sorted(glob.glob(os.path.join(server.TESTS_MAP, "cfg", "*.py"))):
         c = flowmap.load(cfg)
-        py = c.get("PYTHON") or os.path.join(c["REPO"], ".venv", "bin", "python")
+        py = flowmap.machine.project_python(c)
         if os.path.exists(py) and subprocess.run([py, "-c", "import pytest"], capture_output=True).returncode == 0:
             return py
     return None
@@ -59,8 +59,8 @@ class Sample(unittest.TestCase):
         shutil.copytree(SAMPLE, cls.export, ignore=shutil.ignore_patterns("__pycache__"))
         cls.ix = index.Index(cls.export)
         out = os.path.join(cls.home, "harvest.json")
-        subprocess.run([PY, server.HARVEST, cls.export, out], capture_output=True, text=True, timeout=120, env=pickruns.safe_env())
-        cls.calls = json.load(open(out))["calls"]
+        subprocess.run([PY, server.HARVEST, cls.export, out], capture_output=True, encoding="utf-8", timeout=120, env=pickruns.safe_env())
+        cls.calls = json.load(open(out, encoding="utf-8"))["calls"]
 
     @classmethod
     def tearDownClass(cls):
@@ -232,7 +232,7 @@ class RealWeeks(unittest.TestCase):
         untouched(self, self.before, self.found)
 
 
-@unittest.skipUnless(shutil.which("google-chrome") and shutil.which("node"), "needs Chrome and node")
+@unittest.skipUnless(flowmap.machine.chrome() and shutil.which("node"), "needs Chrome and node")
 class SetupInPage(unittest.TestCase):
     """The real page: the note says how a function was set up; a piece nothing makes is asked for, used, then cleared."""
 
@@ -252,7 +252,7 @@ class SetupInPage(unittest.TestCase):
         shutil.rmtree(cls.home, ignore_errors=True)
 
     def node(self, script, *args):
-        r = subprocess.run(["node", os.path.join(HERE, script), self.url, *args], capture_output=True, text=True, timeout=300)
+        r = subprocess.run(["node", os.path.join(HERE, script), self.url, *args], capture_output=True, encoding="utf-8", timeout=300)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-800:])
         return r.stdout
 

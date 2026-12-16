@@ -47,6 +47,11 @@ def test_network_refused():
         core.fetch_remote()
 
 
+async def test_network_refused_async():
+    with pytest.raises(ConnectionRefusedError, match="no network while recording"):
+        await asyncio.wait_for(core.fetch_remote_async(), 5)
+
+
 def test_local_connection_works():
     with socket.create_server(("127.0.0.1", 0)) as srv:
         assert core.ping_local(srv.getsockname()[1])

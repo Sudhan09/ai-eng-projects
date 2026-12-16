@@ -16,7 +16,7 @@ OLD = "/home/me/ai_eng_workspace/flowmap"
 
 
 def hooks(repo):
-    return {n: open(os.path.join(repo.dir, ".git", "hooks", n)).read() for n in ("post-commit", "post-merge")}
+    return {n: open(os.path.join(repo.dir, ".git", "hooks", n), encoding="utf-8").read() for n in ("post-commit", "post-merge")}
 
 
 class Hooks(unittest.TestCase):
@@ -24,17 +24,17 @@ class Hooks(unittest.TestCase):
         r = Repo()
         flowmap.install_hooks(r.dir, NEW)
         for name, text in hooks(r).items():
-            self.assertEqual(text, flowmap.HOOK.format(root=NEW), name)
+            self.assertEqual(text, flowmap.hook_text(NEW), name)
             self.assertTrue(os.access(os.path.join(r.dir, ".git", "hooks", name), os.X_OK))
 
     def test_a_hook_pointing_at_the_old_folder_is_rewritten_and_your_lines_stay(self):
         r = Repo()
-        stale = flowmap.HOOK.format(root=OLD).replace("flowmap_tests/src/flowmap_tests/flowmap.py hook", "flowmap/tools/flowmap.py hook")
-        open(os.path.join(r.dir, ".git", "hooks", "post-commit"), "w").write(stale + "echo my own line\n")
+        stale = flowmap.hook_text(OLD).replace("flowmap_tests/src/flowmap_tests/flowmap.py hook", "flowmap/tools/flowmap.py hook")
+        open(os.path.join(r.dir, ".git", "hooks", "post-commit"), "w", encoding="utf-8").write(stale + "echo my own line\n")
         flowmap.install_hooks(r.dir, NEW)
         text = hooks(r)["post-commit"]
         self.assertNotIn(OLD + "/", text)
-        self.assertEqual(text.count(f"python3 {NEW}/src/flowmap_tests/flowmap.py note"), 1)
+        self.assertEqual(text.count(f"{flowmap.machine.PYTHON} {NEW}/src/flowmap_tests/flowmap.py note"), 1)
         self.assertIn("echo my own line", text)
         self.assertTrue(text.startswith("#!/bin/sh\n"))
 
@@ -42,7 +42,7 @@ class Hooks(unittest.TestCase):
         r = Repo()
         flowmap.install_hooks(r.dir, NEW)
         path = os.path.join(r.dir, ".git", "hooks", "post-commit")
-        open(path, "a").write("echo after ours\n")
+        open(path, "a", encoding="utf-8").write("echo after ours\n")
         before = hooks(r)
         flowmap.install_hooks(r.dir, NEW)
         self.assertEqual(hooks(r), before)
@@ -67,11 +67,11 @@ def hook_command(tools):
     os.makedirs(os.path.join(box, "src"))
     os.symlink(tools, os.path.join(box, "src", "flowmap_tests"))
     os.makedirs(os.path.join(box, "cfg"))
-    open(os.path.join(box, "cfg", "wx.py"), "w").write(f'KEY, NAME, WEEK = "WX", "x", "WX"\nREPO = {r.dir!r}\nWEEK_NUM, PRACTICAL = 9, None\n')
+    open(os.path.join(box, "cfg", "wx.py"), "w", encoding="utf-8").write(f'KEY, NAME, WEEK = "WX", "x", "WX"\nREPO = {r.dir!r}\nWEEK_NUM, PRACTICAL = 9, None\n')
     old = os.path.join(os.path.dirname(box), "flowmap")
-    open(os.path.join(r.dir, ".git", "hooks", "post-commit"), "w").write(OLD_TEMPLATE.format(root=old))
-    out = subprocess.run([sys.executable, os.path.join(box, "src", "flowmap_tests", "flowmap.py"), "hook", "WX"], capture_output=True, text=True).stdout
-    return out, open(os.path.join(r.dir, ".git", "hooks", "post-commit")).read(), box, old
+    open(os.path.join(r.dir, ".git", "hooks", "post-commit"), "w", encoding="utf-8").write(OLD_TEMPLATE.format(root=old))
+    out = subprocess.run([sys.executable, os.path.join(box, "src", "flowmap_tests", "flowmap.py"), "hook", "WX"], capture_output=True, encoding="utf-8").stdout
+    return out, open(os.path.join(r.dir, ".git", "hooks", "post-commit"), encoding="utf-8").read(), box, old
 
 
 class OldFolder(unittest.TestCase):
@@ -80,7 +80,7 @@ class OldFolder(unittest.TestCase):
         self.assertNotIn("already installed", out)
         self.assertIn("updated (it pointed at another flowmap folder)", out)
         self.assertNotIn(old + "/", text)
-        self.assertEqual(text, flowmap.HOOK.format(root=box))
+        self.assertEqual(text, flowmap.hook_text(box))
 
 
 class Init(unittest.TestCase):
@@ -97,10 +97,10 @@ class Init(unittest.TestCase):
         os.symlink(os.path.join(os.path.dirname(HERE), "src", "flowmap_tests"), os.path.join(box, "src", "flowmap_tests"))
         os.makedirs(os.path.join(box, "cfg"))
         subprocess.run([sys.executable, os.path.join(box, "src", "flowmap_tests", "flowmap.py"), "init", "WX", r.dir, "--week", "9"],
-                       capture_output=True, text=True, timeout=300)
+                       capture_output=True, encoding="utf-8", timeout=300)
         self.assertTrue(os.path.exists(os.path.join(box, "cfg", "wx.py")))
         for name, text in hooks(r).items():
-            self.assertEqual(text, flowmap.HOOK.format(root=box), name)
+            self.assertEqual(text, flowmap.hook_text(box), name)
 
 
 class Update(unittest.TestCase):
@@ -132,11 +132,11 @@ class Update(unittest.TestCase):
         os.symlink(os.path.join(os.path.dirname(HERE), "src", "flowmap_tests"), os.path.join(box, "src", "flowmap_tests"))
         play = os.path.join(workspace, "flowmap_playground", "src", "flowmap_playground")
         os.makedirs(play)
-        open(os.path.join(play, "server.py"), "w").write(
+        open(os.path.join(play, "server.py"), "w", encoding="utf-8").write(
             "import sys\nopen(__file__ + '.ran', 'w').write(' '.join(sys.argv[1:]))\nprint('playground up to date (W1)')\n")
         out = subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, {os.path.join(box, 'src', 'flowmap_tests')!r}); import flowmap; flowmap.refresh_playground()"],
-                             capture_output=True, text=True, timeout=60).stdout
-        self.assertEqual(open(os.path.join(play, "server.py.ran")).read(), "--refresh")
+                             capture_output=True, encoding="utf-8", timeout=60).stdout
+        self.assertEqual(open(os.path.join(play, "server.py.ran"), encoding="utf-8").read(), "--refresh")
         self.assertIn("playground up to date (W1)", out)
 
 

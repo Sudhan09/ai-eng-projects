@@ -1,8 +1,9 @@
 // Real mouse clicks on the map through Chrome DevTools: each column's head and one card in it must open the details
-// box for what was clicked. usage: node checks/clicks.mjs file:///…/build/flowmap.html#W4
+// box for what was clicked. usage: node flowmap_tests/checks/clicks.mjs flowmap_tests/build/flowmap.html#W4
 import { spawn } from 'node:child_process';
-const url = process.argv[2];
-const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9335', '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+import { CHROME, pageUrl } from './chrome.mjs';
+const url = pageUrl(process.argv[2]);
+const chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9335', '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
 process.on('exit', () => chrome.kill());  // even when a check crashes, its browser closes
 const wait = ms => new Promise(r => setTimeout(r, ms));
 await wait(1500);

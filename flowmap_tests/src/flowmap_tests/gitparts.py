@@ -19,6 +19,7 @@ Rules:
 - a Stage is labelled S1, S2, ...
 """
 
+import os
 import re
 import subprocess
 
@@ -52,11 +53,13 @@ def num(label):
 
 
 def git(repo, *args):
-    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, encoding="utf-8", check=True).stdout
 
 
 def newest_tip(repo):
     heads = git(repo, "for-each-ref", "--sort=-committerdate", "--format=%(objectname:short)", "refs/heads").split()
+    if not heads:
+        raise SystemExit(f"no commits yet in {repo}: commit Part 1 first")
     return heads[0]
 
 
@@ -68,7 +71,7 @@ def history(repo):
 
 def practical_titles(path):
     titles = {}
-    if path:
+    if path and os.path.exists(path):  # a week whose practical isn't on this machine still builds
         for line in open(path, encoding="utf-8"):
             m = PRACTICAL_HEAD.match(line)
             label = ("S" if m and m.group(1) == "Stage" else "") + (m.group(2) if m else "")
@@ -82,8 +85,20 @@ def message_title(text):
     return first[:1].upper() + first[1:]
 
 
+KEPT = {}  # parts() already read: starting git is slow on Windows, and the playground asks for them on every page
+
+
 def parts(repo, week, practical=None):
-    """Returns (parts, upcoming, base). parts: [{commit, label, title, date, inProgress}] in order."""
+    """Returns (parts, upcoming, base). parts: [{commit, label, title, date, inProgress}] in order. Read again only when
+    a branch moved or the practical changed."""
+    changed = os.path.getmtime(practical) if practical and os.path.exists(practical) else None
+    key = (repo, week, practical, changed, git(repo, "for-each-ref", "refs/heads"))
+    if key not in KEPT:
+        KEPT[key] = read_parts(repo, week, practical)
+    return KEPT[key]
+
+
+def read_parts(repo, week, practical):
     commits = history(repo)
     tagged = []  # (commit, week, part, message title, date)
     cur_week = cur_part = None

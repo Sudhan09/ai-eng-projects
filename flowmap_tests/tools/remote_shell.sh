@@ -1,4 +1,5 @@
 #!/bin/sh
+# Only for the old Linux setup; on Windows, run flowmap.py itself.
 # For Claude's remote shell (device_bash): run a command as if on Hari's machine.
 # The remote shell mounts Hari's folders under $HOME/mnt/<name> and only has an old Python.
 # This maps them back to their real /home/sudhan/... paths (a private mount namespace, nothing

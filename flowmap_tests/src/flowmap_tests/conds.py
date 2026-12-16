@@ -10,7 +10,7 @@ def short(src):
 
 
 def conds_for(path):
-    src = open(path).read()
+    src = open(path, encoding="utf-8").read()
     tree = ast.parse(src)
     parents = {}
     for node in ast.walk(tree):
@@ -57,11 +57,11 @@ for sub in (f"src/{pkg}", "tests", *[d for d in sys.argv[3:]]):  # extra code fo
         subs[:] = sorted(x for x in subs if x != "__pycache__")
         for f in sorted(files):
             if f.endswith(".py"):
-                rel = os.path.relpath(os.path.join(d, f), ROOT)
+                rel = os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, "/")
                 c = conds_for(os.path.join(ROOT, rel))
                 if c:
                     res[rel] = c
-json.dump(res, open(sys.argv[2], "w"), indent=1)
+json.dump(res, open(sys.argv[2], "w", encoding="utf-8"), indent=1)
 for rel, c in res.items():
     if rel.startswith("src") or "part5" in rel:
         for line, cond in sorted(c.items()):

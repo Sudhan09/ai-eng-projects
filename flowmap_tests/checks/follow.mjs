@@ -1,7 +1,8 @@
 // Throwaway: does the details box follow the run after a card was clicked? Real mouse, real play button.
 import { spawn } from 'node:child_process';
-const url = process.argv[2];
-const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9336', '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+import { CHROME, pageUrl } from './chrome.mjs';
+const url = pageUrl(process.argv[2]);
+const chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9336', '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
 process.on('exit', () => chrome.kill());  // even when a check crashes, its browser closes
 const wait = ms => new Promise(r => setTimeout(r, ms));
 await wait(1500);

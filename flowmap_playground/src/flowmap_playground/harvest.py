@@ -147,6 +147,16 @@ def local_only(self, addr):
 
 
 socket.socket.connect = local_only
+if sys.platform == "win32":  # asyncio's loop there connects without socket.connect
+    from asyncio.windows_events import IocpProactor
+    _iocp = IocpProactor.connect
+
+    def iocp_connect(self, conn, address):
+        if address[0] not in ("127.0.0.1", "::1", "localhost"):
+            raise ConnectionRefusedError(f"flowmap: no network while recording ({address[0]})")
+        return _iocp(self, conn, address)
+
+    IocpProactor.connect = iocp_connect
 os.chdir(EXPORT)
 sys.monitoring.use_tool_id(TOOL, "flowmap-harvest")
 sys.monitoring.register_callback(TOOL, E.PY_START, on_start)
@@ -158,5 +168,5 @@ try:
 finally:
     sys.monitoring.set_events(TOOL, 0)
     sys.monitoring.free_tool_id(TOOL)
-json.dump({"package": PKG, "exit": int(code), "calls": calls}, open(OUT, "w"), indent=0)
+json.dump({"package": PKG, "exit": int(code), "calls": calls}, open(OUT, "w", encoding="utf-8"), indent=0)
 print(f"{len(calls)} calls from {len({c['test'] for c in calls})} tests, pytest exit {int(code)}")
