@@ -1700,7 +1700,7 @@ function drawMap(animated) {
   const kindCls = c => (c.isCol ? 'col' : c.start ? 'test' : c.end ? 'end' : kindOf(c.fn));
   tSel.attr('class', c => `tnode mcard k-${kindCls(c)}${!c.virtual && isErrClass(c.fn) ? ' is-err' : ''}${c.extra ? ' extra' : ''} core${c.isCol ? ' mhead' + (c.col.open ? ' open' : '') + (c.col.single ? ' single' : '') : ''}`)
     .style('--cc', c => c.col.color);
-  (ms ? tSel.transition('move').delay(delay).duration(ms).ease(d3.easeCubicInOut) : tSel).attr('transform', c => `translate(${c.x},${c.y})`);
+  (ms ? tSel.transition('move').delay(delay).duration(ms).ease(d3.easeCubicInOut) : tSel.interrupt('move')).attr('transform', c => `translate(${c.x},${c.y})`);
   tSel.select('.halo').attr('x', c => -c.w / 2 - 3).attr('y', c => -c.h / 2 - 3).attr('width', c => c.w + 6).attr('height', c => c.h + 6).attr('rx', 8.5);
   tSel.select('.box').attr('x', c => -c.w / 2).attr('y', c => -c.h / 2).attr('width', c => c.w).attr('height', c => c.h).attr('rx', 6);
   tSel.select('.pmark').attr('x', c => c.w / 2 - 10.5).attr('y', c => -c.h / 2 + 4.5).attr('width', 6).attr('height', 6);
